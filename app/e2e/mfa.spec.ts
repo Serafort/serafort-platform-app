@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { API_BASE_URL } from './test-config'
+import { API_V1, apiHeaders, bearer, loginAsStandardUser } from './test-config'
 
 test.describe('OTP Verification Page', () => {
   test('should display OTP verification page', async ({ page }) => {
@@ -24,29 +24,23 @@ test.describe('Account Verification Page', () => {
 })
 
 test.describe('API: MFA Endpoints', () => {
-  test('POST /api/auth/mfa/setup - should require authentication', async ({ request }) => {
-    const response = await request.post(`${API_BASE_URL}/auth/mfa/setup`)
-
-    // Should return 401 Unauthorized without auth
-    expect(response.status()).toBe(401)
-  })
-
-  test('POST /api/auth/mfa/verify - should require authentication', async ({ request }) => {
-    const response = await request.post(`${API_BASE_URL}/auth/mfa/verify`, {
-      data: {
-        token: '123456',
-      },
+  test('POST /api/v1/auth/mfa/totp/setup - should require authentication', async ({ request }) => {
+    const response = await request.post(`${API_V1}/auth/mfa/totp/setup`, {
+      headers: apiHeaders(),
     })
 
-    // Should return 401 Unauthorized without auth
     expect(response.status()).toBe(401)
   })
 
-  test('POST /api/auth/mfa/disable - should require authentication', async ({ request }) => {
-    const response = await request.post(`${API_BASE_URL}/auth/mfa/disable`)
+  test('POST /api/v1/auth/mfa/totp/verify - should require a code', async ({ request }) => {
+    // This route also completes a login from an MFA challenge token, so it is not behind the auth
+    // guard. What an anonymous caller must never get is a success.
+    const response = await request.post(`${API_V1}/auth/mfa/totp/verify`, {
+      headers: apiHeaders(),
+      data: {},
+    })
 
-    // Should return 401 Unauthorized without auth
-    expect(response.status()).toBe(401)
+    expect(response.status()).toBe(400)
   })
 })
 
@@ -54,44 +48,23 @@ test.describe('MFA Flow with Authentication', () => {
   let authToken: string | undefined
 
   test.beforeAll(async ({ request }) => {
-    // Create and login a test user
-    const email = `mfa-test-${Date.now()}@example.com`
-    const password = 'TestPassword123!'
-
-    await request
-      .post(`${API_BASE_URL}/auth/register`, {
-        data: {
-          email,
-          password,
-          firstName: 'MFA',
-          lastName: 'Test',
-        },
-      })
-      .catch(() => {})
-
-    const loginResponse = await request.post(`${API_BASE_URL}/auth/login`, {
-      data: { email, password },
-    })
-
-    const data = await loginResponse.json()
-    authToken = data.token || data.access_token || data.data?.token
+    authToken = await loginAsStandardUser(request)
   })
 
-  test('POST /api/auth/mfa/setup - should return setup data when authenticated', async ({
+  test('POST /api/v1/auth/mfa/totp/setup - should return setup data when authenticated', async ({
     request,
   }) => {
-    if (!authToken) {
-      test.skip()
-      return
-    }
+    test.skip(!authToken, 'the seeded standard user could not sign in; is the database seeded?')
 
-    const response = await request.post(`${API_BASE_URL}/auth/mfa/setup`, {
-      headers: {
-        Authorization: `Bearer ${authToken}`,
-      },
+    const response = await request.post(`${API_V1}/auth/mfa/totp/setup`, {
+      headers: bearer(authToken!),
     })
 
-    // Should either succeed with QR code or return specific error
-    expect(response.status()).toBeLessThan(500)
+    expect(response.ok()).toBeTruthy()
+    const body = await response.json()
+    // The shared secret and a QR code to enrol an authenticator app.
+    expect(typeof body.secret).toBe('string')
+    expect(body.secret.length).toBeGreaterThan(10)
+    expect(String(body.qrCodeUrl)).toMatch(/^data:image\/png;base64,/)
   })
 })

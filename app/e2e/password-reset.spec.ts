@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { API_BASE_URL } from './test-config'
+import { API_BASE_URL, API_V1, apiHeaders } from './test-config'
 
 test.describe('Forgot Password Flow', () => {
   test.beforeEach(async ({ page }) => {
@@ -82,37 +82,47 @@ test.describe('Set New Password Flow', () => {
   })
 })
 
+// The anonymous password-reset routes are rate limited on purpose (5 requests per 15 minutes). A run that
+// has already used the allowance skips these checks, visibly, rather than failing on the control.
+const THROTTLED = 'rate limited by the anonymous-route throttle; rerun after 15 minutes'
+
 test.describe('API: Password Reset Endpoints', () => {
-  test('POST /api/auth/forgot-password - should accept valid email', async ({ request }) => {
+  test('POST /api/auth/forgot-password - answers the same for an unknown address', async ({
+    request,
+  }) => {
     const response = await request.post(`${API_BASE_URL}/auth/forgot-password`, {
-      data: {
-        email: 'test@example.com',
-      },
+      headers: apiHeaders(),
+      data: { email: 'nobody-registered-this@example.com' },
     })
 
-    // Should return success even for non-existent emails (security)
-    expect(response.status()).toBeLessThan(500)
+    test.skip(response.status() === 429, THROTTLED)
+    // The response must not reveal whether the account exists.
+    expect(response.status()).toBe(200)
   })
 
   test('POST /api/auth/forgot-password - should return error for missing email', async ({
     request,
   }) => {
     const response = await request.post(`${API_BASE_URL}/auth/forgot-password`, {
+      headers: apiHeaders(),
       data: {},
     })
 
-    expect(response.ok()).toBeFalsy()
+    test.skip(response.status() === 429, THROTTLED)
+    expect(response.status()).toBe(422)
   })
 
-  test('GET /api/auth/reset-password/:email - should return response', async ({ request }) => {
+  test('GET /api/auth/reset-password/:email - should reject an unsigned link', async ({
+    request,
+  }) => {
     const response = await request.get(`${API_BASE_URL}/auth/reset-password/test@example.com`)
 
-    // API should respond (may require valid token)
-    expect(response.status()).toBeLessThan(500)
+    expect(response.status()).toBe(400)
   })
 
   test('POST /api/auth/reset-password - should require token', async ({ request }) => {
     const response = await request.post(`${API_BASE_URL}/auth/reset-password`, {
+      headers: apiHeaders(),
       data: {
         email: 'test@example.com',
         password: 'NewPassword123!',
@@ -120,6 +130,18 @@ test.describe('API: Password Reset Endpoints', () => {
       },
     })
 
+    expect(response.status()).toBe(422)
+  })
+
+  test('POST /api/v1/auth/password-reset/verify - should reject an invalid token', async ({
+    request,
+  }) => {
+    const response = await request.post(`${API_V1}/auth/password-reset/verify`, {
+      headers: apiHeaders(),
+      data: { email: 'test@example.com', token: 'invalid-token' },
+    })
+
     expect(response.ok()).toBeFalsy()
+    expect(response.status()).toBeLessThan(500)
   })
 })

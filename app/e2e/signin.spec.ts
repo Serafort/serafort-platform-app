@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { API_BASE_URL, AUTH_USER } from './test-config'
+import { API_V1, AUTH_USER, STANDARD_USER, apiHeaders } from './test-config'
 
 test.describe('Sign In Flow', () => {
   test.beforeEach(async ({ page }) => {
@@ -80,27 +80,18 @@ test.describe('Sign In V2 Page', () => {
 })
 
 test.describe('Sign Out Flow', () => {
-  test('should sign out when clicking logout', async ({ page, request }) => {
-    // Create and sign in a user first
-    const email = `signout-test-${Date.now()}@example.com`
-    const password = 'TestPassword123!'
-
-    await request.post(`${API_BASE_URL}/auth/register`, {
-      data: {
-        email,
-        password,
-        firstname: 'SignOut',
-        lastname: 'Test',
-      },
-    })
-
-    // Sign in
+  test('should sign out when clicking logout', async ({ page }) => {
+    // Sign in as the seeded standard user. A freshly registered account cannot sign in until its
+    // email address is verified, so it cannot be used here.
     await page.goto('/auth/sign-in')
-    await page.locator('input[name="email"], input[type="email"], #email').first().fill(email)
+    await page
+      .locator('input[name="email"], input[type="email"], #email')
+      .first()
+      .fill(STANDARD_USER.email)
     await page
       .locator('input[name="password"], input[type="password"], #password')
       .first()
-      .fill(password)
+      .fill(STANDARD_USER.password)
     await page.locator('button[type="submit"]').click()
 
     // Wait for redirect
@@ -115,27 +106,44 @@ test.describe('Sign Out Flow', () => {
 })
 
 test.describe('API: Login Endpoint', () => {
-  test('POST /api/auth/login - should return error for invalid credentials', async ({
-    request,
-  }) => {
-    const response = await request.post(`${API_BASE_URL}/auth/login`, {
+  test('POST /api/v1/auth/login - should reject invalid credentials', async ({ request }) => {
+    const response = await request.post(`${API_V1}/auth/login`, {
+      headers: apiHeaders(),
       data: {
         email: 'nonexistent@example.com',
         password: 'WrongPassword123!',
       },
     })
 
-    expect(response.ok()).toBeFalsy()
+    expect(response.status()).toBe(401)
+    // Same message for an unknown address and a wrong password: no account enumeration.
+    expect((await response.json()).message).toBe('Invalid email or password')
   })
 
-  test('POST /api/auth/login - should return error for missing fields', async ({ request }) => {
-    const response = await request.post(`${API_BASE_URL}/auth/login`, {
+  test('POST /api/v1/auth/login - should return error for missing fields', async ({ request }) => {
+    const response = await request.post(`${API_V1}/auth/login`, {
+      headers: apiHeaders(),
       data: {
         email: 'test@example.com',
         // Missing password
       },
     })
 
-    expect(response.ok()).toBeFalsy()
+    expect(response.status()).toBe(400)
+  })
+
+  test('POST /api/v1/auth/login - should issue an access token for valid credentials', async ({
+    request,
+  }) => {
+    const response = await request.post(`${API_V1}/auth/login`, {
+      headers: apiHeaders(),
+      data: STANDARD_USER,
+    })
+
+    expect(response.status()).toBe(200)
+    const body = await response.json()
+    expect(typeof (body.accessToken ?? body.data?.accessToken)).toBe('string')
+    // The refresh token travels only in an HttpOnly cookie, never in the JSON body.
+    expect(body.refreshToken ?? body.data?.refreshToken ?? null).toBeNull()
   })
 })

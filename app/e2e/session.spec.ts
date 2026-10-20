@@ -1,115 +1,62 @@
 import { test, expect } from '@playwright/test'
-import { API_BASE_URL } from './test-config'
+import { API_V1, STANDARD_USER, apiHeaders, bearer, loginAsStandardUser } from './test-config'
+
+// The old suite also covered /api/auth/session, /sessions, /login-history, /security-logs and
+// /api/user/change-password. Those routes were removed with the legacy API tree and have no /api/v1
+// equivalent yet, so their tests are gone rather than rewritten. Add them back with the routes.
 
 test.describe('API: Session Endpoints', () => {
   let authToken: string | undefined
 
   test.beforeAll(async ({ request }) => {
-    // 1. Ensure test user exists
-    const email = `session-test-${Date.now()}@example.com`
-    const password = 'TestPassword123!'
-
-    await request
-      .post(`${API_BASE_URL}/auth/register`, {
-        data: {
-          email,
-          password,
-          firstName: 'Session',
-          lastName: 'Test',
-        },
-      })
-      .catch(() => {})
-
-    // 2. Login and get token
-    const loginResponse = await request.post(`${API_BASE_URL}/auth/login`, {
-      data: { email, password },
-    })
-    const data = await loginResponse.json()
-    // The backend might return token or access_token
-    authToken = data.token || data.access_token || data.data?.token
+    authToken = await loginAsStandardUser(request)
   })
 
-  test('GET /api/auth/session - should require authentication', async ({ request }) => {
-    const response = await request.get(`${API_BASE_URL}/auth/session`)
+  test('GET /api/v1/auth/me - should require authentication', async ({ request }) => {
+    const response = await request.get(`${API_V1}/auth/me`)
+
     expect(response.status()).toBe(401)
   })
 
-  test('GET /api/auth/session - should return session when authenticated', async ({ request }) => {
-    if (!authToken) {
-      test.skip()
-      return
-    }
-
-    const response = await request.get(`${API_BASE_URL}/auth/session`, {
-      headers: { Authorization: `Bearer ${authToken}` },
-    })
-
-    expect(response.ok()).toBeTruthy()
-  })
-
-  test('GET /api/auth/sessions - should return sessions list when authenticated', async ({
+  test('GET /api/v1/auth/me - should return the current user when authenticated', async ({
     request,
   }) => {
-    if (!authToken) {
-      test.skip()
-      return
-    }
+    test.skip(!authToken, 'the seeded standard user could not sign in; is the database seeded?')
 
-    const response = await request.get(`${API_BASE_URL}/auth/sessions`, {
-      headers: { Authorization: `Bearer ${authToken}` },
-    })
+    const response = await request.get(`${API_V1}/auth/me`, { headers: bearer(authToken!) })
+
+    expect(response.ok()).toBeTruthy()
+    const body = await response.json()
+    expect(body.data.email).toBe(STANDARD_USER.email)
+  })
+
+  test('POST /api/v1/auth/logout - should end the session', async ({ request }) => {
+    const token = await loginAsStandardUser(request)
+    test.skip(!token, 'the seeded standard user could not sign in; is the database seeded?')
+
+    const response = await request.post(`${API_V1}/auth/logout`, { headers: bearer(token!) })
 
     expect(response.ok()).toBeTruthy()
   })
 
-  test('GET /api/auth/login-history - should return history when authenticated', async ({
-    request,
-  }) => {
-    if (!authToken) {
-      test.skip()
-      return
-    }
+  test('a token is refused after logout', async ({ request }) => {
+    const token = await loginAsStandardUser(request)
+    test.skip(!token, 'the seeded standard user could not sign in; is the database seeded?')
 
-    const response = await request.get(`${API_BASE_URL}/auth/login-history`, {
-      headers: { Authorization: `Bearer ${authToken}` },
-    })
-
-    expect(response.ok()).toBeTruthy()
-  })
-
-  test('GET /api/auth/security-logs - should return logs when authenticated', async ({
-    request,
-  }) => {
-    if (!authToken) {
-      test.skip()
-      return
-    }
-
-    const response = await request.get(`${API_BASE_URL}/auth/security-logs`, {
-      headers: { Authorization: `Bearer ${authToken}` },
-    })
-
-    expect(response.ok()).toBeTruthy()
-  })
-})
-
-test.describe('API: User Endpoints', () => {
-  test('POST /api/user/change-password - should require authentication', async ({ request }) => {
-    const response = await request.post(`${API_BASE_URL}/user/change-password`, {
-      data: {
-        currentPassword: 'OldPassword123!',
-        newPassword: 'NewPassword123!',
-      },
-    })
+    await request.post(`${API_V1}/auth/logout`, { headers: bearer(token!) })
+    const response = await request.get(`${API_V1}/auth/me`, { headers: bearer(token!) })
 
     expect(response.status()).toBe(401)
   })
 })
 
-test.describe('API: Auth Index', () => {
-  test('GET /api/auth - should require authentication', async ({ request }) => {
-    const response = await request.get(`${API_BASE_URL}/auth`)
+test.describe('API: Token refresh', () => {
+  test('POST /api/v1/auth/refresh - should reject a request without a refresh token', async ({
+    request,
+  }) => {
+    const response = await request.post(`${API_V1}/auth/refresh`, { headers: apiHeaders() })
 
-    expect(response.status()).toBe(401)
+    expect(response.ok()).toBeFalsy()
+    expect(response.status()).toBeLessThan(500)
   })
 })
