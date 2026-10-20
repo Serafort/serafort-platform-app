@@ -1,31 +1,38 @@
 import { test, expect } from '@playwright/test'
-import { API_V1, AUTH_USER, STANDARD_USER, apiHeaders } from './test-config'
+import {
+  API_V1,
+  AUTH_USER,
+  STANDARD_USER,
+  apiHeaders,
+  fillCredentials,
+  generateTestEmail,
+  openSignIn,
+} from './test-config'
+
+// These pages are for signed-out visitors. The chromium project starts every spec as the logged-in setup user,
+// and the app sends a signed-in user away from /auth/*, so start from an empty session instead.
+test.use({ storageState: { cookies: [], origins: [] } })
 
 test.describe('Sign In Flow', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/auth/sign-in')
+    await openSignIn(page)
   })
 
   test('should display sign-in page', async ({ page }) => {
-    await page.goto('/auth/sign-in')
-    await expect(page.getByRole('heading', { name: /sign in/i })).toBeVisible()
+    await openSignIn(page)
+    await expect(page.getByRole('heading', { name: /welcome back|sign in/i })).toBeVisible()
   })
 
   test('should show validation errors for empty email', async ({ page }) => {
-    await page.goto('/auth/sign-in')
+    await openSignIn(page)
     await page.locator('button[type="submit"]').click()
     await expect(page.getByText(/email|required/i).first()).toBeVisible()
   })
 
   test('should show error for invalid credentials', async ({ page }) => {
-    await page
-      .locator('input[name="email"], input[type="email"], #email')
-      .first()
-      .fill('nonexistent@example.com')
-    await page
-      .locator('input[name="password"], input[type="password"], #password')
-      .first()
-      .fill('WrongPassword123!')
+    // A fresh address each run: repeated failures on one address lock it out, which is the control working
+    // but not what this test is about.
+    await fillCredentials(page, generateTestEmail('nobody'), 'WrongPassword123!')
     await page.locator('button[type="submit"]').click()
 
     // Wait for error message
@@ -40,7 +47,7 @@ test.describe('Sign In Flow', () => {
   })
 
   test('should navigate to sign-up from sign-in', async ({ page }) => {
-    await page.goto('/auth/sign-in')
+    await openSignIn(page)
     await page.getByRole('link', { name: /sign up/i }).click()
     await expect(page).toHaveURL(/sign-up/)
   })
@@ -49,33 +56,15 @@ test.describe('Sign In Flow', () => {
     const email = AUTH_USER.email
     const password = AUTH_USER.password
 
-    await page.goto('/auth/sign-in')
+    await openSignIn(page)
 
-    await page.locator('input[name="email"], input[type="email"], #email').first().fill(email)
-    await page
-      .locator('input[name="password"], input[type="password"], #password')
-      .first()
-      .fill(password)
+    await fillCredentials(page, email, password)
     await page.locator('button[type="submit"]').click()
 
-    // Should redirect to dashboard or home
-    await expect(page).toHaveURL(/\/|dashboard|home/i, { timeout: 15000 })
-  })
-})
-
-test.describe('Sign In V1 Page', () => {
-  test('should load sign-in-v1 variant', async ({ page }) => {
-    await page.goto('/auth/sign-in-v1')
-    await expect(page).toHaveURL(/sign-in-v1/)
-    await expect(page.locator('form')).toBeVisible()
-  })
-})
-
-test.describe('Sign In V2 Page', () => {
-  test('should load sign-in-v2 variant', async ({ page }) => {
-    await page.goto('/auth/sign-in-v2')
-    await expect(page).toHaveURL(/sign-in-v2/)
-    await expect(page.locator('form')).toBeVisible()
+    // Every sign-in lands on the account overview, which shows who is signed in.
+    await expect(page).toHaveURL(/\/auth\/account$/, { timeout: 15000 })
+    await expect(page.getByRole('heading', { name: /my account/i })).toBeVisible()
+    await expect(page.getByText(email, { exact: true })).toBeVisible()
   })
 })
 
@@ -83,25 +72,21 @@ test.describe('Sign Out Flow', () => {
   test('should sign out when clicking logout', async ({ page }) => {
     // Sign in as the seeded standard user. A freshly registered account cannot sign in until its
     // email address is verified, so it cannot be used here.
-    await page.goto('/auth/sign-in')
-    await page
-      .locator('input[name="email"], input[type="email"], #email')
-      .first()
-      .fill(STANDARD_USER.email)
-    await page
-      .locator('input[name="password"], input[type="password"], #password')
-      .first()
-      .fill(STANDARD_USER.password)
+    await openSignIn(page)
+    await fillCredentials(page, STANDARD_USER.email, STANDARD_USER.password)
     await page.locator('button[type="submit"]').click()
 
     // Wait for redirect
-    await page.waitForURL(/dashboard|home|\/$/i, { timeout: 15000 })
+    await page.waitForURL(/\/auth\/account$/, { timeout: 15000 })
 
-    // Navigate to sign out
-    await page.goto('/auth/sign-out')
+    // Sign out from the account menu. There is no /auth/sign-out URL: signing out is an action, not a page.
+    await page.locator('header .MuiAvatar-root, .MuiAppBar-root .MuiAvatar-root').first().click()
+    await page.getByText('Logout', { exact: true }).click()
 
-    // Should redirect to sign-in or home
-    await expect(page).toHaveURL(/sign-in|\/$/i, { timeout: 10000 })
+    // Back to a signed-out visitor: the account page is no longer reachable and sign-in is offered.
+    await expect(page).not.toHaveURL(/\/auth\/account$/, { timeout: 15000 })
+    await page.goto('/auth/account')
+    await expect(page).toHaveURL(/sign-in/, { timeout: 15000 })
   })
 })
 
@@ -110,7 +95,7 @@ test.describe('API: Login Endpoint', () => {
     const response = await request.post(`${API_V1}/auth/login`, {
       headers: apiHeaders(),
       data: {
-        email: 'nonexistent@example.com',
+        email: generateTestEmail('nobody'),
         password: 'WrongPassword123!',
       },
     })

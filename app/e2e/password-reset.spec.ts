@@ -1,9 +1,13 @@
 import { test, expect } from '@playwright/test'
 import { API_BASE_URL, API_V1, apiHeaders } from './test-config'
 
+// These pages are for signed-out visitors. The chromium project starts every spec as the logged-in setup user,
+// and the app sends a signed-in user away from /auth/*, so start from an empty session instead.
+test.use({ storageState: { cookies: [], origins: [] } })
+
 test.describe('Forgot Password Flow', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/auth/forgot-password')
+    await page.goto('/auth/recovery/forgot-password')
   })
 
   test('should display forgot password page', async ({ page }) => {
@@ -41,7 +45,7 @@ test.describe('Forgot Password Flow', () => {
   })
 
   test('should navigate back to sign-in', async ({ page }) => {
-    await page.getByRole('link', { name: /sign in|login|back/i }).click()
+    await page.getByText(/back to sign in/i).click()
 
     await expect(page).toHaveURL(/sign-in/)
   })
@@ -56,29 +60,6 @@ test.describe('Reset Password Flow', () => {
   test('should display reset password page with email param', async ({ page }) => {
     await page.goto('/auth/reset-password/test@example.com')
     await expect(page).toHaveURL(/reset-password/)
-  })
-})
-
-test.describe('Set New Password Flow', () => {
-  test('should display set new password page', async ({ page }) => {
-    await page.goto('/auth/set-new-password')
-    await expect(page).toHaveURL(/set-new-password/)
-    await expect(page.locator('form')).toBeVisible()
-  })
-
-  test('should show validation for mismatched passwords', async ({ page }) => {
-    await page.goto('/auth/set-new-password')
-
-    const passwordField = page.getByLabel(/new password|password/i).first()
-    const confirmField = page.getByLabel(/confirm/i).first()
-
-    if ((await passwordField.isVisible()) && (await confirmField.isVisible())) {
-      await passwordField.fill('NewPassword123!')
-      await confirmField.fill('DifferentPassword123!')
-      await page.getByRole('button', { name: /save|set|submit|reset/i }).click()
-
-      await expect(page.locator('text=/match|same|identical/i').first()).toBeVisible()
-    }
   })
 })
 

@@ -6,7 +6,7 @@
  *
  *   CORS_ALLOWED_ORIGINS=http://localhost:5173 PASSKEY_ALLOWED_ORIGINS=http://localhost:5173
  */
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 // API base URL for backend requests
 export const API_BASE_URL = 'http://localhost:3333/api'
@@ -85,4 +85,37 @@ export async function loginAsStandardUser(request: APIRequestContext): Promise<s
 
 export function bearer(token: string): Record<string, string> {
   return apiHeaders({ Authorization: `Bearer ${token}` })
+}
+
+/**
+ * Open the sign-in page and wait for it to settle before typing into it.
+ *
+ * On a cold load the app spends its first seconds resolving the tenant and refreshing a session that is not
+ * there, then re-renders the form. Anything typed before that is lost (the password field comes back empty),
+ * so a spec that fills the form straight after `goto` fails on a slow machine and passes on a fast one.
+ */
+export async function openSignIn(page: Page) {
+  await page.goto('/auth/sign-in')
+  await page.locator('input[type="email"], input[name="email"], #email').first().waitFor()
+  await page.waitForLoadState('networkidle')
+}
+
+/**
+ * Type credentials into the sign-in form the way a person does: email, then a pause, then password.
+ *
+ * Typing the email starts a debounced SSO lookup, and the form re-renders when it is queued. A password filled
+ * within a few hundred milliseconds of the email is lost (the field comes back empty and the form reports a
+ * short password), which no person can trigger but `fill` can. Waiting for the lookup, which is the event the
+ * form is waiting for too, removes the race instead of padding the test with a fixed sleep.
+ */
+export async function fillCredentials(page: Page, email: string, password: string) {
+  const lookup = page
+    .waitForResponse((response) => response.url().includes('/sso/discover'), { timeout: 5000 })
+    .catch(() => undefined)
+  await page.locator('input[name="email"], input[type="email"], #email').first().fill(email)
+  await lookup
+  await page
+    .locator('input[name="password"], input[type="password"], #password')
+    .first()
+    .fill(password)
 }

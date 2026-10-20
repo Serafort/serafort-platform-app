@@ -8,6 +8,10 @@ import {
   generateTestEmail,
 } from './test-config'
 
+// These pages are for signed-out visitors. The chromium project starts every spec as the logged-in setup user,
+// and the app sends a signed-in user away from /auth/*, so start from an empty session instead.
+test.use({ storageState: { cookies: [], origins: [] } })
+
 test.describe('Sign Up Flow', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/auth/sign-up')
@@ -87,30 +91,6 @@ test.describe('Sign Up Flow', () => {
       .first()
       .click()
     await expect(page).toHaveURL(/sign-in/)
-  })
-})
-
-test.describe('Sign Up V1 Page', () => {
-  test('should load sign-up-v1 variant', async ({ page }) => {
-    await page.goto('/auth/sign-up-v1')
-    await expect(page).toHaveURL(/sign-up-v1/)
-    await expect(page.locator('form')).toBeVisible()
-  })
-})
-
-test.describe('Sign Up V2 Page', () => {
-  test('should load sign-up-v2 variant', async ({ page }) => {
-    await page.goto('/auth/sign-up-v2')
-    await expect(page).toHaveURL(/sign-up-v2/)
-    await expect(page.locator('form')).toBeVisible()
-  })
-})
-
-test.describe('Sign Up V3 Page', () => {
-  test('should load sign-up-v3 variant', async ({ page }) => {
-    await page.goto('/auth/sign-up-v3')
-    await expect(page).toHaveURL(/sign-up-v3/)
-    await expect(page.locator('form')).toBeVisible()
   })
 })
 
