@@ -12,8 +12,10 @@ setup('authenticate', async ({ page }) => {
   await fillCredentials(page, AUTH_USER.email, AUTH_USER.password)
   await page.locator('button[type="submit"]').click()
 
-  // Wait for post-login redirect (indicates storage is populated)
-  await expect(page).toHaveURL(/\/|dashboard|home/, { timeout: 15000 })
+  // Wait for the page every sign-in lands on, which is when the session is in storage. The old pattern
+  // (/\/|dashboard|home/) matched any URL containing a slash, the sign-in page included, so the state could be
+  // saved before the login had finished and every spec after it started signed out.
+  await expect(page).toHaveURL(/\/auth\/account$/, { timeout: 30000 })
 
   // Save storage state
   await page.context().storageState({ path: 'playwright/.auth/user.json' })
