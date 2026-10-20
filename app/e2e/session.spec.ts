@@ -51,6 +51,11 @@ test.describe('API: Session Endpoints', () => {
 })
 
 test.describe('API: Token refresh', () => {
+  // A request "without a refresh token" has to be one: the `request` fixture otherwise carries the saved sign-in
+  // state's refresh cookie, so this passed only when an earlier spec happened to have used that token up, and
+  // failed right after a fresh sign-in.
+  test.use({ storageState: { cookies: [], origins: [] } })
+
   test('POST /api/v1/auth/refresh - should reject a request without a refresh token', async ({
     request,
   }) => {
