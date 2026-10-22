@@ -219,18 +219,19 @@ async function shadowAi(deps: MissionDeps, onStep: StepListener): Promise<Missio
 
 async function agentIdentity(deps: MissionDeps, onStep: StepListener): Promise<MissionResult> {
   await step('introspect', onStep, async () => {
-    const { body } = await tool<{ name?: string; remainingSeconds?: number; intents?: unknown[] }>(
-      deps,
-      'agent.introspect_token',
-      undefined,
-      [200]
-    )
+    const { body } = await tool<{
+      name?: string
+      remainingSeconds?: number
+      intents?: unknown[] | { allowedIntents?: unknown[] }
+    }>(deps, 'agent.introspect_token', undefined, [200])
+    const intents = body.result?.intents
     return {
       value: null,
       values: {
         name: body.result?.name ?? '',
         minutes: Math.floor((body.result?.remainingSeconds ?? 0) / 60),
-        intents: count(body.result?.intents),
+        // The gateway returns the token's stored `intents` object ({ allowedTools, allowedIntents, … }).
+        intents: count(Array.isArray(intents) ? intents : intents?.allowedIntents),
       },
     }
   })

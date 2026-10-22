@@ -11,13 +11,16 @@ import { useSandboxStore } from '../store/sandboxStore'
 import { formatRemaining } from '../time'
 import { useRemainingMs } from './useRemainingMs'
 
+/** Just below the fixed navbar (about 73px tall in the public and admin layouts), plus a small gap. */
+const NAVBAR_CLEARANCE = 80
+
 export interface SandboxBannerProps {
   /** Where "Create a real account" goes. The button is left out when the deployment gives none. */
   signUpUrl?: string
 }
 
 /**
- * The countdown of the throwaway tenant, pinned to the top centre so it overlays no layout: it is a small
+ * The countdown of the throwaway tenant, pinned to a screen corner so it overlays no layout: it is a small
  * pill, not a bar that would have to push every layout's fixed navbar down.
  */
 export function SandboxBanner({ signUpUrl }: SandboxBannerProps) {
@@ -46,9 +49,15 @@ export function SandboxBanner({ signUpUrl }: SandboxBannerProps) {
       role='status'
       sx={{
         position: 'fixed',
-        top: 8,
-        left: '50%',
-        transform: 'translateX(-50%)',
+        // The layouts' navbar carries links across the top edge. Narrow screens put the pill just under it
+        // (the tour widget fills the bottom there); from `md` up it sits in the bottom-start corner, which
+        // no layout uses.
+        top: { xs: NAVBAR_CLEARANCE, md: 'auto' },
+        bottom: { xs: 'auto', md: 16 },
+        left: { xs: '50%', md: 16 },
+        transform: { xs: 'translateX(-50%)', md: 'none' },
+        // Without this a box offset by `left: 50%` shrinks to half the screen and the pill wraps to 3 rows.
+        width: 'max-content',
         zIndex: (theme) => theme.zIndex.snackbar,
         maxWidth: 'calc(100vw - 32px)',
         px: 1.5,

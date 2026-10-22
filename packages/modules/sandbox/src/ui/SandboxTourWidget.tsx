@@ -24,6 +24,16 @@ import {
 import { MissionCard, type MissionProgress } from './MissionCard'
 import { SandboxTerminalPanel } from './SandboxTerminalPanel'
 
+/**
+ * The app keeps a speed dial in the bottom-end corner (about 60px wide, its actions open upwards), so the widget
+ * stays out of that column at every width rather than hiding the actions when they open.
+ */
+const SPEED_DIAL_CLEARANCE = 96
+/** Room the banner takes under the navbar on narrow screens (see SandboxBanner), kept off the widget. */
+const BANNER_CLEARANCE = 180
+
+const widgetPosition = { bottom: 16, insetInlineEnd: SPEED_DIAL_CLEARANCE } as const
+
 /** The missions that sign gateway calls with the in-browser agent key; the ISPM one uses the visitor's session. */
 const NEEDS_BROWSER_AGENT: Record<MissionId, boolean> = {
   blastRadius: true,
@@ -81,7 +91,7 @@ export function SandboxTourWidget({ deps = defaultMissionDeps, defaultOpen = tru
         size='medium'
         aria-label={t('widget.open')}
         onClick={() => setOpen(true)}
-        sx={{ position: 'fixed', bottom: 16, insetInlineEnd: 16, zIndex: (theme) => theme.zIndex.snackbar }}
+        sx={{ position: 'fixed', ...widgetPosition, zIndex: (theme) => theme.zIndex.snackbar }}
       >
         <ExploreIcon />
       </Fab>
@@ -95,11 +105,11 @@ export function SandboxTourWidget({ deps = defaultMissionDeps, defaultOpen = tru
       aria-label={t('widget.title')}
       sx={{
         position: 'fixed',
-        bottom: 16,
-        insetInlineEnd: 16,
+        ...widgetPosition,
         zIndex: (theme) => theme.zIndex.snackbar,
-        width: 'min(400px, calc(100vw - 32px))',
-        maxHeight: 'calc(100vh - 96px)',
+        width: `min(400px, calc(100vw - ${SPEED_DIAL_CLEARANCE + 16}px))`,
+        minWidth: 260,
+        maxHeight: { xs: `calc(100vh - ${16 + BANNER_CLEARANCE}px)`, md: 'calc(100vh - 96px)' },
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',

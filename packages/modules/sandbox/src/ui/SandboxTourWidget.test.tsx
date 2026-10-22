@@ -44,7 +44,14 @@ function makeDeps(overrides: Partial<MissionDeps> = {}) {
         case 'agent.introspect_token':
           return {
             status: 200,
-            body: { result: { name: 'claude-code-sandbox', remainingSeconds: 3000, intents: ['a', 'b'] } },
+            // The gateway returns the token's stored `intents` object, not a list.
+            body: {
+              result: {
+                name: 'claude-code-sandbox',
+                remainingSeconds: 3000,
+                intents: { allowedTools: ['t1', 't2', 't3'], allowedIntents: ['a', 'b'] },
+              },
+            },
           }
         default:
           return { status: 404, body: { error: 'unknown tool' } }
@@ -139,6 +146,15 @@ describe('<SandboxTourWidget/> missions', () => {
     await screen.findByText('Shadow GPT is quarantined')
     expect(deps.quarantineApp).toHaveBeenCalledWith('a2')
     expect(deps.callTool).not.toHaveBeenCalled()
+  })
+
+  it('reads the agent back and counts the intents its token allows', async () => {
+    const { deps } = makeDeps()
+    await renderWithI18n(<SandboxTourWidget deps={deps} />)
+
+    fireEvent.click(runButtons()[2])
+
+    await screen.findByText('claude-code-sandbox · 50 min left · 2 intents')
   })
 
   it('runs one mission at a time', async () => {
