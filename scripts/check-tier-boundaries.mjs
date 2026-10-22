@@ -46,6 +46,7 @@ export const TIERS = {
   '@serafort/module-theme': 7,
   '@serafort/module-widget-studio': 7,
   '@serafort/module-edge-nfc': 7,
+  '@serafort/module-sandbox': 7,
   '@serafort/app': 8,               // Tier 6  Shell app
 }
 
@@ -65,6 +66,7 @@ export const PACKAGE_DIRS = {
   '@serafort/module-theme': 'packages/modules/theme/src',
   '@serafort/module-widget-studio': 'packages/modules/widget-studio/src',
   '@serafort/module-edge-nfc': 'packages/modules/edge-nfc/src',
+  '@serafort/module-sandbox': 'packages/modules/sandbox/src',
   '@serafort/app': 'app/src',
 }
 

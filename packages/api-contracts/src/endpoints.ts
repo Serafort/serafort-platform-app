@@ -281,6 +281,36 @@ export const API_ENDPOINTS = {
     portal: "/api/v1/billing/portal",
   },
 
+  /**
+   * Public demo deployment only (`SANDBOX_ENABLED`); every other deployment answers 404.
+   * `launch` is anonymous: POST creates an ephemeral, pre-seeded tenant and signs the caller in as its
+   * admin. Throttled to 3 per 10 minutes per IP. See `SandboxLaunchResponse`.
+   */
+  sandbox: {
+    launch: "/api/v1/sandbox/launch",
+    /**
+     * Authenticated POST `{ did }`: renews the demo agent token (the gateway caps it at one hour) for a
+     * key the browser made. Not `mcp.tokens`: that route reads the admin tier from the global role,
+     * which a sandbox visitor does not have. See `SandboxAgentRenewResponse`.
+     */
+    agent: "/api/v1/sandbox/agent",
+  },
+
+  /**
+   * Agent gateway, called with an agent token (`sft_agt_...`), not the user session. A token bound to a
+   * `did:key` must sign each call over exactly these paths (`serafort-mcp-sig-v1`).
+   */
+  mcp: {
+    tools: "/api/v1/mcp/tools",
+    execute: "/api/v1/mcp/execute",
+  },
+
+  /** Shadow-AI discovery (ISPM). Changing an app's status is an admin action behind the MFA step-up. */
+  ispm: {
+    apps: "/api/v1/ispm/apps",
+    app: (id: string) => `/api/v1/ispm/apps/${id}`,
+  },
+
   /** B2B organizations: the signed-in user's own organizations. Answers `{ organizations }`. */
   b2b: {
     organizations: "/api/v1/b2b/organizations",

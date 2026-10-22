@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import Providers from './Providers'
 import Layout from './layout'
 import App from './AppAssembly'
+import SandboxGate from './SandboxGate'
 import { installAuthorization } from '@serafort/platform-core'
 import { initSentry } from './lib/sentry'
 import 'react-perfect-scrollbar/dist/css/styles.css'
@@ -24,6 +25,7 @@ root.render(
       <Layout>
         <App />
       </Layout>
+      <SandboxGate />
     </Providers>
   </StrictMode>,
 )

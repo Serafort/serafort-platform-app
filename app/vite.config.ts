@@ -263,6 +263,7 @@ export default defineConfig({
       '@serafort/module-admin',
       '@serafort/module-landing',
       '@serafort/module-widget-studio',
+      '@serafort/module-sandbox',
       '@serafort/module-user',
       '@serafort/module-kyc',
       '@serafort/module-digital-id',
@@ -352,6 +353,11 @@ export default defineConfig({
             id.includes('@serafort/module-widget-studio')
           )
             return 'module-widget-studio'
+          if (
+            id.includes('packages/modules/sandbox') ||
+            id.includes('@serafort/module-sandbox')
+          )
+            return 'module-sandbox'
           if (id.includes('packages/modules/theme') || id.includes('@serafort/module-theme'))
             return 'module-theme'
           if (id.includes('packages/layout') || id.includes('@serafort/layout')) return 'module-layout'

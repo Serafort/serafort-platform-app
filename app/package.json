@@ -34,6 +34,7 @@
     "@serafort/module-dashboard": "workspace:*",
     "@serafort/module-edge-nfc": "workspace:*",
     "@serafort/module-landing": "workspace:*",
+    "@serafort/module-sandbox": "workspace:*",
     "@serafort/module-theme": "workspace:*",
     "@serafort/platform-core": "workspace:*",
     "@serafort/shared-types": "workspace:*",

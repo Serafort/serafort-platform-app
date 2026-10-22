@@ -33,7 +33,9 @@
       "@serafort/module-widget-studio": ["packages/modules/widget-studio/src"],
       "@serafort/module-widget-studio/*": ["packages/modules/widget-studio/src/*"],
       "@serafort/module-edge-nfc": ["packages/modules/edge-nfc/src"],
-      "@serafort/module-edge-nfc/*": ["packages/modules/edge-nfc/src/*"]
+      "@serafort/module-edge-nfc/*": ["packages/modules/edge-nfc/src/*"],
+      "@serafort/module-sandbox": ["packages/modules/sandbox/src"],
+      "@serafort/module-sandbox/*": ["packages/modules/sandbox/src/*"]
     }
   }
 }

@@ -47,6 +47,16 @@ import {
 } from "@serafort/shared-types";
 import { defineEndpoint, contractType } from "./types/endpoint-contract";
 import { ENDPOINTS } from "./endpoints";
+import type {
+  IspmAppListResponse,
+  IspmAppStatusRequest,
+  IspmAppStatusResponse,
+} from "./ispm";
+import type {
+  SandboxAgentRenewRequest,
+  SandboxAgentRenewResponse,
+  SandboxLaunchResponse,
+} from "./sandbox";
 
 // ---------------------------------------------------------------------------
 // Admin entity shapes (defined here so `@serafort/api-contracts` stays a leaf).
@@ -270,6 +280,36 @@ export interface ImpersonationToken {
 // ---------------------------------------------------------------------------
 
 export const API_CONTRACTS = {
+  sandbox: {
+    launch: defineEndpoint({
+      id: "sandbox.launch",
+      method: "POST",
+      resolve: () => ENDPOINTS.sandbox.launch,
+      response: contractType<SandboxLaunchResponse>(),
+    }),
+    agent: defineEndpoint({
+      id: "sandbox.agent",
+      method: "POST",
+      resolve: () => ENDPOINTS.sandbox.agent,
+      request: contractType<SandboxAgentRenewRequest>(),
+      response: contractType<SandboxAgentRenewResponse>(),
+    }),
+  },
+  ispm: {
+    apps: defineEndpoint({
+      id: "ispm.apps",
+      method: "GET",
+      resolve: () => ENDPOINTS.ispm.apps,
+      response: contractType<IspmAppListResponse>(),
+    }),
+    updateApp: defineEndpoint({
+      id: "ispm.updateApp",
+      method: "PATCH",
+      resolve: (id: string) => ENDPOINTS.ispm.app(id),
+      request: contractType<IspmAppStatusRequest>(),
+      response: contractType<IspmAppStatusResponse>(),
+    }),
+  },
   health: {
     basic: defineEndpoint({
       id: "health.basic",

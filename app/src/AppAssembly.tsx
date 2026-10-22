@@ -15,8 +15,13 @@ export const registerDynamicModule = (moduleContract: CAPModule) => {
   }
 }
 
-// The glob automatically imports all index.ts files it finds in the modules directory
-const moduleImports = import.meta.glob('../../packages/modules/*/src/index.ts', { eager: true })
+// The glob automatically imports all index.ts files it finds in the modules directory.
+// The sandbox module is not a CAPModule (no routes or menu entries of its own) and must stay out of this
+// eager import: it is loaded on demand by SandboxGate, only on the sandbox deployment.
+const moduleImports = import.meta.glob(
+  ['../../packages/modules/*/src/index.ts', '!../../packages/modules/sandbox/src/index.ts'],
+  { eager: true },
+)
 
 export const assembleModules = (): CAPModule[] => {
   const assembledModules: CAPModule[] = []
