@@ -5,9 +5,9 @@ import {
   type UseQueryOptions,
   type UseMutationOptions,
 } from "@tanstack/react-query";
-import type { FetchResponse, HttpError } from "@cap/platform-core";
-import type { TenantThemeConfig } from "@cap/theme";
-import { applyThemeVariablesSync } from "@cap/theme";
+import type { FetchResponse, HttpError } from "@serafort/platform-core";
+import type { TenantThemeConfig } from "@serafort/theme";
+import { applyThemeVariablesSync } from "@serafort/theme";
 import {
   themeService,
   type TenantThemeResponse,

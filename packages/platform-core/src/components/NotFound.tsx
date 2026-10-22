@@ -2,9 +2,9 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { Box, Button, Typography, useTheme } from '@mui/material'
 import Home from '@mui/icons-material/Home'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 import { useTranslation } from 'react-i18next'
-import { alphaColor } from '@cap/theme'
+import { alphaColor } from '@serafort/theme'
 
 export const NotFound: React.FC = () => {
   const theme = useTheme()

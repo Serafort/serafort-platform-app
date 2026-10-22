@@ -1,4 +1,4 @@
-import type { ModuleStatusInfo } from '@cap/shared-types'
+import type { ModuleStatusInfo } from '@serafort/shared-types'
 import { ModuleRegistry, summarizeModuleContributions } from '../assembly/ModuleRegistry'
 import { isCoreModule, moduleEnablementService } from './module-enablement.service'
 

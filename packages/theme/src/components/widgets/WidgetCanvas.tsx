@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useMemo } from "react";
 import { Box, Grid, IconButton, Tooltip, Typography } from "@mui/material";
 import Delete from "@mui/icons-material/Delete";
 import Add from "@mui/icons-material/Add";
-import { useAppStore } from "@cap/platform-store";
+import { useAppStore } from "@serafort/platform-store";
 import { globalWidgetRegistry } from "../../registry/WidgetRegistry";
 import { useResizeObserver } from "../../hooks/useResizeObserver";
 import WidgetWrapper, { type DashboardMode } from "./WidgetWrapper";
@@ -10,12 +10,12 @@ import type {
   GridLayout,
   SlotWidgetValue,
   SlotSizeConfig,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 import {
   getWidgetIdFromSlotValue,
   getSubLayoutFromSlotValue,
   isWidgetNode,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 import { SortableContext, rectSortingStrategy } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
 

@@ -11,7 +11,7 @@ import type {
   HybridPlugin,
   ComponentType,
   PluginMetadata,
-} from '@cap/shared-types'
+} from '@serafort/shared-types'
 
 /**
  * Plugin output tracking for services only

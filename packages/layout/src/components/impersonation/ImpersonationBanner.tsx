@@ -4,7 +4,7 @@ import SecurityIcon from '@mui/icons-material/Security'
 import ExitToAppIcon from '@mui/icons-material/ExitToApp'
 import TimerIcon from '@mui/icons-material/Timer'
 import VisibilityIcon from '@mui/icons-material/Visibility'
-import { useAppStore, type AppStore } from '@cap/platform-store'
+import { useAppStore, type AppStore } from '@serafort/platform-store'
 
 export interface ImpersonationBannerProps {
   onExit?: () => void

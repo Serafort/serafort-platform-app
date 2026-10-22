@@ -93,9 +93,12 @@ export const SecurityHealthCheck: React.FC = () => {
 
   const healthData = ((healthRes as { data?: SecurityHealthPayload } | undefined)?.data ??
     healthRes) as SecurityHealthPayload | undefined
-  const securityScore = healthData?.score ?? 85
+  const baseScore = healthData?.score ?? 85
   const recommendations = healthData?.recommendations ?? []
   const stats = healthData?.stats
+  
+  const mfaAdoption = stats?.totalUsers ? (stats.mfaEnabled || 0) / stats.totalUsers : 1
+  const securityScore = Math.max(0, baseScore - Math.round((1 - mfaAdoption) * 30))
 
   const getScoreColor = (score: number) => {
     if (score >= 80) return 'success.main'

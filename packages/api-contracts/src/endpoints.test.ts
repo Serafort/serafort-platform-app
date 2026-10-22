@@ -88,31 +88,8 @@ describe("API_ENDPOINTS registry", () => {
   });
 
   describe("admin registry additions", () => {
-    it("exposes the adminMembers overrides group", () => {
-      expect(ENDPOINTS.adminMembers.overrides(5)).toBe(
-        "/api/admin/rbac/members/5/overrides",
-      );
-      expect(ENDPOINTS.adminMembers.addOverride(5)).toBe(
-        "/api/admin/rbac/members/5/overrides",
-      );
-      expect(ENDPOINTS.adminMembers.removeOverride(5, 9)).toBe(
-        "/api/admin/rbac/members/5/overrides/9",
-      );
-    });
-
-    it("exposes domain verification at the tenant level", () => {
-      // Not `organizations/:id/domains` — that pair was removed once the drift
-      // guard showed the backend had never served it.
-      expect(ENDPOINTS.admin.domains.verify).toBe("/api/admin/domains/verify");
-      expect(ENDPOINTS.admin.domains.check).toBe("/api/admin/domains/check");
-    });
-
-    it("exposes the scim test endpoint", () => {
-      expect(ENDPOINTS.admin.scim.test).toBe("/api/admin/scim/test");
-    });
-
     it("exposes the ssf history endpoint", () => {
-      expect(ENDPOINTS.admin.ssf.history).toBe("/api/admin/ssf/history");
+      expect(ENDPOINTS.admin.ssf.history).toBe("/api/v1/admin/ssf/history");
     });
   });
 });

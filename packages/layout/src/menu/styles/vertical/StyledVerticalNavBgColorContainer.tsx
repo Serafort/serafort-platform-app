@@ -1,5 +1,5 @@
 import { styled } from '@mui/material/styles'
-import { effectSurfaceBackground } from '@cap/theme'
+import { effectSurfaceBackground } from '@serafort/theme'
 import type { VerticalNavProps } from '../../components/vertical-menu/VerticalNav'
 
 type StyledVerticalNavBgColorContainerProps = Pick<VerticalNavProps, 'backgroundColor'>

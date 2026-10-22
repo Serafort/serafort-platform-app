@@ -16,7 +16,7 @@
  * A migration is a pure function from one shape to the next. `migrateWidgetDsl`
  * walks the chain, so adding a future shape means adding one entry.
  */
-import type { WidgetDefinition } from "@cap/shared-types";
+import type { WidgetDefinition } from "@serafort/shared-types";
 
 /** The shape this build writes. Bump when a migration is added. */
 export const DSL_SCHEMA_VERSION = 2;

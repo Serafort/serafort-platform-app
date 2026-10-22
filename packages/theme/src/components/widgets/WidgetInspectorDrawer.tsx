@@ -36,9 +36,9 @@ import {
   useWidgetInspectorStore,
   widgetInspectorStore,
 } from "../../store/widgetInspectorStore";
-import { useAppStore } from "@cap/platform-store";
+import { useAppStore } from "@serafort/platform-store";
 import { useShallow } from "zustand/shallow";
-import type { WidgetSpan, WidgetHeight } from "@cap/shared-types";
+import type { WidgetSpan, WidgetHeight } from "@serafort/shared-types";
 
 interface TabPanelProps {
   children?: React.ReactNode;

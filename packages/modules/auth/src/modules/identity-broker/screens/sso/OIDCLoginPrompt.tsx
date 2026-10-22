@@ -26,13 +26,13 @@ import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import { themeConfig, useAppStore, API_CONFIG } from '@cap/platform-core'
+import { themeConfig, useAppStore, API_CONFIG } from '@serafort/platform-core'
 import {
   useOidcInteraction,
   useConfirmOidcInteraction,
 } from '@auth/identity-broker/hooks/useOidcCompliance'
 import { Path } from '@auth/routes/path'
-import { ENDPOINTS } from '@cap/platform-core'
+import { ENDPOINTS } from '@serafort/platform-core'
 
 /** The subset of a user record this prompt reads; the store user and the interaction stub both fit. */
 interface RawPromptUser {
@@ -276,13 +276,15 @@ export default function OIDCLoginPrompt({
                   <Typography
                     variant='caption'
                     sx={{
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.075em',
+                      fontSize: '0.8125rem',
+                      fontWeight: 500,
                       color: 'text.secondary',
+                      display: 'block',
+                      mt: 0.25,
+                      textTransform: 'lowercase',
                     }}
                   >
-                    {displayEmail}
+                    {displayEmail.toLowerCase()}
                   </Typography>
                 </Box>
                 <ArrowForwardIcon fontSize='small' color='primary' />
@@ -383,24 +385,24 @@ export default function OIDCLoginPrompt({
                   px: 2.5,
                   py: 1.25,
                   borderRadius: 'var(--sf-radius-md, 10px)',
-                  bgcolor: alpha(theme.palette.info.main, 0.05),
+                  bgcolor: alpha(theme.palette.action.hover, 0.04),
                   border: '1px solid',
-                  borderColor: alpha(theme.palette.info.main, 0.15),
+                  borderColor: 'divider',
                 }}
                 role='img'
-                aria-label={t('auth.sso.secureBadge', 'Trusted Authentication Protocol')}
+                aria-label={t('auth.sso.protocolTag', 'OIDC Core 1.0 Compliant')}
               >
-                <CloudDoneIcon sx={{ fontSize: 18, color: 'info.main' }} aria-hidden='true' />
+                <CloudDoneIcon sx={{ fontSize: 18, color: 'primary.main' }} aria-hidden='true' />
                 <Typography
                   variant='caption'
                   sx={{
-                    fontWeight: 800,
+                    fontWeight: 700,
                     textTransform: 'uppercase',
                     letterSpacing: '0.075em',
-                    color: 'info.main',
+                    color: 'text.secondary',
                   }}
                 >
-                  {t('auth.sso.trustedAuth', 'Bank-Grade Security Protocol')}
+                  {t('auth.sso.protocolCompliance', 'OIDC Core 1.0 Compliant')}
                 </Typography>
               </Box>
             </Box>

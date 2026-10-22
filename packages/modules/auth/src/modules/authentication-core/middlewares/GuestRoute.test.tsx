@@ -13,7 +13,7 @@ vi.mock('react-router-dom', () => ({
 }))
 
 const mockUpdateLayoutOverride = vi.fn()
-vi.mock('@cap/platform-core', async (importOriginal) => {
+vi.mock('@serafort/platform-core', async (importOriginal) => {
   const actual: any = await importOriginal()
   return {
     ...actual,

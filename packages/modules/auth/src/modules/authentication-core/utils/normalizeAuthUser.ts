@@ -1,4 +1,4 @@
-import type { IAuth } from '@cap/shared-types'
+import type { IAuth } from '@serafort/shared-types'
 
 export interface NormalizedUser {
   id?: string | number

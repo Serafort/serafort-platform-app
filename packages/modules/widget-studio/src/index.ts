@@ -1,5 +1,5 @@
 /**
- * @cap/module-widget-studio — AI-Powered Agentic Widget Generation Platform
+ * @serafort/module-widget-studio — AI-Powered Agentic Widget Generation Platform
  *
  * CAPModule contract for the Widget Studio feature.
  * Exports: module contract, panel/FAB components, agent orchestrator.
@@ -9,11 +9,12 @@
  *   → Widget DSL → Validation → Widget Registry → Dynamic Renderer
  *   → Tenant Theme Provider → Dashboard
  */
-import type { CAPModule } from "@cap/shared-types";
+import type { CAPModule } from "@serafort/shared-types";
 import { widgetStudioRouteConfig } from "./routes/routes";
 import { widgetStudioDictionaries } from "./i18n/registry";
-import { globalWidgetRegistry } from "@cap/platform-core";
-import { DynamicLayoutWidget } from "@cap/theme";
+import { globalWidgetRegistry, globalPluginRegistry } from "@serafort/platform-core";
+import { DynamicLayoutWidget } from "@serafort/theme";
+import WidgetStudioPanel from "./screens/WidgetStudioPanel";
 
 // Register the core dynamic layout widget used by AI
 globalWidgetRegistry.register({
@@ -21,6 +22,9 @@ globalWidgetRegistry.register({
   titleKey: "theme.widgets.dynamicLayout.title",
   Component: DynamicLayoutWidget,
 });
+
+// Register panel component in global plugin registry for plug-and-play dashboard usage
+globalPluginRegistry.registerComponent("WidgetStudioPanel", WidgetStudioPanel);
 
 // Public component exports
 export { default as WidgetStudioPanel } from "./screens/WidgetStudioPanel";

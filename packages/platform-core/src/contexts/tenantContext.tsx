@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react'
 import TenantService from '../services/tenantService'
 import { themeService } from '../services/theme/theme.service'
-import { useSettings, setTenantId } from '@cap/platform-store'
+import { useSettings, setTenantId } from '@serafort/platform-store'
 import type {
   TenantConfig,
   UserPreferences,
@@ -9,8 +9,8 @@ import type {
   TenantThemeBase,
   TenantModule,
 } from '../types/tenant'
-import { DEFAULT_THEME_CONFIG } from '@cap/theme'
-import type { TenantThemeConfig } from '@cap/theme'
+import { DEFAULT_THEME_CONFIG } from '@serafort/theme'
+import type { TenantThemeConfig } from '@serafort/theme'
 import { normalizeTenantConfig } from '../types/tenant'
 
 declare global {
@@ -36,6 +36,9 @@ export const DEFAULT_TENANT_CONTEXT_VALUE: TenantContextValue = {
   isModuleEnabled: () => true,
 }
 
+/** The id of the stand-in tenant config used when nothing could be resolved (see TenantService). */
+const PLACEHOLDER_TENANT_ID = 'default'
+
 const TenantContext = createContext<TenantContextValue>(DEFAULT_TENANT_CONTEXT_VALUE)
 
 interface TenantProviderProps {
@@ -60,7 +63,11 @@ export const TenantProvider: React.FC<TenantProviderProps> = ({ children }) => {
 
       const normalized = normalizeTenantConfig(config)
       setTenant(normalized)
-      setTenantId(normalized.id)
+      // Bind the API to a tenant only when one was actually resolved. When the tenant lookup fails the service
+      // falls back to a placeholder whose id is 'default'; sending that as X-Tenant-Id made the backend
+      // answer 404 TENANT_NOT_FOUND to every request, sign-in included, on any deployment without an
+      // organisation of that name. A real tenant id is a UUID, so the placeholder is never one.
+      if (normalized.id !== PLACEHOLDER_TENANT_ID) setTenantId(normalized.id)
       updateSettings({
         primaryColor: normalized.theme?.primaryColor,
         layout: normalized.layout?.layout as any,

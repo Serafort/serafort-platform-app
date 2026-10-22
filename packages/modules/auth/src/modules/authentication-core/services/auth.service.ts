@@ -5,7 +5,7 @@ import {
   ILogin,
   IResetPassword,
   ISignup,
-} from '@cap/platform-core'
+} from '@serafort/platform-core'
 
 import type {
   RegisterRequest,
@@ -21,12 +21,12 @@ import type {
   LoginHistoryResponse,
   SsoDiscoveryResponse,
 } from '../types/api.types'
-import { ENDPOINTS } from '@cap/platform-core'
-import { TenantService } from '@cap/platform-core'
+import { ENDPOINTS } from '@serafort/platform-core'
+import { TenantService } from '@serafort/platform-core'
 
 import { eventBus } from '../../../domain-kernel/src/events/event-bus'
 import { UserAuthenticated } from '../../../domain-kernel/src/events/auth-events'
-import { secureTokenManager } from '@cap/platform-store'
+import { secureTokenManager } from '@serafort/platform-store'
 import {
   createUserAuthenticatedEvent,
   createAuthenticationFailedEvent,
@@ -242,21 +242,6 @@ const authService = {
     return apiClient.post<MessageResponse>(ENDPOINTS.auth.resendVerification, { email })
   },
 
-  verifyEmailChange: (token: string): Promise<FetchResponse<unknown>> => {
-    return apiClient.post<MessageResponse>(ENDPOINTS.user.verifyEmailChange, { token })
-  },
-
-  validateUser: (id: string | number, token: string): Promise<FetchResponse<ValidateUserResponse>> => {
-    return apiClient.post<ValidateUserResponse>(ENDPOINTS.auth.validateUser, { id, token })
-  },
-
-  // ========================================================================
-  // Session Management
-  // ========================================================================
-  getSession: (): Promise<FetchResponse<SessionResponse>> => {
-    return apiClient.get<SessionResponse>(ENDPOINTS.auth.session)
-  },
-
   /**
    * The authenticated user, with role permissions, organization memberships and
    * profile loaded. `getSession` answers a bare serialization of the user and
@@ -264,50 +249,6 @@ const authService = {
    */
   getMe: (): Promise<FetchResponse<unknown>> => {
     return apiClient.get<SessionResponse>(ENDPOINTS.auth.me)
-  },
-
-  getSessions: (): Promise<FetchResponse<SessionsResponse>> => {
-    return apiClient.get<SessionsResponse>(ENDPOINTS.auth.sessions)
-  },
-
-  revokeSession: async (sessionId: string): Promise<FetchResponse<MessageResponse>> => {
-    const response = await apiClient.delete<MessageResponse>(ENDPOINTS.auth.revokeSession(sessionId))
-    await eventBus.publish(
-      createSessionRevokedEvent({
-        sessionId,
-        userId: 'current-user',
-        reason: 'admin_revoked',
-        revokedAt: new Date().toISOString(),
-      }),
-    )
-    return response
-  },
-
-  revokeAllSessions: async (): Promise<FetchResponse<MessageResponse>> => {
-    const response = await apiClient.post<MessageResponse>(ENDPOINTS.auth.revokeAllSessions)
-    await eventBus.publish(
-      createSessionRevokedEvent({
-        sessionId: 'all-sessions',
-        userId: 'current-user',
-        reason: 'user_logout',
-        revokedAt: new Date().toISOString(),
-      }),
-    )
-    return response
-  },
-
-  // ========================================================================
-  // Login History & Security Logs
-  // ========================================================================
-
-  getLoginHistory: (limit: number = 50): Promise<FetchResponse<LoginHistoryResponse>> => {
-    return apiClient.get<LoginHistoryResponse>(ENDPOINTS.auth.loginHistory, {
-      params: { limit },
-    })
-  },
-
-  getSecurityLogs: (params?: SecurityLogParams): Promise<FetchResponse<unknown>> => {
-    return apiClient.get<LoginHistoryResponse>(ENDPOINTS.auth.securityLogs, { params })
   },
 
   // MFA and Passkey logic is handled by plugins in packages/modules/auth/src/plugins/

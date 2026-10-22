@@ -1,6 +1,6 @@
 import { styled } from '@mui/material/styles'
 import Box from '@mui/material/Box'
-import { stepperTokens } from '@cap/theme'
+import { stepperTokens } from '@serafort/theme'
 import type { BoxProps } from '@mui/material/Box'
 
 const StepperWrapper = styled(Box)<BoxProps>(({ theme }) => {

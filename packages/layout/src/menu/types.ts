@@ -7,7 +7,7 @@ import type {
   RenderExpandIcon,
   RenderExpandedMenuItemIcon,
   MenuProps as ThemeMenuProps,
-} from '@cap/theme'
+} from '@serafort/theme'
 
 export type {
   MenuItemStylesParams,

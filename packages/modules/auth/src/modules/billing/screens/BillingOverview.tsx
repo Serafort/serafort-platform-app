@@ -5,7 +5,7 @@ import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline'
 import HighlightOff from '@mui/icons-material/HighlightOff'
 import CreditCardOutlined from '@mui/icons-material/CreditCardOutlined'
 import { useTranslation } from 'react-i18next'
-import { useCan } from '@cap/authorization'
+import { useCan } from '@serafort/authorization'
 import { AdminDataState, AdminPageHeader } from '../../authentication-core/components/shared/admin'
 import { BILLING_FEATURES, BILLING_METRICS } from '../types/billing.types'
 import type { BillingEntitlements } from '../types/billing.types'
@@ -14,6 +14,10 @@ import { describeBillingError, formatBillingDate } from '../utils/billingFormat'
 import PlanStatusChip from './components/PlanStatusChip'
 import UsageMeter from './components/UsageMeter'
 import Path from './path'
+
+import LaunchOutlined from '@mui/icons-material/LaunchOutlined'
+import OpenInNew from '@mui/icons-material/OpenInNew'
+import ShieldOutlined from '@mui/icons-material/ShieldOutlined'
 
 const FEATURE_DEFAULTS: Record<(typeof BILLING_FEATURES)[number], string> = {
   allow_scim: 'SCIM provisioning',
@@ -86,6 +90,7 @@ export const BillingOverview: React.FC = () => {
     <Button
       variant='outlined'
       startIcon={<CreditCardOutlined />}
+      endIcon={<LaunchOutlined sx={{ fontSize: '1rem !important' }} />}
       onClick={() => portal.mutate()}
       disabled={!isAdmin || portal.isPending}
       sx={{ minHeight: 44 }}
@@ -93,6 +98,13 @@ export const BillingOverview: React.FC = () => {
       {t('billing.actions.manage', 'Manage billing')}
     </Button>
   )
+
+  const enabledFeatures = entitlements
+    ? BILLING_FEATURES.filter((feature) => entitlements.features[feature])
+    : []
+  const availableFeatures = entitlements
+    ? BILLING_FEATURES.filter((feature) => !entitlements.features[feature])
+    : []
 
   return (
     <Box sx={{ p: { xs: 2, md: 3 } }}>
@@ -141,9 +153,17 @@ export const BillingOverview: React.FC = () => {
         onRetry={() => entitlementsQuery.refetch()}
       >
         {entitlements && (
-          <Stack gap={3}>
-            <Card variant='outlined'>
-              <CardContent>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', md: '5fr 7fr' },
+              gap: 3,
+              alignItems: 'start',
+            }}
+          >
+            {/* Left Column: Current Plan Summary & Capabilities */}
+            <Card variant='outlined' sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+              <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <Stack direction='row' alignItems='center' justifyContent='space-between' gap={2}>
                   <Box>
                     <Typography variant='overline' color='text.secondary'>
@@ -156,66 +176,106 @@ export const BillingOverview: React.FC = () => {
                   <PlanStatusChip status={entitlements.status} />
                 </Stack>
 
-                <Box sx={{ mt: 2 }}>
-                  <PlanNotices entitlements={entitlements} locale={i18n.language} />
-                </Box>
+                <PlanNotices entitlements={entitlements} locale={i18n.language} />
 
-                <Stack component='ul' gap={0.75} sx={{ listStyle: 'none', p: 0, m: 0, mt: 2 }}>
-                  {BILLING_FEATURES.map((feature) => {
-                    const on = entitlements.features[feature]
-                    return (
-                      <Stack
-                        component='li'
-                        key={feature}
-                        direction='row'
-                        alignItems='center'
-                        gap={1}
-                        color={on ? 'text.primary' : 'text.disabled'}
-                      >
-                        {on ? (
-                          <CheckCircleOutline fontSize='small' color='success' />
-                        ) : (
-                          <HighlightOff fontSize='small' color='disabled' />
+                {/* Positive Capability Framing */}
+                <Box sx={{ mt: 1 }}>
+                  <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 1 }}>
+                    {t('billing.overview.included_heading', 'Included in your plan')}
+                  </Typography>
+                  <Stack component='ul' gap={1} sx={{ listStyle: 'none', p: 0, m: 0 }}>
+                    <Stack component='li' direction='row' alignItems='center' gap={1}>
+                      <CheckCircleOutline fontSize='small' color='success' />
+                      <Typography variant='body2'>
+                        {t(
+                          'billing.overview.users_included',
+                          'Up to {{maxUsers}} Monthly Active Users',
+                          {
+                            maxUsers: entitlements.limits.max_mau
+                              ? entitlements.limits.max_mau.toLocaleString()
+                              : '1,000',
+                          },
                         )}
+                      </Typography>
+                    </Stack>
+                    <Stack component='li' direction='row' alignItems='center' gap={1}>
+                      <CheckCircleOutline fontSize='small' color='success' />
+                      <Typography variant='body2'>
+                        {t('billing.overview.m2m_included', 'Unlimited Machine-to-Machine Tokens')}
+                      </Typography>
+                    </Stack>
+                    <Stack component='li' direction='row' alignItems='center' gap={1}>
+                      <CheckCircleOutline fontSize='small' color='success' />
+                      <Typography variant='body2'>
+                        {t('billing.overview.community_auth', 'Standard Identity & Authenticator Directory')}
+                      </Typography>
+                    </Stack>
+                    {enabledFeatures.map((feature) => (
+                      <Stack component='li' key={feature} direction='row' alignItems='center' gap={1}>
+                        <CheckCircleOutline fontSize='small' color='success' />
                         <Typography variant='body2'>
                           {t(`billing.features.${feature}`, FEATURE_DEFAULTS[feature])}
                         </Typography>
                       </Stack>
-                    )
-                  })}
-                </Stack>
+                    ))}
+                  </Stack>
+                </Box>
 
-                <Button
-                  component={RouterLink}
-                  to={Path.upgrade}
-                  variant='contained'
-                  sx={{ mt: 3, minHeight: 44 }}
-                >
-                  {t('billing.actions.view_plans', 'View plans')}
-                </Button>
+                {availableFeatures.length > 0 && (
+                  <Box sx={{ mt: 1, pt: 2, borderTop: 1, borderColor: 'divider' }}>
+                    <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 1 }}>
+                      {t('billing.overview.available_heading', 'Enterprise add-ons available')}
+                    </Typography>
+                    <Stack component='ul' gap={0.75} sx={{ listStyle: 'none', p: 0, m: 0 }}>
+                      {availableFeatures.map((feature) => (
+                        <Stack component='li' key={feature} direction='row' alignItems='center' gap={1} color='text.secondary'>
+                          <HighlightOff fontSize='small' color='disabled' />
+                          <Typography variant='body2' color='text.secondary'>
+                            {t(`billing.features.${feature}`, FEATURE_DEFAULTS[feature])}
+                          </Typography>
+                        </Stack>
+                      ))}
+                    </Stack>
+                  </Box>
+                )}
+
+                <Stack direction='row' gap={1.5} sx={{ mt: 'auto', pt: 2 }}>
+                  <Button
+                    component={RouterLink}
+                    to={Path.upgrade}
+                    variant='contained'
+                    sx={{ minHeight: 44, flex: 1 }}
+                  >
+                    {t('billing.actions.view_plans', 'View plans')}
+                  </Button>
+                </Stack>
               </CardContent>
             </Card>
 
-            <Card variant='outlined'>
-              <CardContent>
-                <Typography variant='h6'>
-                  {t('billing.usage.title', 'Usage this period')}
-                </Typography>
-                {usage && (
-                  <Typography variant='caption' color='text.secondary'>
-                    {t('billing.usage.period', 'Usage for {{start}} to {{end}}', {
-                      start: formatBillingDate(usage.period_start, i18n.language) ?? '',
-                      end: formatBillingDate(usage.period_end, i18n.language) ?? '',
-                    })}
+            {/* Right Column: Quota Telemetry & Metering */}
+            <Card variant='outlined' sx={{ height: '100%' }}>
+              <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <Box>
+                  <Typography variant='h6'>
+                    {t('billing.usage.title', 'Usage this period')}
                   </Typography>
-                )}
+                  {usage && (
+                    <Typography variant='caption' color='text.secondary'>
+                      {t('billing.usage.period', 'Usage for {{start}} to {{end}}', {
+                        start: formatBillingDate(usage.period_start, i18n.language) ?? '',
+                        end: formatBillingDate(usage.period_end, i18n.language) ?? '',
+                      })}
+                    </Typography>
+                  )}
+                </Box>
+
                 <AdminDataState
                   loading={usageQuery.isLoading}
                   error={usageQuery.error}
                   onRetry={() => usageQuery.refetch()}
                 >
                   {usage && (
-                    <Stack gap={2.5} sx={{ mt: 2 }}>
+                    <Stack gap={2.5} sx={{ mt: 1 }}>
                       {BILLING_METRICS.map((metric) => (
                         <UsageMeter
                           key={metric}
@@ -226,9 +286,25 @@ export const BillingOverview: React.FC = () => {
                     </Stack>
                   )}
                 </AdminDataState>
+
+                {isAdmin && (
+                  <Box sx={{ mt: 'auto', pt: 2, borderTop: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Typography variant='caption' color='text.secondary'>
+                      {t('billing.usage.portal_hint', 'Manage payment methods, invoices, and receipts in Stripe.')}
+                    </Typography>
+                    <Button
+                      size='small'
+                      endIcon={<OpenInNew sx={{ fontSize: '0.875rem !important' }} />}
+                      onClick={() => portal.mutate()}
+                      disabled={portal.isPending}
+                    >
+                      {t('billing.actions.manage_portal', 'Portal')}
+                    </Button>
+                  </Box>
+                )}
               </CardContent>
             </Card>
-          </Stack>
+          </Box>
         )}
       </AdminDataState>
     </Box>

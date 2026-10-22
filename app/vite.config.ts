@@ -42,7 +42,7 @@ const authShimPath = path.resolve(workspaceRoot, 'packages/platform-core/src/stu
 
 if (!authExists) {
   console.info(
-    `[vite.config] @cap/module-auth not found at ${authModulePath}. Using shim fallback.`,
+    `[vite.config] @serafort/module-auth not found at ${authModulePath}. Using shim fallback.`,
   )
 }
 
@@ -70,7 +70,7 @@ export default defineConfig({
               enabled: true,
             },
             // Serafort brand kit (serafort_brand/brand-kit/web/site.webmanifest).
-            // Keep name/colours in sync with app/index.html and @cap/theme.
+            // Keep name/colours in sync with app/index.html and @serafort/theme.
             manifest: {
               name: 'Serafort',
               short_name: 'Serafort',
@@ -113,13 +113,13 @@ export default defineConfig({
     alias: [
       // ── Auth Module Catch-all ──
       {
-        find: '@cap/module-auth',
+        find: '@serafort/module-auth',
         replacement: authExists
           ? path.resolve(workspaceRoot, 'packages/modules/auth/src')
           : authShimPath,
       },
       {
-        find: /^@cap\/module-auth\/(.*)$/,
+        find: /^@serafort\/module-auth\/(.*)$/,
         replacement: authExists
           ? path.resolve(workspaceRoot, 'packages/modules/auth/src/$1')
           : authShimPath,
@@ -181,40 +181,40 @@ export default defineConfig({
       },
 
       // ── Workspace source package aliases ─────────────────────────────────────
-      { find: '@cap/layout', replacement: path.resolve(workspaceRoot, 'packages/layout/src') },
+      { find: '@serafort/layout', replacement: path.resolve(workspaceRoot, 'packages/layout/src') },
       {
-        find: '@cap/authorization',
+        find: '@serafort/authorization',
         replacement: path.resolve(workspaceRoot, 'packages/authorization/src'),
       },
-      { find: '@cap/theme', replacement: path.resolve(workspaceRoot, 'packages/theme/src') },
+      { find: '@serafort/theme', replacement: path.resolve(workspaceRoot, 'packages/theme/src') },
       {
-        find: '@cap/api-contracts',
+        find: '@serafort/api-contracts',
         replacement: path.resolve(workspaceRoot, 'packages/api-contracts/src'),
       },
       {
-        find: '@cap/auth-contracts',
+        find: '@serafort/auth-contracts',
         replacement: path.resolve(workspaceRoot, 'packages/auth-contracts/src'),
       },
       {
-        find: '@cap/shared-types',
+        find: '@serafort/shared-types',
         replacement: path.resolve(workspaceRoot, 'packages/shared-types/src'),
       },
       {
-        find: '@cap/platform-core',
+        find: '@serafort/platform-core',
         replacement: path.resolve(workspaceRoot, 'packages/platform-core/src'),
       },
       {
-        find: '@cap/platform-store',
+        find: '@serafort/platform-store',
         replacement: path.resolve(workspaceRoot, 'packages/platform-store/src'),
       },
 
       // ── Feature Modules (Dynamic for existing modules) ──────────────────────
       {
-        find: '@cap/module-landing',
+        find: '@serafort/module-landing',
         replacement: path.resolve(workspaceRoot, 'packages/modules/landing/src'),
       },
       {
-        find: /^@cap\/module-([a-z0-9-]+)$/,
+        find: /^@serafort\/module-([a-z0-9-]+)$/,
         replacement: path.resolve(workspaceRoot, 'packages/modules/$1/src'),
       },
 
@@ -237,8 +237,8 @@ export default defineConfig({
       '@emotion/react',
       '@emotion/styled',
       'zustand',
-      '@cap/platform-core',
-      '@cap/platform-store',
+      '@serafort/platform-core',
+      '@serafort/platform-store',
     ],
   },
   optimizeDeps: {
@@ -251,25 +251,25 @@ export default defineConfig({
     ],
     // Exclude workspace source packages — they are TypeScript source-linked
     exclude: [
-      '@cap/layout',
-      '@cap/authorization',
-      '@cap/theme',
-      '@cap/api-contracts',
-      '@cap/auth-contracts',
-      '@cap/shared-types',
-      '@cap/platform-core',
-      '@cap/platform-store',
-      '@cap/module-auth',
-      '@cap/module-admin',
-      '@cap/module-landing',
-      '@cap/module-widget-studio',
-      '@cap/module-user',
-      '@cap/module-kyc',
-      '@cap/module-digital-id',
-      '@cap/module-civil-registry',
-      '@cap/module-monitoring-alerts',
-      '@cap/module-blockchain-idaas',
-      '@cap/module-mfa',
+      '@serafort/layout',
+      '@serafort/authorization',
+      '@serafort/theme',
+      '@serafort/api-contracts',
+      '@serafort/auth-contracts',
+      '@serafort/shared-types',
+      '@serafort/platform-core',
+      '@serafort/platform-store',
+      '@serafort/module-auth',
+      '@serafort/module-admin',
+      '@serafort/module-landing',
+      '@serafort/module-widget-studio',
+      '@serafort/module-user',
+      '@serafort/module-kyc',
+      '@serafort/module-digital-id',
+      '@serafort/module-civil-registry',
+      '@serafort/module-monitoring-alerts',
+      '@serafort/module-blockchain-idaas',
+      '@serafort/module-mfa',
     ],
   },
   preview: {
@@ -335,7 +335,7 @@ export default defineConfig({
           if (id.includes('i18next') || id.includes('react-i18next')) return 'vendor-i18n'
 
           // ── Feature Module splits ────────────────────────────────────────────────
-          if (id.includes('packages/modules/auth') || id.includes('@cap/module-auth')) {
+          if (id.includes('packages/modules/auth') || id.includes('@serafort/module-auth')) {
             if (id.includes('user-directory')) return 'module-auth-user-directory'
             if (id.includes('identity-broker')) return 'module-auth-identity-broker'
             if (id.includes('platform-cluster')) return 'module-auth-platform-cluster'
@@ -343,18 +343,18 @@ export default defineConfig({
               return 'module-auth-mfa'
             return 'module-auth-core'
           }
-          if (id.includes('packages/modules/dashboard') || id.includes('@cap/module-dashboard'))
+          if (id.includes('packages/modules/dashboard') || id.includes('@serafort/module-dashboard'))
             return 'module-dashboard'
-          if (id.includes('packages/modules/landing') || id.includes('@cap/module-landing'))
+          if (id.includes('packages/modules/landing') || id.includes('@serafort/module-landing'))
             return 'module-landing'
           if (
             id.includes('packages/modules/widget-studio') ||
-            id.includes('@cap/module-widget-studio')
+            id.includes('@serafort/module-widget-studio')
           )
             return 'module-widget-studio'
-          if (id.includes('packages/modules/theme') || id.includes('@cap/module-theme'))
+          if (id.includes('packages/modules/theme') || id.includes('@serafort/module-theme'))
             return 'module-theme'
-          if (id.includes('packages/layout') || id.includes('@cap/layout')) return 'module-layout'
+          if (id.includes('packages/layout') || id.includes('@serafort/layout')) return 'module-layout'
         },
       },
     },

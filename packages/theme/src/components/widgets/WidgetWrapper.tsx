@@ -31,7 +31,7 @@ import { useTranslation } from "react-i18next";
 import { globalWidgetRegistry } from "../../registry/WidgetRegistry";
 import { useResizeObserver } from "../../hooks/useResizeObserver";
 import { ContainerSizeProvider } from "../../contexts/ContainerSizeContext";
-import { useAppStore, DEFAULT_SLOT_SIZE } from "@cap/platform-store";
+import { useAppStore, DEFAULT_SLOT_SIZE } from "@serafort/platform-store";
 import { useShallow } from "zustand/shallow";
 import type {
   SlotId,
@@ -39,7 +39,7 @@ import type {
   WidgetSpan,
   WidgetHeight,
   GridLayout,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 

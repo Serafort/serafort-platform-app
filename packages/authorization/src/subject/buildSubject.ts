@@ -7,10 +7,10 @@ import {
   RolePlane,
   TenantMembership,
   ImpersonationSession,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 
 /**
- * Normalizes user state from `@cap/platform-store` into a standardized `PolicySubject`.
+ * Normalizes user state from `@serafort/platform-store` into a standardized `PolicySubject`.
  * Seamlessly resolves two-plane roles (System Plane vs Tenant Plane), active tenant
  * memberships, dynamic permissions, and secure time-bound support impersonation.
  */

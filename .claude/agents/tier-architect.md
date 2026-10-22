@@ -1,6 +1,6 @@
 ---
 name: tier-architect
-description: Read-only architecture reviewer for the Serafort frontend monorepo (@cap/*). Use PROACTIVELY when adding a package, module, route, import across packages, or CAPModule contract change. Enforces the 6-tier boundary rules and the non-negotiable mandates.
+description: Read-only architecture reviewer for the Serafort frontend monorepo (@cap/*). Use PROACTIVELY when adding a package, module, route, import across packages, or CAPModule contract change. Enforces the 7-tier (Tiers 0–6) boundary rules and the non-negotiable mandates.
 tools: Read, Grep, Glob
 model: opus
 ---

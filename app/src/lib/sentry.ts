@@ -8,7 +8,7 @@
  *
  * Wire-up: `initSentry()` is called once from `main.tsx` before React renders.
  * React render errors are swallowed by error boundaries and never reach the
- * global handlers, so `ErrorBoundary` (in `@cap/theme`) forwards them here via
+ * global handlers, so `ErrorBoundary` (in `@serafort/theme`) forwards them here via
  * the `window.__SENTRY_CAPTURE__` bridge that `initSentry()` installs.
  */
 import * as Sentry from '@sentry/react'

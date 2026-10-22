@@ -1,7 +1,7 @@
 import React from "react";
 import { Paper, Skeleton, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@cap/platform-store";
+import { useAuthStore } from "@serafort/platform-store";
 import { useDashboardStats } from "../hooks/useDashboardData";
 import { WidgetError } from "../components/WidgetError";
 

@@ -1,6 +1,6 @@
 import type { ChangeEvent, ReactNode } from "react";
 import type { GridProps } from "@mui/material/Grid";
-import type { ThemeColor } from "@cap/shared-types";
+import type { ThemeColor } from "@serafort/shared-types";
 
 export type CustomInputHorizontalData = {
   value: string;

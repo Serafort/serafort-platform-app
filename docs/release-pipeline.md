@@ -56,7 +56,7 @@ values win, which is how staging gets a different API origin).
 | `VITE_API_VERSION` | no | `v1` |
 | `VITE_API_TIMEOUT` | no | `15000` |
 | `VITE_APP_NAME` | no | `Serafort` |
-| `VITE_APP_DESCRIPTION` | no | `TrustKey Platform` |
+| `VITE_APP_DESCRIPTION` | no | `Serafort Platform` |
 | `VITE_TENANT_ID` | no | `default` |
 | `VITE_SENTRY_ENVIRONMENT` | no | the job's environment name |
 | `VITE_SENTRY_TRACES_SAMPLE_RATE` | no | `0.1` |

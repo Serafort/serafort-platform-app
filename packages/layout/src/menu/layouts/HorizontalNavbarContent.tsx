@@ -8,7 +8,7 @@ import {
   layoutMenuTokens,
   getNavbarIconButtonHoverBg,
   LayoutSwitcher,
-} from '@cap/theme'
+} from '@serafort/theme'
 import HorizontalNavToggle from '../../components/horizontal/NavToggle'
 import { useHorizontalNav } from '../contexts/horizontalNavContext'
 import LanguageDropdown from '../shared/LanguageDropdown'
@@ -19,7 +19,7 @@ import NavSearch from '../search'
 import UserDropdown from '../shared/UserDropdown'
 import Logo from '../shared/Logo'
 import RoleIndicator from '../../components/RoleIndicator'
-import { getSearchItems } from '@cap/platform-core'
+import { getSearchItems } from '@serafort/platform-core'
 
 const NavbarContent = () => {
   const theme = useTheme()
@@ -68,31 +68,37 @@ const NavbarContent = () => {
           display: 'flex',
           alignItems: 'center',
           gap: layoutMenuTokens.navbarContent.gap,
-          // Grows to fill the row between the logo and the right-side icon
-          // cluster, so NavSearch's own flex: 1 has room to stretch into.
           flex: 1,
           minWidth: 0,
         }}
       >
         <HorizontalNavToggle />
-        {/* Hide Logo on Smaller screens. Full horizontal lockup from the brand
-            kit (mark + wordmark baked into the image, swapped for light/dark
-            by SerafortLogo itself) - no separate text span needed. */}
-        {!isBreakpointReached && <Logo variant='lockup' showText={false} iconHeight='2rem' />}
-        <NavSearch />
+        <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>
+          {isBreakpointReached ? (
+            <Logo variant='icon' iconHeight='1.5rem' />
+          ) : (
+            <Logo variant='lockup' showText={false} iconHeight='2rem' />
+          )}
+        </Box>
+        <Box sx={{ flexShrink: 1, minWidth: 0, width: '100%' }}>
+          <NavSearch />
+        </Box>
       </Box>
 
       <Box
         sx={{
           display: 'flex',
           alignItems: 'center',
-          gap: layoutMenuTokens.navbarContent.actionsGap,
+          gap: { xs: 0.5, sm: layoutMenuTokens.navbarContent.actionsGap },
+          flexShrink: 0,
         }}
       >
-        <RoleIndicator showLabel={true} size='small' />
+        <Box sx={{ display: { xs: 'none', md: 'flex' } }}>
+          <RoleIndicator showLabel={true} size='small' />
+        </Box>
         <Box
           sx={{
-            display: 'flex',
+            display: { xs: 'none', md: 'flex' },
             alignItems: 'center',
             gap: layoutMenuTokens.navbarContent.iconGroupGap,
             '& .MuiIconButton-root': {
@@ -111,7 +117,13 @@ const NavbarContent = () => {
           <ShortcutsDropdown shortcuts={shortcuts} />
           <NotificationsDropdown notifications={[]} />
         </Box>
-        <UserDropdown />
+        {/* On mobile, only show notifications and avatar on the right */}
+        <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center' }}>
+          <NotificationsDropdown notifications={[]} />
+        </Box>
+        <Box sx={{ flexShrink: 0, ml: { xs: 0.5, md: 0 } }}>
+          <UserDropdown />
+        </Box>
       </Box>
     </Box>
   )

@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '@cap/platform-core'
-import { useSignout } from '@cap/module-auth'
+import { useAuth } from '@serafort/platform-core'
+import { useSignout } from '@serafort/module-auth'
 import { Path } from '@/routes'
 
 interface UseSignOutOptions {

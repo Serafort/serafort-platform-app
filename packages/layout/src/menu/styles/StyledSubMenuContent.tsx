@@ -1,5 +1,5 @@
 import styled from '@emotion/styled'
-import { menuTokens, getSubmenuPopoutShadow, getTenantThemeEffects } from '@cap/theme'
+import { menuTokens, getSubmenuPopoutShadow, getTenantThemeEffects } from '@serafort/theme'
 import type { SubMenuContentProps } from '../components/vertical-menu/SubMenuContent'
 import { SurfaceEffectFactory } from '../../utils/buildLayoutSurfaceEffect'
 

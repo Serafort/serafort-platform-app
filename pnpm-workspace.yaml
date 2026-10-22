@@ -9,3 +9,8 @@ packages:
   - "packages/shared-types"
   - "packages/theme"
   - "packages/modules/**"
+
+# Mirrors .npmrc. pnpm ignores the whole .npmrc when ${GITHUB_TOKEN} is unset,
+# so the linker settings are repeated here to keep installs hoisted regardless.
+nodeLinker: hoisted
+shamefullyHoist: true

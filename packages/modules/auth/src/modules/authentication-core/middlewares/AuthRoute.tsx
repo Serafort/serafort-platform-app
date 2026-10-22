@@ -1,13 +1,13 @@
 import React, { Suspense, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Backdrop, CircularProgress, Alert, Box, Button } from '@mui/material'
-import { Roles, useAppStore, type LayoutOverride } from '@cap/platform-core'
-import type { RouteLayout } from '@cap/shared-types'
+import { Roles, useAppStore, type LayoutOverride } from '@serafort/platform-core'
+import type { RouteLayout } from '@serafort/shared-types'
 import { useSessionGuard } from '../../session-manager/middlewares/useSessionGuard'
 import { Path } from '@auth/routes/path'
 import { normalizeAuthUser } from '../utils/normalizeAuthUser'
-import { useCan } from '@cap/authorization'
-import { AppPaths } from '@cap/shared-types'
+import { useCan } from '@serafort/authorization'
+import { AppPaths } from '@serafort/shared-types'
 
 interface AuthRouteProps {
   element: ReactNode

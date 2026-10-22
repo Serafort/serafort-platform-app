@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { WidgetDefinition } from "@cap/shared-types";
+import type { WidgetDefinition } from "@serafort/shared-types";
 import {
   dataSourceKey,
   describeBindingProblem,

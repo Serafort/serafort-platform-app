@@ -12,7 +12,7 @@
 // drops the fields the backend cannot persist, rather than pretending they
 // are saved.
 
-import { apiClient, FetchResponse, ENDPOINTS } from '@cap/platform-core'
+import { apiClient, FetchResponse, ENDPOINTS } from '@serafort/platform-core'
 import {
   PaginatedUsersResponseDTO,
   UserDetailDTO,
@@ -234,14 +234,6 @@ export const userDirectoryService = {
   },
 
   /**
-   * Get Single User Details & Metadata
-   */
-  getUserById: async (id: string | number): Promise<FetchResponse<UserDetailDTO>> => {
-    const response = await apiClient.get<RawUser>(ENDPOINTS.admin.users.byId(id))
-    return { ...response, data: normalizeUser(response.data) }
-  },
-
-  /**
    * Create / Invite Single User
    */
   inviteUser: async (payload: InviteUserRequestDTO): Promise<FetchResponse> => {
@@ -286,57 +278,6 @@ export const userDirectoryService = {
   },
 
   /**
-   * Update User Profile Details
-   *
-   * `jobTitle`/`department`/`bio`/`company`/`location`/`website`/`dateFormat`
-   * have no backing column and are intentionally not sent — the backend would
-   * silently ignore them, which is worse than not claiming to save them.
-   */
-  updateUser: async (
-    id: string | number,
-    payload: UpdateUserRequestDTO,
-  ): Promise<FetchResponse> => {
-    return apiClient.put(ENDPOINTS.admin.users.byId(id), {
-      email: payload.email,
-      firstname: payload.firstName,
-      lastname: payload.lastName,
-      fullName:
-        payload.firstName || payload.lastName
-          ? `${payload.firstName || ''} ${payload.lastName || ''}`.trim()
-          : undefined,
-      phone: payload.phoneNumber || undefined,
-      timezone: payload.timezone,
-      language: payload.locale,
-      roleId: payload.roleIds?.[0],
-    })
-  },
-
-  /**
-   * Update Account Status (ACTIVE, INACTIVE, SUSPENDED, BANNED)
-   */
-  updateUserStatus: async (
-    id: string | number,
-    payload: UpdateUserStatusRequestDTO,
-  ): Promise<FetchResponse> => {
-    if (payload.status === 'BANNED') {
-      return apiClient.patch(ENDPOINTS.admin.users.ban(id), { reason: payload.reason })
-    }
-    return apiClient.patch(ENDPOINTS.admin.users.updateStatus(id), {
-      status: payload.status,
-      reason: payload.reason,
-    })
-  },
-
-  /**
-   * Soft-delete / Remove User. `reason` is accepted for API-symmetry with the
-   * other status-changing calls but the backend's `destroy()` does not read a
-   * request body, so it is not sent.
-   */
-  deleteUser: async (id: string | number, _reason?: string): Promise<FetchResponse> => {
-    return apiClient.delete(ENDPOINTS.admin.users.byId(id))
-  },
-
-  /**
    * Fetch All Available Roles
    */
   getRoles: async (): Promise<FetchResponse<RoleDTO[]>> => {
@@ -355,56 +296,6 @@ export const userDirectoryService = {
         isDefault: false,
       })),
     }
-  },
-
-  /**
-   * Assign a role to a user. The backend has one `roleId` per user, so a
-   * multi-role selection in the UI resolves to its first entry.
-   */
-  syncUserRoles: async (
-    id: string | number,
-    roleIds: number[],
-    reason?: string,
-  ): Promise<FetchResponse> => {
-    return apiClient.post(ENDPOINTS.admin.users.assignRole(id), {
-      roleId: roleIds[0],
-      reason,
-    })
-  },
-
-  /**
-   * Bulk Update User Statuses. `/api/admin/users/bulk` only understands
-   * `activate` / `deactivate` / `restore` / `reset-mfa` / `ban` — `SUSPENDED`
-   * has no bulk action, so it falls back to one `suspend` call per user.
-   */
-  bulkUpdateStatus: async (
-    userIds: number[],
-    status: string,
-    reason?: string,
-  ): Promise<FetchResponse> => {
-    if (status === 'ACTIVE') {
-      return apiClient.post(ENDPOINTS.admin.users.bulkAction, { userIds, action: 'activate', reason })
-    }
-    if (status === 'INACTIVE') {
-      return apiClient.post(ENDPOINTS.admin.users.bulkAction, { userIds, action: 'deactivate', reason })
-    }
-    if (status === 'BANNED') {
-      return applyPerUser(userIds, (id) =>
-        apiClient.patch(ENDPOINTS.admin.users.ban(id), { reason }),
-      )
-    }
-    // SUSPENDED
-    return applyPerUser(userIds, (id) =>
-      apiClient.post(ENDPOINTS.admin.users.suspend(id), { reason }),
-    )
-  },
-
-  /**
-   * Bulk Delete Users — no bulk-delete action exists server-side, so this
-   * issues one `DELETE` per user.
-   */
-  bulkDelete: async (userIds: number[], _reason?: string): Promise<FetchResponse> => {
-    return applyPerUser(userIds, (id) => apiClient.delete(ENDPOINTS.admin.users.byId(id)))
   },
 
   /**
@@ -458,27 +349,6 @@ export const userDirectoryService = {
         metadata: log.metadata,
       })),
     }
-  },
-
-  /**
-   * Trigger Admin Password Reset Link
-   */
-  sendPasswordReset: async (id: string | number): Promise<FetchResponse> => {
-    return apiClient.post(ENDPOINTS.admin.users.resetPassword(id), {})
-  },
-
-  /**
-   * Reset User MFA
-   */
-  resetMfa: async (id: string | number): Promise<FetchResponse> => {
-    return apiClient.post(ENDPOINTS.admin.users.resetMfa(id), {})
-  },
-
-  /**
-   * Impersonate User (platform-admin only, enforced server-side)
-   */
-  impersonateUser: async (id: string | number): Promise<FetchResponse> => {
-    return apiClient.post(ENDPOINTS.admin.users.impersonate(id), {})
   },
 
   /**

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
-import { assembleApp, markModuleInstalledAt, moduleEnablementService } from '@cap/platform-core'
-import { LayoutRouteWrapper } from '@cap/layout'
-import type { CAPModule } from '@cap/shared-types'
+import { assembleApp, markModuleInstalledAt, moduleEnablementService } from '@serafort/platform-core'
+import { LayoutRouteWrapper } from '@serafort/layout'
+import type { CAPModule } from '@serafort/shared-types'
 
 // Dynamic runtime store for uploaded / runtime registered modules
 const dynamicModulesStore: CAPModule[] = []

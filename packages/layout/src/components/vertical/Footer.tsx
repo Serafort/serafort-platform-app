@@ -1,7 +1,7 @@
 import React from 'react'
 import { useTheme } from '@mui/material/styles'
-import type { ChildrenType } from '@cap/shared-types'
-import { useSettings } from '@cap/platform-store'
+import type { ChildrenType } from '@serafort/shared-types'
+import { useSettings } from '@serafort/platform-store'
 import { verticalLayoutClasses } from '../../utils/layoutClasses'
 import StyledFooter from '../../styles/vertical/StyledFooter'
 import classnames from 'classnames'
@@ -9,7 +9,7 @@ import { useLayoutTokens } from '../../hooks/useLayoutTokens'
 import type { CSSObject } from '@emotion/styled'
 import Box from '@mui/material/Box'
 import FooterContent from './FooterContent'
-import { useComponentStyle, useComponentEffectConfig } from '@cap/theme'
+import { useComponentStyle, useComponentEffectConfig } from '@serafort/theme'
 import { buildLayoutSurfaceEffect } from '../../utils/buildLayoutSurfaceEffect'
 
 // themeConfig.footer defaults inlined to avoid circular import

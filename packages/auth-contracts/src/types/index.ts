@@ -1,6 +1,6 @@
-import type { AccessPolicy } from "@cap/shared-types";
+import type { AccessPolicy } from "@serafort/shared-types";
 
-export type { SCIMConfig } from "@cap/shared-types";
+export type { SCIMConfig } from "@serafort/shared-types";
 
 export interface DependencyStatus {
   id: string;
@@ -400,4 +400,4 @@ export interface ImpersonationSession {
   user_agent?: string;
 }
 
-export type { AccessPolicy, AccessPolicyRule } from "@cap/shared-types";
+export type { AccessPolicy, AccessPolicyRule } from "@serafort/shared-types";

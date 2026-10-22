@@ -7,9 +7,9 @@
  * This module provides imperative helpers that can be called from non-hook contexts
  * (e.g. event handlers that already have access to the mutation functions).
  */
-import type { WidgetDefinition } from "@cap/shared-types";
-import { useAppStore } from "@cap/platform-store";
-import { apiClient } from "@cap/platform-core";
+import type { WidgetDefinition } from "@serafort/shared-types";
+import { useAppStore } from "@serafort/platform-store";
+import { apiClient } from "@serafort/platform-core";
 import { disconnectStream } from "../services/widgetAgentClient";
 import {
   adoptServerAuditEntries,

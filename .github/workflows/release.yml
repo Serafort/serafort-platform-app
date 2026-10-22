@@ -1,6 +1,6 @@
 name: Release
 
-# Production packaging pipeline for @cap/app.
+# Production packaging pipeline for @serafort/app.
 #
 # ci.yml proves a *commit* is mergeable. This workflow proves an *artifact* is
 # shippable: it re-runs the blocking quality gates, builds the app against the
@@ -17,7 +17,7 @@ name: Release
 # The pipeline deliberately stops at "prepared for production": it never
 # publishes to a host. Deployment stays a human-approved step until the target
 # platform and its credentials are provisioned
-# (analysis/production-readiness-runbook.md §"Deploy @cap/app static build").
+# (analysis/production-readiness-runbook.md §"Deploy @serafort/app static build").
 #
 # Configuration (Settings > Secrets and variables > Actions, or on the
 # environment named below):
@@ -104,7 +104,7 @@ jobs:
 
   # ── 2. Build against the real production env, then package ─────────────────
   package:
-    name: package (@cap/app)
+    name: package (@serafort/app)
     needs: verify
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment || 'production' }}
@@ -201,7 +201,7 @@ jobs:
           echo "Wrote .env.production for '${TARGET_ENV}' ($(wc -l < .env.production) keys)."
 
       - name: Build production bundle
-        run: pnpm --filter @cap/app run build
+        run: pnpm --filter @serafort/app run build
 
       - name: Package and verify
         id: package
@@ -264,7 +264,7 @@ jobs:
 
           notes_file="$(mktemp)"
           {
-            echo "Static production build of \`@cap/app\`, packaged by the release pipeline."
+            echo "Static production build of \`@serafort/app\`, packaged by the release pipeline."
             echo
             echo "| | |"
             echo "| --- | --- |"

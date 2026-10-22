@@ -29,6 +29,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
+  Chip,
 } from '@mui/material'
 import Edit from '@mui/icons-material/Edit'
 import ContentCopy from '@mui/icons-material/ContentCopy'
@@ -44,9 +45,10 @@ import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'react-toastify'
-import { Path, useOIDCClient, useUpdateOIDCClient, useRotateClientSecret } from '@auth'
-import { buildLayoutSurfaceEffect } from '@cap/layout'
-import { getTenantThemeEffects } from '@cap/theme'
+import { useOIDCClient, useUpdateOIDCClient, useRotateClientSecret } from '../../hooks/useOidcCompliance'
+import { Path } from '../../../../routes/path'
+import { buildLayoutSurfaceEffect } from '@serafort/layout'
+import { getTenantThemeEffects } from '@serafort/theme'
 import { errorMessage } from '../../utils/errorMessage'
 
 const updateOidcSchema = z.object({
@@ -133,7 +135,7 @@ export default function OIDCClientEdit() {
     rotateMutation.mutate(id, {
       onSuccess: (res) => {
         setRotateDialogOpen(false)
-        setNewSecret(res.data.client_secret)
+        setNewSecret(res.data.client_secret || res.data.clientSecret || '')
         toast.success(t('auth.sso.secret_rotated', 'Client secret rotated successfully'))
       },
       onError: (err: unknown) => {
@@ -337,7 +339,7 @@ export default function OIDCClientEdit() {
                   aria-label='Copy Client ID'
                   onClick={() =>
                     handleCopy(
-                      clientResponse.data.client_id,
+                      clientResponse.data.client_id || clientResponse.data.clientId || '',
                       'Client ID',
                     )
                   }
@@ -425,7 +427,37 @@ export default function OIDCClientEdit() {
               render={({ field }) => (
                 <FormControl fullWidth error={!!errors.grantTypes}>
                   <InputLabel>{t('auth.sso.grant_types', 'Grant Types')}</InputLabel>
-                  <Select {...field} multiple label={t('auth.sso.grant_types', 'Grant Types')}>
+                  <Select
+                    {...field}
+                    multiple
+                    label={t('auth.sso.grant_types', 'Grant Types')}
+                    renderValue={(selected) => (
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {(selected as string[]).map((val) => {
+                          const labels: Record<string, string> = {
+                            authorization_code: 'Auth Code',
+                            client_credentials: 'M2M',
+                            implicit: 'Implicit',
+                            refresh_token: 'Refresh Token',
+                          }
+                          return (
+                            <Chip
+                              key={val}
+                              label={labels[val] || val}
+                              size='small'
+                              sx={{
+                                borderRadius: 'var(--sf-radius-xs, 4px)',
+                                fontWeight: 700,
+                                fontSize: '0.75rem',
+                                bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                color: 'primary.main',
+                              }}
+                            />
+                          )
+                        })}
+                      </Box>
+                    )}
+                  >
                     <MenuItem value='authorization_code'>
                       {t('auth.sso.grant_option_authorization_code', 'Authorization Code (Standard)')}
                     </MenuItem>
@@ -454,6 +486,24 @@ export default function OIDCClientEdit() {
                     {...field}
                     multiple
                     label={t('auth.sso.response_types', 'Response Types')}
+                    renderValue={(selected) => (
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {(selected as string[]).map((val) => (
+                          <Chip
+                            key={val}
+                            label={val.toUpperCase()}
+                            size='small'
+                            sx={{
+                              borderRadius: 'var(--sf-radius-xs, 4px)',
+                              fontWeight: 700,
+                              fontSize: '0.75rem',
+                              bgcolor: alpha(theme.palette.action.hover, 0.08),
+                              color: 'text.primary',
+                            }}
+                          />
+                        ))}
+                      </Box>
+                    )}
                   >
                     <MenuItem value='code'>Code</MenuItem>
                     <MenuItem value='token'>Token</MenuItem>
@@ -478,8 +528,15 @@ export default function OIDCClientEdit() {
             <Button
               component={RouterLink}
               to={Path.identity.oidcConfigBrowser}
+              variant='outlined'
               color='inherit'
-              sx={{ fontWeight: 600, minHeight: 48, borderRadius: 'var(--sf-radius-md, 8px)' }}
+              sx={{
+                fontWeight: 700,
+                minHeight: 48,
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                borderColor: 'divider',
+                px: 3,
+              }}
             >
               {t('auth.common.cancel', 'Cancel')}
             </Button>

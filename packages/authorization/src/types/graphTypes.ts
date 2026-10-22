@@ -5,7 +5,7 @@ import type {
   PolicySubject,
   PolicyResource,
 } from "./policy.types";
-import type { RolePlane } from "@cap/shared-types";
+import type { RolePlane } from "@serafort/shared-types";
 
 /**
  * 5 Visual Node Types supported on the Policy Canvas

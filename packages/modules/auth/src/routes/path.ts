@@ -2,7 +2,7 @@
 // Aggregated path registry for the auth module.
 //
 // This file contains NO URL literals. Every value below is projected from the
-// Tier 0 registry (`AppPaths` in @cap/shared-types), which is the single place
+// Tier 0 registry (`AppPaths` in @serafort/shared-types), which is the single place
 // a path is written. Editing a path there changes it here, in every sub-module
 // `path.ts`, in the router, and in every link -- which is the whole point.
 //
@@ -11,11 +11,10 @@
 // aliases). Adding a NEW path belongs in `AppPaths`; adding a new *grouping* of
 // existing paths belongs here.
 // ---------------------------------------------------------------------------
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 import authCorePath from '../modules/authentication-core/screens/path'
 import authorizationPath from '../modules/authorization-engine/screens/path'
-import accessControlPath from '../modules/access-control/screens/path'
 import billingPath from '../modules/billing/screens/path'
 import developerConsolePath from '../modules/developer-console/screens/path'
 import identityBrokerPath from '../modules/identity-broker/screens/path'
@@ -24,6 +23,8 @@ import passwordlessPath from '../modules/passwordless-service/screens/path'
 import platformClusterPath from '../modules/platform-cluster/screens/path'
 import sessionManagerPath from '../modules/session-manager/screens/path'
 import userDirectoryPath from '../modules/user-directory/screens/path'
+
+const accessControlPath = AppPaths.accessControl
 
 export const Path = {
   // 1. Sub-module namespaces

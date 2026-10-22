@@ -4,7 +4,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { startAuthentication } from '@simplewebauthn/browser'
-import { IStatus, useAppStore, API_CONFIG, ENDPOINTS } from '@cap/platform-core'
+import { IStatus, useAppStore, API_CONFIG, ENDPOINTS } from '@serafort/platform-core'
 import { useSignin, useSsoDiscovery } from '../../../hooks/useAuthQuery'
 import {
   usePasskeyLogin,

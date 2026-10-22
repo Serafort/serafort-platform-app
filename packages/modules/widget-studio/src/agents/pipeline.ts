@@ -13,9 +13,9 @@
  * Everything now goes through `buildGeneratePayload` and `attachPipelineRun`.
  * The three public entry points remain, as thin wrappers.
  */
-import { useAppStore } from "@cap/platform-store";
-import { apiClient, type FetchResponse } from "@cap/platform-core";
-import type { WidgetDefinition } from "@cap/shared-types";
+import { useAppStore } from "@serafort/platform-store";
+import { apiClient, type FetchResponse } from "@serafort/platform-core";
+import type { WidgetDefinition } from "@serafort/shared-types";
 import {
   connectPipelineStream,
   disconnectStream,

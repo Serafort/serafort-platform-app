@@ -1,6 +1,6 @@
-import { apiClient, type FetchResponse } from "@cap/platform-store";
-import type { TenantThemeConfig } from "@cap/theme";
-import { ENDPOINTS } from "@cap/api-contracts";
+import { apiClient, type FetchResponse } from "@serafort/platform-store";
+import type { TenantThemeConfig } from "@serafort/theme";
+import { ENDPOINTS } from "@serafort/api-contracts";
 
 export interface ThemeGenerateRequest {
   prompt: string;

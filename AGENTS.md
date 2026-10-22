@@ -13,35 +13,38 @@ The workspace is a multi-tenant, modular web framework built with React 19, Type
 ### Package Inventory & Layer Hierarchy
 
 ```
-Tier 5: Shell App             [@cap/app]
+Tier 6: Shell App             [@cap/app]
                                   │
-Tier 4: Feature Modules       [@cap/module-auth, @cap/module-landing, @cap/module-theme, @cap/module-dashboard, @cap/module-widget-studio]
+Tier 5: Feature Modules       [@cap/module-auth, @cap/module-landing, @cap/module-theme,
+                               @cap/module-dashboard, @cap/module-widget-studio]
+                                  │
+Tier 4: Layout & Nav Shell    [@cap/layout]
                                   │
 Tier 3: Platform Façade       [@cap/platform-core]
                                   │
-Tier 2: Platform Services     [@cap/layout, @cap/authorization, @cap/auth-contracts]
+Tier 2: Platform Services     [@cap/authorization, @cap/auth-contracts]
                                   │
-Tier 1: Core Domain           [@cap/platform-store, @cap/theme, @cap/api-contracts]
+Tier 1: Core Domain           [@cap/theme] -> [@cap/platform-store] -> [@cap/api-contracts]
                                   │
 Tier 0: Foundation            [@cap/shared-types]
 ```
 
 #### Package Responsibilities
 
-- **`@cap/shared-types`** (`packages/shared-types`): Zero-dependency TypeScript type declarations, domain entities, API contracts (`CAPModule`, `TenantThemeConfig`, `AccessPolicy`, `SearchItemConfig`).
-- **`@cap/api-contracts`** (`packages/api-contracts`): API query key factories, request/response models, and endpoint schema declarations.
-- **`@cap/platform-store`** (`packages/platform-store`): Main Zustand global state management (`useAppStore`) with encrypted persistent storage (`secureStorage`), sliced by domain.
-- **`@cap/theme`** (`packages/theme`): MUI v7 design tokens, token composition (`composeMuiTheme`), tenant theme context (`TenantThemeProvider`), visual effects (glassmorphism, neumorphism, bento, brutalism, organic, immersive), component overrides, baseline styles, and default `themeConfig`.
-- **`@cap/authorization`** (`packages/authorization`): High-performance permission checker and ABAC/RBAC evaluation engine.
-- **`@cap/auth-contracts`** (`packages/auth-contracts`): Contracts and administrative services specific to identity and access management.
-- **`@cap/layout`** (`packages/layout`): Structural layout components (`VerticalLayout`, `HorizontalLayout`, `PublicLayout`, `BlankLayout`), navigation shells, `ThemeBridge`, `ModuleMenuRenderer`, and `SkipToContent`.
-- **`@cap/platform-core`** (`packages/platform-core`): Central orchestration façade for runtime module assembly (`assembleApp`), routing, i18n initialization, plugin registry (`globalPluginRegistry`), `TenantProvider`, and `LayoutRouteWrapper`.
-- **`@cap/module-auth`** (`packages/modules/auth`): Complete IDaaS module encompassing auth-core, MFA, passwordless, SAML, JWKS, identity broker, user directory, and session management.
-- **`@cap/module-landing`** (`packages/modules/landing`): Public marketing pages, workflow step pipeline, pricing tables, contact forms, and legal screens.
-- **`@cap/module-theme`** (`packages/modules/theme`): Tenant branding module — theme preset picker, AI prompt theme synthesis, and live `ColorPaletteEditor`.
-- **`@cap/module-dashboard`** (`packages/modules/dashboard`): Layout customizer and live multi-tenant widget workspace.
-- **`@cap/module-widget-studio`** (`packages/modules/widget-studio`): Multi-agent AI widget generation studio with SSE streaming pipeline.
-- **`@cap/app`** (`app`): Shell application entry point (`main.tsx`), provider assembly (`Providers.tsx`), top-level layout selector (`layout.tsx`), Vite config with modular `manualChunks`, and Playwright e2e test suite.
+- **`@cap/shared-types`** (`packages/shared-types`): Zero-dependency TypeScript type declarations, domain entities, API contracts (`CAPModule`, `TenantThemeConfig`, `AccessPolicy`, `SearchItemConfig`). [Tier 0]
+- **`@cap/api-contracts`** (`packages/api-contracts`): API query key factories, request/response models, and endpoint schema declarations. [Tier 1]
+- **`@cap/platform-store`** (`packages/platform-store`): Main Zustand global state management (`useAppStore`) with encrypted persistent storage (`secureStorage`), sliced by domain. [Tier 1]
+- **`@cap/theme`** (`packages/theme`): MUI v7 design tokens, token composition (`composeMuiTheme`), tenant theme context (`TenantThemeProvider`), visual effects (glassmorphism, neumorphism, bento, brutalism, organic, immersive), component overrides, baseline styles, and default `themeConfig`. [Tier 1]
+- **`@cap/authorization`** (`packages/authorization`): High-performance permission checker and ABAC/RBAC evaluation engine. [Tier 2]
+- **`@cap/auth-contracts`** (`packages/auth-contracts`): Contracts and administrative services specific to identity and access management. [Tier 2]
+- **`@cap/platform-core`** (`packages/platform-core`): Central orchestration façade for runtime module assembly (`assembleApp`), routing, i18n initialization, plugin registry (`globalPluginRegistry`), `TenantProvider`, and `LayoutRouteWrapper`. [Tier 3]
+- **`@cap/layout`** (`packages/layout`): Structural layout components (`VerticalLayout`, `HorizontalLayout`, `PublicLayout`, `BlankLayout`), navigation shells, `ThemeBridge`, `ModuleMenuRenderer`, and `SkipToContent`. Sits at Tier 4 above `@cap/platform-core` to consume module registry menus and session context. [Tier 4]
+- **`@cap/module-auth`** (`packages/modules/auth`): Complete IDaaS module encompassing auth-core, MFA, passwordless, SAML, JWKS, identity broker, user directory, and session management. [Tier 5]
+- **`@cap/module-landing`** (`packages/modules/landing`): Public marketing pages, workflow step pipeline, pricing tables, contact forms, and legal screens. [Tier 5]
+- **`@cap/module-theme`** (`packages/modules/theme`): Tenant branding module — theme preset picker, AI prompt theme synthesis, and live `ColorPaletteEditor`. [Tier 5]
+- **`@cap/module-dashboard`** (`packages/modules/dashboard`): Layout customizer and live multi-tenant widget workspace. [Tier 5]
+- **`@cap/module-widget-studio`** (`packages/modules/widget-studio`): Multi-agent AI widget generation studio with SSE streaming pipeline. [Tier 5]
+- **`@cap/app`** (`app`): Shell application entry point (`main.tsx`), provider assembly (`Providers.tsx`), top-level layout selector (`layout.tsx`), Vite config with modular `manualChunks`, and Playwright e2e test suite. [Tier 6]
 
 ---
 
@@ -185,7 +188,7 @@ All UI components, workflows, and layouts MUST adhere to the **4 Key UI Principl
 
 Agents working on the Serafort framework can assume or delegate to any of the 17 specialized personas, defined as executable subagents in `.claude/agents/` and governed by `.agents/rules/`:
 
-1. **`@architect`** ([`.claude/agents/architect.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/architect.md) | [Rule 01](file:///c:/Node.Js/proj/boilerplate/.agents/rules/01-architecture-governance.md)): Tier boundaries (0-5), `CAPModule` contracts, modularity, circular checks (`pnpm lint:boundaries && pnpm lint:circular`).
+1. **`@architect`** ([`.claude/agents/architect.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/architect.md) | [Rule 01](file:///c:/Node.Js/proj/boilerplate/.agents/rules/01-architecture-governance.md)): Tier boundaries (0-6), `CAPModule` contracts, modularity, circular checks (`pnpm lint:boundaries && pnpm lint:circular`).
 2. **`@quality`** ([`.claude/agents/quality.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/quality.md) | [Rule 02](file:///c:/Node.Js/proj/boilerplate/.agents/rules/02-code-quality-types.md)): Strict TypeScript, zero `any`, component decomposition (<300 lines), Vitest unit tests (`pnpm -r run type-check`).
 3. **`@security`** ([`.claude/agents/security.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/security.md) | [Rule 03](file:///c:/Node.Js/proj/boilerplate/.agents/rules/03-security-sentinel.md)): Zero-PII logging, AES-GCM encrypted stores (`packages/platform-store`), protocol whitelisting, `.jules/sentinel.md`.
 4. **`@performance`** ([`.claude/agents/performance.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/performance.md) | [Rule 04](file:///c:/Node.Js/proj/boilerplate/.agents/rules/04-performance-vitals.md)): Doherty Threshold (<400ms), main bundle size (<60 kB gzip), rAF batching for theme changes.
@@ -212,7 +215,7 @@ All agent operations must strictly adhere to the continuous 7-step engineering l
 
 1. **Plan**:
    - Query Graphify (`graphify query "<question>"`, `graphify path "<A>" "<B>"`).
-   - Check package tier boundaries (Tiers 0 through 5).
+   - Check package tier boundaries (Tiers 0 through 6).
    - Review prior lessons in `.agents/memory/lessons-learned.md`.
    - Post active task context to `.agents/blackboard/active-task.json`.
 2. **Test**:

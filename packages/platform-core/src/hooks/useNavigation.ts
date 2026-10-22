@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import { useAppStore } from '@cap/platform-store'
+import { useAppStore } from '@serafort/platform-store'
 import { usePermissions } from './usePermissions'
-import { NavVariant, NavItemConfig } from '@cap/shared-types/module'
+import { NavVariant, NavItemConfig } from '@serafort/shared-types'
 
 /**
  * Hook to get filtered navigation items based on current user state and variant.

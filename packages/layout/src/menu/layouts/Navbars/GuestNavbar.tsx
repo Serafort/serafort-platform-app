@@ -31,9 +31,9 @@ import {
   getGuestNavbarMobileIconButtonColor,
   getGuestNavbarMobileIconButtonHoverBg,
   getGuestNavbarMobileListItemHoverBg,
-} from '@cap/theme'
-import { useNavigationMenu } from '@cap/platform-core'
-import { AppPaths } from '@cap/shared-types'
+} from '@serafort/theme'
+import { useNavigationMenu } from '@serafort/platform-core'
+import { AppPaths } from '@serafort/shared-types'
 import { useTranslation } from 'react-i18next'
 
 const GuestNavbar = () => {

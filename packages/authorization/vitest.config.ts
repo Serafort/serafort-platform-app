@@ -16,19 +16,19 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@cap\/theme(\/.*)?$/,
+        find: /^@serafort\/theme(\/.*)?$/,
         replacement: path.resolve(__dirname, "../theme/src$1"),
       },
       {
-        find: "@cap/shared-types",
+        find: "@serafort/shared-types",
         replacement: path.resolve(__dirname, "../shared-types/src"),
       },
       {
-        find: "@cap/platform-store",
+        find: "@serafort/platform-store",
         replacement: path.resolve(__dirname, "../platform-store/src"),
       },
       {
-        find: "@cap/authorization",
+        find: "@serafort/authorization",
         replacement: path.resolve(__dirname, "./src"),
       },
     ],

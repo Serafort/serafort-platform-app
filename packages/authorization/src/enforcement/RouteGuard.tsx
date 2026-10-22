@@ -2,7 +2,7 @@ import React, { ReactNode } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { PolicyAction, PolicyResource } from "../types/policy.types";
 import { useCan } from "../hooks/useCan";
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 export interface RouteGuardProps {
   action: PolicyAction;

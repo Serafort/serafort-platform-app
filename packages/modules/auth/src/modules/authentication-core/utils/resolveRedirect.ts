@@ -1,6 +1,6 @@
-import { Roles } from '@cap/platform-core'
+import { Roles } from '@serafort/platform-core'
 import { Path } from '../../../routes/path'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 const ADMIN_ROLES: (Roles | string | number)[] = [
   Roles.ADMIN,

@@ -2,16 +2,16 @@
 import './types/pwa.d.ts'
 import './types/mui.d.ts'
 
-export * from '@cap/platform-store'
-export { AdaptiveLogo, Alert, Copyright } from '@cap/theme'
+export * from '@serafort/platform-store'
+export { AdaptiveLogo, Alert, Copyright } from '@serafort/theme'
 
 export { default as defaultCoreTheme } from './theme'
-export type { Settings } from '@cap/shared-types'
+export type { Settings } from '@serafort/shared-types'
 export * from './types'
 export * from './services'
 export * from './i18n/i18n'
 export * from './i18n/registry'
-export { themeConfig } from '@cap/theme'
+export { themeConfig } from '@serafort/theme'
 
 export * from './utils'
 export * from './assembly'
@@ -22,10 +22,11 @@ export * from './contexts/LayoutEngineContext'
 export * from './hooks/useDynamicTheme'
 export * from './hooks/useNetworkSync'
 export * from './hooks/useAuth'
+export * from './hooks/useActiveOrganizationId'
 export * from './hooks/useNavigation'
-// Container-size / widget-registry primitives now live in @cap/theme (a lower tier)
-// so @cap/theme's widget components no longer need to import up into @cap/platform-core.
-// Re-exported here to keep @cap/platform-core's public surface unchanged.
+// Container-size / widget-registry primitives now live in @serafort/theme (a lower tier)
+// so @serafort/theme's widget components no longer need to import up into @serafort/platform-core.
+// Re-exported here to keep @serafort/platform-core's public surface unchanged.
 export {
   useResizeObserver,
   useContainerQuery,
@@ -37,7 +38,7 @@ export {
   unobserveElement,
   globalWidgetRegistry,
   registerModuleWidgets,
-} from '@cap/theme'
+} from '@serafort/theme'
 export type {
   ResizeBoxSizing,
   ObserveOptions,
@@ -48,8 +49,10 @@ export type {
   ContainerSizeProviderProps,
   WidgetDescriptor,
   RegisterModuleWidgetsOptions,
-} from '@cap/theme'
+} from '@serafort/theme'
 export * from './components'
 
 export * from './registry/PluginRegistry'
 export * from './authorization/bootstrap'
+export * from './routing/routeGuards'
+export * from './routing/routeHelpers'

@@ -77,18 +77,18 @@ export const AdminTableHead: React.FC<AdminTableHeadProps> = ({ sx, children, ..
 
 export type AdminTableHeadCellProps = TableCellProps
 
-/** Header cell: 11px mono, 500, uppercase, letter-spaced, tertiary/muted colour. */
+/** Header cell: 11px sans-serif, 600, uppercase, letter-spaced, high-contrast text.secondary. */
 export const AdminTableHeadCell: React.FC<AdminTableHeadCellProps> = ({ sx, children, ...props }) => (
   <TableCell
     {...props}
     sx={mergeSx(
       (theme: Theme) => ({
-        fontFamily: 'var(--sf-font-mono, ui-monospace, monospace)',
+        fontFamily: 'var(--sf-font-sans, inherit)',
         fontSize: 'var(--sf-text-2xs, 0.6875rem)',
-        fontWeight: 500,
+        fontWeight: 600,
         letterSpacing: '0.05em',
         textTransform: 'uppercase',
-        color: `var(--sf-text-tertiary, ${theme.palette.text.disabled})`,
+        color: 'text.secondary',
         borderColor: 'divider',
         whiteSpace: 'nowrap',
       }),

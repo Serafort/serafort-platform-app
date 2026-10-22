@@ -32,7 +32,7 @@ import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { globalWidgetRegistry } from "../../registry/WidgetRegistry";
-import { useAppStore } from "@cap/platform-store";
+import { useAppStore } from "@serafort/platform-store";
 import { useShallow } from "zustand/shallow";
 import {
   widgetMarketplaceStore,

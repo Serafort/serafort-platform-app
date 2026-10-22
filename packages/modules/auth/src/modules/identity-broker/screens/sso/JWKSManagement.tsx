@@ -40,6 +40,7 @@ import Security from '@mui/icons-material/Security'
 import InfoOutlined from '@mui/icons-material/InfoOutlined'
 import ArrowBack from '@mui/icons-material/ArrowBack'
 import CloseIcon from '@mui/icons-material/Close'
+import Check from '@mui/icons-material/Check'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -49,9 +50,9 @@ import {
   useDeleteJWKSKey,
   useCreateJWKSKey,
   useGetJWKSKeyDetail,
-  CreateJWKSKeyRequest,
-} from '@auth'
-import { AppPaths } from '@cap/shared-types'
+} from '../../hooks/useJWKSQuery'
+import type { CreateJWKSKeyRequest, JWKSKey } from '../../../authorization-engine/services/adminService'
+import { AppPaths } from '@serafort/shared-types'
 
 type StatusColor = 'success' | 'error' | 'info'
 
@@ -95,7 +96,7 @@ export default function JWKSManagement() {
     () => [...keys].sort((a, b) => STATUS_ORDER.indexOf(a.status ?? '') - STATUS_ORDER.indexOf(b.status ?? '')),
     [keys],
   )
-  const deleteTarget = keys.find((k) => k.kid === deleteKid)
+  const deleteTarget = keys.find((k: JWKSKey) => k.kid === deleteKid)
 
   // The list endpoint sends date-only ISO strings, or the literal 'Never'.
   const formatDate = (value?: string) => {
@@ -112,7 +113,7 @@ export default function JWKSManagement() {
     onSuccess: () => {
       toast.success(t('auth.sso.keys_rotated', 'Keys rotated successfully'))
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(error.message || t('auth.sso.rotate_failed', 'Failed to rotate keys'))
     },
   })
@@ -121,7 +122,7 @@ export default function JWKSManagement() {
     onSuccess: () => {
       toast.success(t('auth.sso.key_deleted', 'Key deleted successfully'))
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(error.message || t('auth.sso.delete_key_failed', 'Failed to delete key'))
     },
   })
@@ -140,7 +141,7 @@ export default function JWKSManagement() {
         expiresAt: '',
       })
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(error.message || t('auth.sso.create_key_failed', 'Failed to create key'))
     },
   })
@@ -162,9 +163,12 @@ export default function JWKSManagement() {
     createMutation.mutate(formData)
   }
 
+  const [copiedKid, setCopiedKid] = React.useState<string | null>(null)
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text)
+    setCopiedKid(text)
     toast.success(t('auth.common.copied', 'Copied to clipboard'))
+    setTimeout(() => setCopiedKid(null), 2000)
   }
 
   return (
@@ -401,24 +405,63 @@ export default function JWKSManagement() {
         <Stack spacing={2}>
           {sortedKeys.map((key) => {
             const statusColor = getStatusColor(key.status)
-            const health = key.health ?? 100
-            const healthColor = health > 90 ? 'success' : 'warning'
+
+            // Dynamic health calculation based on expiration time delta
+            let health = 100
+            let healthColor: 'success' | 'warning' | 'error' = 'success'
+            let healthBadgeLabel: string | null = null
+            let isExpired = false
+
+            if (key.status === 'revoked') {
+              health = 0
+              healthColor = 'error'
+              healthBadgeLabel = 'REVOKED'
+            } else if (key.expires && key.expires !== 'Never') {
+              const expTime = new Date(key.expires).getTime()
+              if (!Number.isNaN(expTime)) {
+                const now = Date.now()
+                const diffMs = expTime - now
+                const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24))
+                if (diffDays <= 0) {
+                  health = 0
+                  healthColor = 'error'
+                  healthBadgeLabel = 'EXPIRED'
+                  isExpired = true
+                } else if (diffDays <= 30) {
+                  health = Math.max(5, Math.min(90, Math.round((diffDays / 30) * 100)))
+                  healthColor = 'warning'
+                  healthBadgeLabel = 'EXPIRING SOON'
+                } else {
+                  health = key.health ?? 100
+                  healthColor = 'success'
+                  healthBadgeLabel = key.status === 'active' ? 'ACTIVE' : null
+                }
+              }
+            } else {
+              health = key.health ?? 100
+              healthColor = 'success'
+              healthBadgeLabel = key.status === 'active' ? 'ACTIVE' : null
+            }
+
             return (
               <Card
                 key={key.kid}
                 sx={{
                   borderRadius: 'var(--sf-radius-lg, 16px)',
                   border: '1px solid',
-                  borderColor:
-                    key.status === 'active'
+                  borderColor: isExpired
+                    ? alpha(theme.palette.error.main, 0.4)
+                    : key.status === 'active'
                       ? alpha(theme.palette.success.main, 0.35)
                       : alpha(theme.palette.primary.main, 0.1),
                   boxShadow: 'none',
                   transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-                  bgcolor: (th) => th.palette.background.paper,
+                  bgcolor: isExpired
+                    ? alpha(theme.palette.error.main, 0.03)
+                    : (th) => th.palette.background.paper,
                   '&:hover': {
-                    borderColor: theme.palette.primary.main,
-                    boxShadow: `0 8px 24px -12px ${alpha(theme.palette.primary.main, 0.25)}`,
+                    borderColor: isExpired ? theme.palette.error.main : theme.palette.primary.main,
+                    boxShadow: `0 8px 24px -12px ${alpha(isExpired ? theme.palette.error.main : theme.palette.primary.main, 0.25)}`,
                   },
                 }}
               >
@@ -474,7 +517,7 @@ export default function JWKSManagement() {
                             {key.kid}
                           </Typography>
                         </Tooltip>
-                        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 0.5 }}>
+                        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 0.5, flexWrap: 'wrap' }}>
                           <Chip
                             label={t(`auth.sso.key_status_${key.status || 'unknown'}`, (key.status || 'unknown').toUpperCase())}
                             size='small'
@@ -489,6 +532,22 @@ export default function JWKSManagement() {
                               borderColor: alpha(theme.palette[statusColor].main, 0.2),
                             }}
                           />
+                          {healthBadgeLabel && healthBadgeLabel !== (key.status || '').toUpperCase() && (
+                            <Chip
+                              label={healthBadgeLabel}
+                              size='small'
+                              sx={{
+                                height: 20,
+                                fontSize: '0.65rem',
+                                fontWeight: 800,
+                                borderRadius: 'var(--sf-radius-xs, 4px)',
+                                bgcolor: alpha(theme.palette[healthColor].main, 0.15),
+                                color: `${healthColor}.main`,
+                                border: '1px solid',
+                                borderColor: alpha(theme.palette[healthColor].main, 0.25),
+                              }}
+                            />
+                          )}
                           <Typography
                             variant='caption'
                             sx={{ fontWeight: 700, color: 'text.secondary', letterSpacing: '0.05em' }}
@@ -553,14 +612,21 @@ export default function JWKSManagement() {
                         gridArea: 'actions',
                       }}
                     >
-                        <Tooltip title={t('auth.sso.copy_kid', 'Copy KID')}>
+                        <Tooltip title={copiedKid === key.kid ? t('auth.common.copied', 'Copied!') : t('auth.sso.copy_kid', 'Copy KID')}>
                           <IconButton
                             size='small'
                             onClick={() => handleCopy(key.kid)}
-                            sx={{ minWidth: 44, minHeight: 44, border: '1px solid', borderColor: 'divider' }}
+                            sx={{
+                              minWidth: 44,
+                              minHeight: 44,
+                              border: '1px solid',
+                              borderColor: copiedKid === key.kid ? 'success.main' : 'divider',
+                              color: copiedKid === key.kid ? 'success.main' : 'inherit',
+                              transition: 'all 0.2s ease',
+                            }}
                             aria-label={t('auth.sso.copy_kid', 'Copy KID')}
                           >
-                            <ContentCopy fontSize='small' />
+                            {copiedKid === key.kid ? <Check fontSize='small' /> : <ContentCopy fontSize='small' />}
                           </IconButton>
                         </Tooltip>
                         <Tooltip title={t('auth.common.details', 'Details')}>

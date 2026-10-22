@@ -1,6 +1,6 @@
 import React from 'react'
 import { Box, type SxProps, type Theme } from '@mui/material'
-import { AdaptiveCard, LiquidGlassCard, useComponentEffectConfig } from '@cap/theme'
+import { AdaptiveCard, LiquidGlassCard, useComponentEffectConfig } from '@serafort/theme'
 
 export interface AuthCardProps {
   children: React.ReactNode
@@ -20,8 +20,8 @@ export interface AuthCardProps {
 
 const PADDING_MAP = {
   none: 0,
-  standard: { xs: 3, sm: 4 },
-  comfortable: { xs: 3, sm: 4.5, md: 5 },
+  standard: { xs: 2.5, sm: 4 },
+  comfortable: { xs: 2.5, sm: 4 },
 } as const
 
 /**
@@ -31,7 +31,7 @@ const PADDING_MAP = {
  * `backdropFilter: blur(20px)` and a black-alpha box shadow, or reach directly
  * for `LiquidGlassCard`. Both bypass the tenant's chosen surface effect, so a
  * tenant on Bento or Brutalism still got a glass auth screen. Routing all of
- * them through `AdaptiveCard` means the six effect generators in `@cap/theme`
+ * them through `AdaptiveCard` means the six effect generators in `@serafort/theme`
  * drive the onboarding funnel too, while `auto` keeps the designed glass look
  * for tenants that never picked an effect.
  */
@@ -61,13 +61,13 @@ const AuthCard: React.FC<AuthCardProps> = ({
     >
       {useGlass ? (
         <LiquidGlassCard
-          blur='24px'
+          blur='16px'
           padding='0px'
           borderRadius='var(--sf-radius-xl, 16px)'
-          background='color-mix(in srgb, var(--sf-surface, Canvas) 88%, transparent)'
-          borderColor='var(--sf-border, transparent)'
+          background='color-mix(in srgb, var(--sf-surface, Canvas) 94%, transparent)'
+          borderColor='var(--sf-border, rgba(226, 232, 240, 0.8))'
           innerShadow='inset 0 0 0 0 transparent'
-          specularHighlight='var(--sf-shadow-lg, none)'
+          specularHighlight='var(--sf-shadow-card, 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 12px 24px -4px rgba(15, 23, 42, 0.06))'
         >
           {content}
         </LiquidGlassCard>

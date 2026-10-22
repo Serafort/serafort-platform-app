@@ -5,8 +5,8 @@ import type {
   WidgetDefinition,
   AgentId,
   WidgetAuditEntry,
-} from "@cap/shared-types";
-import { useAppStore } from "@cap/platform-store";
+} from "@serafort/shared-types";
+import { useAppStore } from "@serafort/platform-store";
 import {
   describeValidationFailure,
   resolveGeneratedDsl,

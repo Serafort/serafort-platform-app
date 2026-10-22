@@ -17,7 +17,7 @@ export {
   AppRecharts,
   SkipToContent,
   GuestBanner,
-} from '@cap/theme'
+} from '@serafort/theme'
 
 // ── Components ─────────────────────────────────────────────────
 export { default as VerticalNavigation } from './components/vertical/Navigation'
@@ -34,6 +34,7 @@ export { default as GuestNavbar } from './menu/layouts/Navbars/GuestNavbar'
 export { default as HorizontalNavbarContent } from './menu/layouts/HorizontalNavbarContent'
 export { default as RoleIndicator } from './components/RoleIndicator'
 export { ImpersonationBanner } from './components/impersonation/ImpersonationBanner'
+export * from './components/admin'
 
 // ── Context Types ──────────────────────────────────────────────
 export type {

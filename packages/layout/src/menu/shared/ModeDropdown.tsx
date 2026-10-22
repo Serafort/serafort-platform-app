@@ -15,9 +15,9 @@ import Laptop from '@mui/icons-material/Laptop'
 import Palette from '@mui/icons-material/Palette'
 import Storefront from '@mui/icons-material/Storefront'
 import Divider from '@mui/material/Divider'
-import type { Mode } from '@cap/shared-types'
-import { ThemeModeEnum } from '@cap/shared-types'
-import { useSettings } from '@cap/platform-store'
+import type { Mode } from '@serafort/shared-types'
+import { ThemeModeEnum } from '@serafort/shared-types'
+import { useSettings } from '@serafort/platform-store'
 import {
   zIndexScale,
   themeEditorStore,
@@ -25,8 +25,8 @@ import {
   DEFAULT_THEME_CONFIG,
   dropdownTokens,
   getTenantThemeEffects,
-} from '@cap/theme'
-import { useTenant } from '@cap/platform-core'
+} from '@serafort/theme'
+import { useTenant } from '@serafort/platform-core'
 import { useTranslation } from 'react-i18next'
 import { buildLayoutSurfaceEffect } from '../../utils/buildLayoutSurfaceEffect'
 

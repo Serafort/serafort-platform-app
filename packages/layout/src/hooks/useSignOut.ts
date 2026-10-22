@@ -1,4 +1,4 @@
-import { useAuth } from '@cap/platform-core'
+import { useAuth } from '@serafort/platform-core'
 import { useNavigate } from 'react-router-dom'
 
 interface UseSignOutOptions {

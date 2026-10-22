@@ -1,5 +1,5 @@
 import styled from '@emotion/styled'
-import { menuTokens, getSubmenuPopoutShadow } from '@cap/theme'
+import { menuTokens, getSubmenuPopoutShadow } from '@serafort/theme'
 import type { SubMenuContentProps } from '../../components/horizontal-menu/SubMenuContent'
 
 const StyledHorizontalSubMenuContent = styled.div<SubMenuContentProps>`

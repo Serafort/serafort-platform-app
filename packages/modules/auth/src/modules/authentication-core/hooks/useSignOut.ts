@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { useSignout } from './useAuthQuery'
-import { useAuth, StorageManager } from '@cap/platform-core'
+import { useAuth, StorageManager } from '@serafort/platform-core'
 import { useAuthStore } from '../store'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 interface UseSignOutOptions {
   redirectTo?: string

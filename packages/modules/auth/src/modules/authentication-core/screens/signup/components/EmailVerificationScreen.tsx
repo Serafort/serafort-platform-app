@@ -10,7 +10,7 @@ import {
 } from '@mui/material'
 import ErrorOutline from '@mui/icons-material/ErrorOutline'
 import { useTranslation } from 'react-i18next'
-import { FetchResponse } from '@cap/platform-core'
+import { FetchResponse } from '@serafort/platform-core'
 import type { EmailVerificationResult } from '../../../types/api.types'
 import authService from '../../../services/auth.service'
 import { Path } from '../../../../../routes/path'
@@ -23,7 +23,7 @@ import {
 } from '../../../components/shared/auth'
 
 import RegistrationSuccess from './RegistrationSuccess'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 export default function EmailVerificationScreen() {
   const { t } = useTranslation('auth')

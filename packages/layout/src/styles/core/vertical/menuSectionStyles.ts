@@ -1,5 +1,5 @@
 import type { Theme } from '@mui/material/styles'
-import { menuTokens } from '@cap/theme'
+import { menuTokens } from '@serafort/theme'
 import type { VerticalNavState } from '../../../menu/contexts/verticalNavContext'
 import type { MenuProps } from '../../../menu/vertical-menu'
 import { menuClasses } from '../../../menu/utils/menuClasses'

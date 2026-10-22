@@ -15,7 +15,7 @@ vi.mock('react-router-dom', () => ({
 }))
 
 const mockUpdateLayoutOverride = vi.fn()
-vi.mock('@cap/platform-core', () => ({
+vi.mock('@serafort/platform-core', () => ({
   // Numeric enum values matching source: USER=0, ADMIN=100, SUPERADMINEMPLOYEE=200, SUPERADMIN=300
   Roles: { USER: 0, ADMIN: 100, SUPERADMINEMPLOYEE: 200, SUPERADMIN: 300 },
   useAppStore: (selector: (s: any) => any) =>
@@ -27,7 +27,7 @@ vi.mock('../../session-manager/middlewares/useSessionGuard', () => ({
   useSessionGuard: () => mockUseSessionGuard(),
 }))
 
-vi.mock('@cap/authorization', () => ({
+vi.mock('@serafort/authorization', () => ({
   useCan: (action: string, subject: any) => {
     const session = mockUseSessionGuard()
     const userRole = session?.user?.role

@@ -32,7 +32,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import { useTenant } from '@cap/platform-core'
+import { useTenant } from '@serafort/platform-core'
 import { Path } from '@auth/routes/path'
 import { errorMessage } from '../../utils/errorMessage'
 import {

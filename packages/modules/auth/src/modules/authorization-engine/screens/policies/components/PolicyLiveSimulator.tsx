@@ -29,9 +29,9 @@ import type {
   VisualPolicyGraph,
   PolicySimulationInput,
   PolicySimulationResult,
-} from '@cap/authorization'
+} from '@serafort/authorization'
 import { useTranslation } from 'react-i18next'
-import { PolicyGraphCompiler } from '@cap/authorization'
+import { PolicyGraphCompiler } from '@serafort/authorization'
 
 interface PolicyLiveSimulatorProps {
   graph: VisualPolicyGraph

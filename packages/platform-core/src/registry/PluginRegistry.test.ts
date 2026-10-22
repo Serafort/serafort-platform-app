@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createPluginRegistry, globalPluginRegistry } from './PluginRegistry'
-import type { CAPPlugin, ComponentPlugin, RoutePlugin, ServicePlugin } from '@cap/shared-types'
+import type { CAPPlugin, ComponentPlugin, RoutePlugin, ServicePlugin } from '@serafort/shared-types'
 
 describe('PluginRegistry', () => {
   let registry: ReturnType<typeof createPluginRegistry>

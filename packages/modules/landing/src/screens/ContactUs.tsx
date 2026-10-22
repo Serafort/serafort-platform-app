@@ -15,7 +15,7 @@ import {
   Paper,
 } from '@mui/material'
 import Grid from '@mui/material/Grid'
-import { themeConfig } from '@cap/platform-core'
+import { themeConfig } from '@serafort/platform-core'
 import EmailOutlined from '@mui/icons-material/EmailOutlined'
 import PeopleOutline from '@mui/icons-material/PeopleOutline'
 import HelpOutline from '@mui/icons-material/HelpOutline'
@@ -23,7 +23,7 @@ import LinkedIn from '@mui/icons-material/LinkedIn'
 import Twitter from '@mui/icons-material/Twitter'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import SendIcon from '@mui/icons-material/Send'
-import { contactService } from '@cap/auth-contracts'
+import { contactService } from '@serafort/auth-contracts'
 
 const ContactUs: React.FC = () => {
   const [fullName, setFullName] = useState('')

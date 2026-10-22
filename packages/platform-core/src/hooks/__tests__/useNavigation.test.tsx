@@ -2,8 +2,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import { useNavigationMenu } from '../useNavigation'
-import { useAppStore } from '@cap/platform-store'
-import type { NavItemConfig } from '@cap/shared-types'
+import { useAppStore } from '@serafort/platform-store'
+import type { NavItemConfig } from '@serafort/shared-types'
 
 const testNavItems: NavItemConfig[] = [
   {
@@ -56,7 +56,7 @@ const { mockStore } = vi.hoisted(() => {
   return { mockStore: fn }
 })
 
-vi.mock('@cap/platform-store', () => ({
+vi.mock('@serafort/platform-store', () => ({
   useAppStore: mockStore,
 }))
 

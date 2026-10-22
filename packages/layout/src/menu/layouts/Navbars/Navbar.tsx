@@ -21,8 +21,8 @@ import { styled } from '@mui/material/styles'
 import MenuIcon from '@mui/icons-material/Menu'
 import SearchIcon from '@mui/icons-material/Search'
 import { AuthButtons, AuthProfile } from '../../../components/auth'
-import { isObjectEmpty, AppPaths } from '@cap/shared-types'
-import { useAuth, useNavigationMenu } from '@cap/platform-core'
+import { isObjectEmpty, AppPaths } from '@serafort/shared-types'
+import { useAuth, useNavigationMenu } from '@serafort/platform-core'
 import { Logo, ModeDropdown } from '../../shared'
 import {
   navbarTokens,
@@ -31,7 +31,7 @@ import {
   getSearchIconColor,
   getSearchInputLeftPadding,
   getMenuIconColor,
-} from '@cap/theme'
+} from '@serafort/theme'
 
 const AppBar = styled(MuiAppBar)(({ theme }: { theme: Theme }) => ({
   backgroundColor: theme.palette.background.paper,

@@ -2,7 +2,7 @@ import React from 'react'
 import { Box, Paper, Typography, Button, alpha, useTheme } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 export const CtaWidget: React.FC = () => {
   const navigate = useNavigate()

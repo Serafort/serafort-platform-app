@@ -1,188 +1,102 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import adminMonitoringService from '../services/admin-monitoring.service'
 import { ADMIN_MONITORING_KEYS } from './useAdminMonitoringQuery'
-import type {
-  Anomaly,
-  AnomalyPage,
-  AnomalyStats,
-  AnomalyStatus,
-  SecurityScore,
-  TriageAction,
-} from '../types/securityIntel.types'
+import type { Anomaly } from '../types/securityIntel.types'
 
 export const SECURITY_INTEL_KEYS = {
   all: ['admin', 'security-intel'] as const,
   anomalies: (params?: Record<string, unknown>) =>
     [...SECURITY_INTEL_KEYS.all, 'anomalies', params] as const,
-  anomalyById: (id: string | number) => [...SECURITY_INTEL_KEYS.all, 'anomaly', id] as const,
-  anomalyStats: () => [...SECURITY_INTEL_KEYS.all, 'anomaly-stats'] as const,
-  score: () => [...SECURITY_INTEL_KEYS.all, 'score'] as const,
-  baseline: () => [...SECURITY_INTEL_KEYS.all, 'baseline'] as const,
+  sessions: (params?: Record<string, unknown>) =>
+    [...SECURITY_INTEL_KEYS.all, 'sessions', params] as const,
 }
 
+function invalidateSecurityIntel(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: SECURITY_INTEL_KEYS.all })
+  queryClient.invalidateQueries({ queryKey: [...ADMIN_MONITORING_KEYS.all, 'alerts'] })
+}
+
+/** The meta a Lucid paginator serialises, in the snake_case the backend sends it. */
+interface PageMeta {
+  total?: number
+  per_page?: number
+  current_page?: number
+  last_page?: number
+  perPage?: number
+  currentPage?: number
+  lastPage?: number
+}
+
+const readMeta = (meta: PageMeta | undefined, fallbackRows: number) => ({
+  total: meta?.total ?? fallbackRows,
+  page: meta?.current_page ?? meta?.currentPage ?? 1,
+  lastPage: meta?.last_page ?? meta?.lastPage ?? 1,
+})
+
+/** `GET /api/v1/admin/security/anomalies`, filtered by status and/or detector type. */
 export function useAnomaliesQuery(params?: {
-  status?: AnomalyStatus
+  status?: string
   type?: string
+  page?: number
   limit?: number
 }) {
   return useQuery({
     queryKey: SECURITY_INTEL_KEYS.anomalies(params),
     queryFn: async () => {
       const response = await adminMonitoringService.getAnomalies(params)
-      return response.data as AnomalyPage
+      const rows = Array.isArray(response.data?.data) ? response.data.data : []
+      return { rows, ...readMeta(response.data?.meta as PageMeta | undefined, rows.length) }
     },
-    staleTime: 30_000,
+    placeholderData: keepPreviousData,
+    staleTime: 15000,
   })
 }
 
-export function useAnomalyStatsQuery() {
-  return useQuery({
-    queryKey: SECURITY_INTEL_KEYS.anomalyStats(),
-    queryFn: async () => {
-      const response = await adminMonitoringService.getAnomalyStats()
-      return response.data as AnomalyStats
-    },
-    staleTime: 60_000,
-  })
-}
-
-export function useSecurityScoreQuery() {
-  return useQuery({
-    queryKey: SECURITY_INTEL_KEYS.score(),
-    queryFn: async () => {
-      const response = await adminMonitoringService.getAnomalyScore()
-      return response.data as SecurityScore
-    },
-    staleTime: 300_000,
-  })
-}
-
-export function useAnomalyBaselineQuery() {
-  return useQuery({
-    queryKey: SECURITY_INTEL_KEYS.baseline(),
-    queryFn: async () => {
-      const response = await adminMonitoringService.getAnomalyBaseline()
-      return response.data
-    },
-    staleTime: 300_000,
-  })
-}
-
-/**
- * Move an anomaly through its lifecycle. `false_positive` is routed to the
- * dedicated endpoint rather than the generic status update, because the backend
- * treats detector feedback differently from a status change.
- */
-export function useUpdateAnomalyStatusMutation() {
+/** `PATCH /api/v1/admin/security/anomalies/:id/resolve`: close an anomaly as handled. */
+export function useResolveAnomalyMutation() {
   const queryClient = useQueryClient()
-
   return useMutation({
-    mutationFn: async (vars: { id: string | number; status: AnomalyStatus }) => {
-      if (vars.status === 'false_positive') {
-        const response = await adminMonitoringService.markAnomalyFalsePositive(vars.id)
-        return response.data
-      }
-      const response = await adminMonitoringService.updateAnomalyStatus(vars.id, vars.status)
-      return response.data
-    },
+    mutationFn: (id: string | number) => adminMonitoringService.resolveAnomaly(id),
     onSuccess: () => invalidateSecurityIntel(queryClient),
   })
 }
 
 /**
- * Run the detector now rather than waiting for its schedule. Not retried: a
- * detection pass is a side effect, and a silent second run on a network blip
- * would double-write anomalies.
+ * `PATCH /api/v1/admin/security/alerts/:id/dismiss`: suppress one alert (real signal, no action warranted).
+ * It is the only alert action the API offers; acknowledging and resolving are not on `/api/v1`.
  */
-export function useDetectAnomaliesMutation() {
+export function useDismissAlertMutation() {
   const queryClient = useQueryClient()
-
   return useMutation({
-    mutationFn: async () => {
-      const response = await adminMonitoringService.detectAnomalies()
-      return response.data
-    },
-    retry: false,
+    mutationFn: (id: string | number) => adminMonitoringService.dismissAlert(id),
     onSuccess: () => invalidateSecurityIntel(queryClient),
   })
 }
 
-/** Recompute the baseline the detector scores deviations against. */
-export function useRefreshBaselineMutation() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: async () => {
-      const response = await adminMonitoringService.refreshAnomalyBaseline()
-      return response.data
+/** `GET /api/v1/admin/sessions`: every sign-in session in the caller's tenant, newest first. */
+export function useAdminSessionsQuery(params?: { page?: number; limit?: number }) {
+  return useQuery({
+    queryKey: SECURITY_INTEL_KEYS.sessions(params),
+    queryFn: async () => {
+      const response = await adminMonitoringService.getAdminSessions(params)
+      const rows = Array.isArray(response.data?.data) ? response.data.data : []
+      return { rows, ...readMeta(response.data?.meta as PageMeta | undefined, rows.length) }
     },
-    retry: false,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: SECURITY_INTEL_KEYS.baseline() })
-      queryClient.invalidateQueries({ queryKey: SECURITY_INTEL_KEYS.anomalyStats() })
-    },
+    placeholderData: keepPreviousData,
+    staleTime: 15000,
   })
 }
 
 /**
- * The four alert triage actions behind one mutation.
- *
- * They are grouped because the UI treats them as one decision — the operator
- * picks an outcome for an alert — even though they reach three different
- * endpoints, and `falsePositive` acts on the alert's *anomaly* rather than on
- * the alert itself. Keeping the routing here means the table does not have to
- * know which action goes where.
+ * `DELETE /api/v1/admin/sessions/:id`: end a session. The list is refreshed on success; on failure it is left
+ * alone, because nothing changed.
  */
-export function useTriageAlertMutation() {
+export function useRevokeAdminSessionMutation() {
   const queryClient = useQueryClient()
-
   return useMutation({
-    mutationFn: async (vars: {
-      id: string | number
-      action: TriageAction
-      /** Required for `falsePositive`: the detector to give feedback about. */
-      anomalyId?: number | null
-    }) => {
-      switch (vars.action) {
-        case 'acknowledge': {
-          const response = await adminMonitoringService.acknowledgeAlert(vars.id)
-          return response.data
-        }
-        case 'resolve': {
-          const response = await adminMonitoringService.resolveAlert(vars.id)
-          return response.data
-        }
-        case 'dismiss': {
-          const response = await adminMonitoringService.dismissAlert(vars.id)
-          return response.data
-        }
-        case 'falsePositive': {
-          if (vars.anomalyId === undefined || vars.anomalyId === null) {
-            // Fail loudly rather than silently degrading to a dismissal: the
-            // two record different things, and quietly substituting one would
-            // corrupt the detector's feedback signal.
-            throw new Error(
-              'falsePositive requires the alert to have an anomalyId — only a detector-raised alert has a detector to be wrong about.',
-            )
-          }
-          const response = await adminMonitoringService.markAnomalyFalsePositive(vars.anomalyId)
-          return response.data
-        }
-        default: {
-          throw new Error(`Unknown triage action: ${String(vars.action)}`)
-        }
-      }
-    },
-    onSuccess: () => {
-      invalidateSecurityIntel(queryClient)
-      queryClient.invalidateQueries({ queryKey: [...ADMIN_MONITORING_KEYS.all, 'alerts'] })
-    },
+    mutationFn: (id: string) => adminMonitoringService.revokeAdminSession(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SECURITY_INTEL_KEYS.all }),
   })
-}
-
-function invalidateSecurityIntel(queryClient: ReturnType<typeof useQueryClient>) {
-  queryClient.invalidateQueries({ queryKey: SECURITY_INTEL_KEYS.all })
-  queryClient.invalidateQueries({ queryKey: [...ADMIN_MONITORING_KEYS.all, 'alerts'] })
 }
 
 export type { Anomaly }

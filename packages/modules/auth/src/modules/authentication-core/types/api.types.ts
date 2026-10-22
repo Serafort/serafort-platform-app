@@ -9,7 +9,7 @@
 // Core Entity Types
 // ============================================================================
 
-import { IRole } from '@cap/platform-core'
+import { IRole } from '@serafort/platform-core'
 import type { SAMLConfig, JWKSKey } from '../../../domain-kernel/src/types'
 
 export type { SAMLConfig, JWKSKey }

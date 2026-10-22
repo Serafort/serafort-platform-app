@@ -18,7 +18,7 @@ import LinkOff from '@mui/icons-material/LinkOff'
 import Visibility from '@mui/icons-material/Visibility'
 import VisibilityOff from '@mui/icons-material/VisibilityOff'
 import { useTranslation } from 'react-i18next'
-import { FetchResponse, useAppStore } from '@cap/platform-core'
+import { FetchResponse, useAppStore } from '@serafort/platform-core'
 import type {
   ResetPasswordRequest,
   PasswordResetVerifyResponse,

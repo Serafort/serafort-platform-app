@@ -7,8 +7,8 @@ import type {
   GridLayout,
   SlotItemEntry,
   SlotWidgetValue,
-} from "@cap/shared-types";
-import { isWidgetNode, getWidgetIdFromSlotValue } from "@cap/shared-types";
+} from "@serafort/shared-types";
+import { isWidgetNode, getWidgetIdFromSlotValue } from "@serafort/shared-types";
 
 export const DEFAULT_SLOT_SIZE = {
   span: 4 as WidgetSpan,

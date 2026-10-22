@@ -27,51 +27,6 @@ export const ADMIN_MONITORING_KEYS = {
   emailTemplateById: (id: string) => [...ADMIN_MONITORING_KEYS.all, 'email-template', id] as const,
 }
 
-export function useAdminOverviewQuery() {
-  return useQuery({
-    queryKey: ADMIN_MONITORING_KEYS.overview(),
-    queryFn: async () => {
-      const response = await adminMonitoringService.getOverview()
-      return response.data as AdminOverviewStats
-    },
-    staleTime: 30000,
-    refetchInterval: 30000,
-  })
-}
-
-export function useAdminSessionStatsQuery() {
-  return useQuery({
-    queryKey: ADMIN_MONITORING_KEYS.sessionStats(),
-    queryFn: async () => {
-      const response = await adminMonitoringService.getSessionStatistics()
-      return response.data as SessionStatistics
-    },
-    staleTime: 60000,
-  })
-}
-
-export function useAdminTrendsQuery(range: string = '7d') {
-  return useQuery({
-    queryKey: ADMIN_MONITORING_KEYS.trends(range),
-    queryFn: async () => {
-      const response = await adminMonitoringService.getTrends({ range })
-      return response.data as TrendDataPoint[]
-    },
-    staleTime: 60000,
-  })
-}
-
-export function useAdminMfaStatsQuery() {
-  return useQuery({
-    queryKey: ADMIN_MONITORING_KEYS.mfaStats(),
-    queryFn: async () => {
-      const response = await adminMonitoringService.getMfaStats()
-      return response.data as MfaAnalyticsData
-    },
-    staleTime: 60000,
-  })
-}
-
 export function useAdminAuditLogsQuery(params?: {
   page?: number
   limit?: number
@@ -137,68 +92,5 @@ export function useAdminAlertsQuery(params?: {
     },
     staleTime: 30000,
     refetchInterval: 30000,
-  })
-}
-
-export function useAcknowledgeAlertMutation() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string | number) => adminMonitoringService.acknowledgeAlert(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ADMIN_MONITORING_KEYS.alerts() })
-      queryClient.invalidateQueries({ queryKey: ADMIN_MONITORING_KEYS.overview() })
-    },
-  })
-}
-
-export function useResolveAlertMutation() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string | number) => adminMonitoringService.resolveAlert(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ADMIN_MONITORING_KEYS.alerts() })
-      queryClient.invalidateQueries({ queryKey: ADMIN_MONITORING_KEYS.overview() })
-    },
-  })
-}
-
-export function useEmailTemplatesQuery() {
-  return useQuery({
-    queryKey: ADMIN_MONITORING_KEYS.emailTemplates(),
-    queryFn: async () => {
-      const response = await adminMonitoringService.getEmailTemplates()
-      return (Array.isArray(response.data) ? response.data : []) as EmailTemplate[]
-    },
-    staleTime: 5 * 60 * 1000,
-  })
-}
-
-export function useEmailTemplateByIdQuery(id: string) {
-  return useQuery({
-    queryKey: ADMIN_MONITORING_KEYS.emailTemplateById(id),
-    queryFn: async () => {
-      const response = await adminMonitoringService.getEmailTemplateById(id)
-      return response.data as EmailTemplate
-    },
-    enabled: !!id,
-  })
-}
-
-export function useEmailTemplatePreviewMutation() {
-  return useMutation({
-    mutationFn: (payload: { templateId: string; variables?: Record<string, unknown> }) =>
-      adminMonitoringService.previewEmailTemplate(payload),
-  })
-}
-
-export function useSendTestEmailMutation() {
-  return useMutation({
-    mutationFn: (payload: SendTestEmailPayload) => adminMonitoringService.sendTestEmail(payload),
-  })
-}
-
-export function useExportAuditTrailMutation() {
-  return useMutation({
-    mutationFn: (payload: AuditLogExportRequest) => adminMonitoringService.exportAuditLogs(payload),
   })
 }

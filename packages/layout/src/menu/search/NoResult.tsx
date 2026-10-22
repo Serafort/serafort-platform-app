@@ -3,9 +3,9 @@ import { Link, useParams } from 'react-router-dom'
 import { Box, Typography, List, ListItem } from '@mui/material'
 import { useKBar } from 'kbar'
 import { useTranslation } from 'react-i18next'
-import { i18n as i18nConfig } from '@cap/shared-types'
-import { getSearchItems } from '@cap/platform-core'
-import { searchTokens } from '@cap/theme'
+import { i18n as i18nConfig } from '@serafort/shared-types'
+import { getSearchItems } from '@serafort/platform-core'
+import { searchTokens } from '@serafort/theme'
 import { resolveMenuIcon } from '../utils/resolveMenuIcon'
 
 const getLocalizedUrl = (url: string, locale: string): string => {

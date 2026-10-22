@@ -17,7 +17,7 @@ import type { CSSObject, Theme } from "@mui/material/styles";
 /** Minimum interactive height used across the app's controls. */
 export const CONTROL_HEIGHT = 44;
 
-/** Radii, matching the borderRadius tokens in @cap/theme (md / lg / full). */
+/** Radii, matching the borderRadius tokens in @serafort/theme (md / lg / full). */
 export const RADIUS = {
   /** Small tag or badge sitting inside a row. */
   tag: "4px",
@@ -28,7 +28,7 @@ export const RADIUS = {
 
 /**
  * `customShadows` is a module augmentation that is not reliably in scope from
- * every consumer - menuItemStyles.ts in @cap/layout reaches for it the same
+ * every consumer - menuItemStyles.ts in @serafort/layout reaches for it the same
  * guarded way - so this falls back to the MUI elevation of the same weight
  * rather than widening the type.
  */

@@ -38,6 +38,7 @@ import Hub from '@mui/icons-material/Hub'
 import Settings from '@mui/icons-material/Settings'
 import Storage from '@mui/icons-material/Storage'
 import Info from '@mui/icons-material/Info'
+import PlayArrow from '@mui/icons-material/PlayArrow'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useTranslation } from 'react-i18next'
@@ -48,6 +49,7 @@ import { unwrapList, unwrapMeta } from '../../utils/unwrapList'
 import {
   useProvisioningConnectors,
   useProvisioningConnectorLogs,
+  useSyncProvisioningConnector,
 } from '../../hooks/useProvisioningQuery'
 
 const SyncLogsView: React.FC = () => {
@@ -74,6 +76,16 @@ const SyncLogsView: React.FC = () => {
     isLoading: isLogsLoading,
     refetch,
   } = useProvisioningConnectorLogs(selectedConnectorId || 0)
+
+  const syncMutation = useSyncProvisioningConnector({
+    onSuccess: () => {
+      toast.success(t('auth.admin.provisioning.connectors.sync_success', 'Manual sync completed'))
+      refetch()
+    },
+    onError: () => {
+      toast.error(t('auth.admin.provisioning.connectors.sync_failed', 'Manual sync failed'))
+    },
+  })
 
   const logs = unwrapList<SyncLog>(logsData?.data)
   // AdonisJS's `.paginate()` meta uses `lastPage` (camelCase), not `last_page`.
@@ -453,18 +465,21 @@ const SyncLogsView: React.FC = () => {
               <Button
                 variant='contained'
                 color='primary'
-                startIcon={<Refresh />}
-                onClick={handleRefresh}
+                startIcon={<PlayArrow />}
+                disabled={syncMutation.isPending || !selectedConnectorId}
+                onClick={() => selectedConnectorId && syncMutation.mutate(selectedConnectorId)}
                 sx={{
                   borderRadius: 'var(--sf-radius-md, 8px)',
                   fontWeight: 700,
                   textTransform: 'none',
                   px: 3,
                   minHeight: 44,
-                  boxShadow: 1,
+                  boxShadow: (th) => `0 4px 14px 0 ${alpha(th.palette.primary.main, 0.35)}`,
                 }}
               >
-                {t('auth.admin.provisioning.logs.refresh_action', 'Refresh Logs')}
+                {syncMutation.isPending
+                  ? t('auth.admin.provisioning.logs.syncing', 'Syncing...')
+                  : t('auth.admin.provisioning.logs.trigger_sync', 'Trigger Manual Sync Now')}
               </Button>
             </Box>
           ) : (

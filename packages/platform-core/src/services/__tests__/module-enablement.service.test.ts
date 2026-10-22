@@ -6,7 +6,7 @@ import {
 } from '../module-enablement.service'
 import { moduleInventoryService } from '../module-inventory.service'
 import { ModuleRegistry } from '../../assembly/ModuleRegistry'
-import type { CAPModule } from '@cap/shared-types'
+import type { CAPModule } from '@serafort/shared-types'
 
 const themeModule: CAPModule = {
   id: 'theme-module',

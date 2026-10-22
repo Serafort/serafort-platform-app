@@ -4,7 +4,7 @@ import {
   type UseMutationOptions,
   type UseQueryOptions,
 } from '@tanstack/react-query'
-import { FetchResponse, HttpError, QUERY_KEYS } from '@cap/platform-core'
+import { FetchResponse, HttpError, QUERY_KEYS } from '@serafort/platform-core'
 import authService from '../../authentication-core/services/auth.service'
 
 export interface PasswordlessSendPayload {

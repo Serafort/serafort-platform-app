@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { Alert, Box, Container, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { WidgetCanvas, CustomModeFab } from "@cap/theme";
-import { useLayoutEngineContext } from "@cap/platform-core";
-import { useAppStore } from "@cap/platform-store";
+import { WidgetCanvas, CustomModeFab } from "@serafort/theme";
+import { useLayoutEngineContext } from "@serafort/platform-core";
+import { useAppStore, type AppStore } from "@serafort/platform-store";
 import { useShallow } from "zustand/shallow";
 import { DEFAULT_DASHBOARD_GRID_LAYOUT } from "../widgets";
 import {
@@ -13,15 +13,15 @@ import {
   DragOverlay,
   DragStartEvent,
 } from "@dnd-kit/core";
-import { WidgetStudioPanel } from "@cap/module-widget-studio";
-import { dashboardService } from "@cap/auth-contracts";
+import { globalPluginRegistry } from "@serafort/platform-core";
+import { dashboardService } from "@serafort/auth-contracts";
 
 const DashboardScreen: React.FC = () => {
   const { t } = useTranslation();
   const { isCustomMode, toggleCustomMode } = useLayoutEngineContext();
   const { initializeLayout, resetLayout, transferWidget, moveWidget } =
     useAppStore(
-      useShallow((state) => ({
+      useShallow((state: AppStore) => ({
         initializeLayout: state.initializeLayout,
         resetLayout: state.resetLayout,
         transferWidget: state.transferWidget,
@@ -156,8 +156,13 @@ const DashboardScreen: React.FC = () => {
 
         <CustomModeFab customMode={isCustomMode} onToggle={toggleCustomMode} />
 
-        {/* AI Widget Studio Panel — right-side drawer */}
-        <WidgetStudioPanel />
+        {/* AI Widget Studio Panel — optional plug-and-play drawer */}
+        {(() => {
+          const StudioPanel = globalPluginRegistry.getComponent(
+            "WidgetStudioPanel"
+          ) as React.ComponentType | undefined;
+          return StudioPanel ? <StudioPanel /> : null;
+        })()}
       </Container>
       <DragOverlay>
         {activeWidgetInfo ? (

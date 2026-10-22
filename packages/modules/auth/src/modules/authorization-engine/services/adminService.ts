@@ -1,5 +1,5 @@
-import { apiClient, FetchResponse, PaginatedResponse } from '@cap/platform-core'
-import { ENDPOINTS } from '@cap/platform-core'
+import { apiClient, FetchResponse, PaginatedResponse } from '@serafort/platform-core'
+import { ENDPOINTS } from '@serafort/platform-core'
 import type { SCIMConfig } from '../../../domain-kernel/src/types'
 import type {
   SAMLConfig,
@@ -16,7 +16,7 @@ import type {
   Permission,
   RoleMember,
   RoleMembersResponse,
-} from '@cap/shared-types'
+} from '@serafort/shared-types'
 export type { AccessPolicy, Role, Permission, RoleMember, RoleMembersResponse }
 export type { SCIMConfig }
 
@@ -611,39 +611,6 @@ export class AdminService {
   }
 
   /**
-   * Ban a user
-   */
-  async banUser(id: string | number, reason?: string): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.patch<MessageResponse>(ENDPOINTS.admin.users.ban(id as number), { reason })
-  }
-
-  /**
-   * Unban a user
-   */
-  async unbanUser(id: string | number, _reason?: string): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post<MessageResponse>(ENDPOINTS.admin.users.unsuspend(id as number))
-  }
-
-  /**
-   * Reset user password
-   */
-  async resetUserPassword(
-    id: string | number,
-    newPassword?: string,
-  ): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post<MessageResponse>(ENDPOINTS.admin.users.resetPassword(id as number), {
-      password: newPassword,
-    })
-  }
-
-  /**
-   * Reset user MFA
-   */
-  async resetUserMfa(id: string | number): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post<MessageResponse>(ENDPOINTS.admin.users.resetMfa(id as number))
-  }
-
-  /**
    * Impersonate a user
    */
   async impersonateUser(id: string | number): Promise<FetchResponse<{ token: string }>> {
@@ -651,49 +618,10 @@ export class AdminService {
   }
 
   /**
-   * Unlock a user account
-   */
-  async unlockUser(id: number): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post<MessageResponse>(ENDPOINTS.admin.users.unlock(id))
-  }
-
-  /**
-   * Assign a role to a user
-   */
-  async assignRoleToUser(userId: number, roleId: number): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post<MessageResponse>(ENDPOINTS.admin.users.assignRole(userId), {
-      role_id: roleId,
-    })
-  }
-
-  /**
-   * Handle mass user actions
-   */
-  async bulkAction(data: BulkActionRequest): Promise<FetchResponse<BulkActionResult>> {
-    return apiClient.post<BulkActionResult>(ENDPOINTS.admin.users.bulkAction, data)
-  }
-
-  /**
    * Get active sessions for a specific user
    */
   async getUserSessions(id: number | string): Promise<FetchResponse<JsonObject[]>> {
     return apiClient.get<JsonObject[]>(ENDPOINTS.admin.users.sessions(id as number))
-  }
-
-  /**
-   * Upload an organization logo
-   */
-  async uploadOrganizationLogo(
-    id: number | string,
-    file: File,
-  ): Promise<FetchResponse<{ logo_url: string }>> {
-    const form = new FormData()
-    form.append('logo', file)
-    return apiClient.uploadFormData<{ logo_url: string }>(
-      ENDPOINTS.admin.organizations.logo(id),
-      { logo: file },
-      'post',
-    )
   }
 
   // ==========================================================================
@@ -860,64 +788,6 @@ export class AdminService {
   }
 
   // ==========================================================================
-  // Ban Appeals
-  // ==========================================================================
-
-  async getAppeals(params?: {
-    page?: number
-    limit?: number
-    status?: string
-  }): Promise<FetchResponse<PaginatedResponse<JsonObject>>> {
-    return apiClient.get(ENDPOINTS.admin.appeals.index, { params })
-  }
-
-  async resolveAppeal(
-    id: number,
-    data: { status: 'APPROVED' | 'DENIED'; reviewNotes?: string },
-  ): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post<MessageResponse>(ENDPOINTS.admin.appeals.resolve(id), data)
-  }
-
-  // ==========================================================================
-  // Developer Platform — Scopes
-  // ==========================================================================
-
-  /**
-   * List all Scopes
-   */
-  async listScopes(): Promise<FetchResponse<AuthScope[]>> {
-    return apiClient.get<AuthScope[]>(ENDPOINTS.admin.scopes.list)
-  }
-
-  /**
-   * Get Scope by ID
-   */
-  async getScope(id: number): Promise<FetchResponse<AuthScope>> {
-    return apiClient.get<AuthScope>(ENDPOINTS.admin.scopes.byId(id))
-  }
-
-  /**
-   * Create a new Scope
-   */
-  async createScope(data: CreateScopeRequest): Promise<FetchResponse<AuthScope>> {
-    return apiClient.post<AuthScope>(ENDPOINTS.admin.scopes.store, data)
-  }
-
-  /**
-   * Update an existing Scope
-   */
-  async updateScope(id: number, data: UpdateScopeRequest): Promise<FetchResponse<AuthScope>> {
-    return apiClient.patch<AuthScope>(ENDPOINTS.admin.scopes.update(id), data)
-  }
-
-  /**
-   * Delete a Scope
-   */
-  async deleteScope(id: number): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.delete<MessageResponse>(ENDPOINTS.admin.scopes.destroy(id))
-  }
-
-  // ==========================================================================
   // RBAC — Roles
   // ==========================================================================
 
@@ -939,23 +809,6 @@ export class AdminService {
     }
   }
 
-  /** Get RBAC statistics */
-  async getRoleStats(): Promise<
-    FetchResponse<{
-      totalRoles: number
-      totalPermissions: number
-      totalMemberships: number
-    }>
-  > {
-    return apiClient.get(ENDPOINTS.rbac.roles.stats)
-  }
-
-  /** Get a specific role by ID */
-  async getRole(id: string): Promise<FetchResponse<Role>> {
-    const response = await apiClient.get<Role>(ENDPOINTS.rbac.roles.byId(id))
-    return { ...response, data: normalizeRole(response.data) }
-  }
-
   /** Create a new role */
   async createRole(data: {
     name: string
@@ -971,72 +824,6 @@ export class AdminService {
     return { ...response, data: normalizeRole(response.data) }
   }
 
-  /** Update a role */
-  async updateRole(
-    id: string,
-    data: { name?: string; description?: string },
-  ): Promise<FetchResponse<Role>> {
-    const response = await apiClient.patch<Role>(ENDPOINTS.rbac.roles.update(id), data)
-    return { ...response, data: normalizeRole(response.data) }
-  }
-
-  /** Everyone holding a role (platform assignments + tenant memberships), paginated */
-  async getRoleMembers(
-    id: string,
-    params?: { page?: number; limit?: number; search?: string },
-    signal?: AbortSignal,
-  ): Promise<FetchResponse<RoleMembersResponse>> {
-    return apiClient.get<RoleMembersResponse>(ENDPOINTS.rbac.roles.members(id), { params, signal })
-  }
-
-  /** Delete a role */
-  async deleteRole(id: string): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.delete<MessageResponse>(ENDPOINTS.rbac.roles.destroy(id))
-  }
-
-  /** Get all permissions assigned to a role (`role` is the role's UUID,
-   *  not its name — `RolesController.rolePermissions` does `Role.findOrFail(params.role)`) */
-  async getRolePermissions(role: string): Promise<FetchResponse<Permission[]>> {
-    const response = await apiClient.get<Permission[]>(ENDPOINTS.rbac.roles.permissions(role))
-    return { ...response, data: (response.data ?? []).map(normalizePermission) }
-  }
-
-  /**
-   * Assign one permission to a role.
-   *
-   * NOTE: the backend route this hits (`POST /admin/rbac/roles/assign-permission`,
-   * `RolesController.assignPermissions`) has no `:id` segment, so
-   * `params.id` is always `undefined` server-side and the call 404s/fails
-   * regardless of payload — a pre-existing backend routing bug. It is not
-   * currently called from any screen (`syncRolePermissions` below is the one
-   * actually wired to `RoleDetailView`), and fixing it needs either a new
-   * `ENDPOINTS` entry (out of this module's scope) or an incompatible change
-   * to the existing route, so it is left as-is and reported rather than
-   * patched here.
-   */
-  async assignPermissionToRole(data: {
-    role_id: string
-    permission_id: string
-  }): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post<MessageResponse>(ENDPOINTS.rbac.roles.assignPermission, data)
-  }
-
-  /** Replace all permissions on a role atomically */
-  async syncRolePermissions(roleId: string, permissionIds: string[]): Promise<FetchResponse<Role>> {
-    const response = await apiClient.put<Role>(ENDPOINTS.rbac.roles.syncPermissions(roleId), {
-      permissionIds,
-    })
-    return { ...response, data: normalizeRole(response.data) }
-  }
-
-  /** Sync parent roles for a specific role */
-  async syncRoleParents(roleId: string, parentIds: string[]): Promise<FetchResponse<Role>> {
-    const response = await apiClient.put<Role>(ENDPOINTS.rbac.roles.syncParents(roleId), {
-      parentIds,
-    })
-    return { ...response, data: normalizeRole(response.data) }
-  }
-
   // ==========================================================================
   // RBAC — Permissions
   // ==========================================================================
@@ -1044,81 +831,6 @@ export class AdminService {
   async listPermissions(): Promise<FetchResponse<Permission[]>> {
     const response = await apiClient.get<Permission[]>(ENDPOINTS.rbac.permissions.list)
     return { ...response, data: (response.data ?? []).map(normalizePermission) }
-  }
-
-  async getPermission(id: string): Promise<FetchResponse<Permission>> {
-    const response = await apiClient.get<Permission>(ENDPOINTS.rbac.permissions.byId(id))
-    return { ...response, data: normalizePermission(response.data) }
-  }
-
-  async createPermission(data: {
-    name: string
-    guard_name?: string
-    resource?: string
-    description?: string
-  }): Promise<FetchResponse<Permission>> {
-    // `permissionValidator` (vine) accepts `guardName`, not `guard_name` —
-    // sending the snake_case field the UI form collects would be silently
-    // dropped by the validator's allow-list.
-    const { guard_name, ...rest } = data
-    const response = await apiClient.post<Permission>(ENDPOINTS.rbac.permissions.store, {
-      ...rest,
-      guardName: guard_name,
-    })
-    return { ...response, data: normalizePermission(response.data) }
-  }
-
-  async updatePermission(
-    id: string,
-    data: {
-      name?: string
-      guard_name?: string
-      resource?: string
-      description?: string
-    },
-  ): Promise<FetchResponse<Permission>> {
-    // Same `guardName` vs `guard_name` mismatch as createPermission above.
-    const { guard_name, ...rest } = data
-    const response = await apiClient.patch<Permission>(ENDPOINTS.rbac.permissions.byId(id), {
-      ...rest,
-      ...(guard_name !== undefined ? { guardName: guard_name } : {}),
-    })
-    return { ...response, data: normalizePermission(response.data) }
-  }
-
-  async deletePermission(id: string): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.delete<MessageResponse>(ENDPOINTS.rbac.permissions.byId(id))
-  }
-
-  /**
-   * Grant a permission to a role.
-   *
-   * `PermissionsController.grant`/`revoke` attach/detach the permission on a
-   * *role* (`role.related('permissions').attach(...)`) — there is no
-   * user-level permission grant table. The parameter is named `role_id`
-   * (not `user_id`, as this previously assumed) to match, and the request
-   * body uses the camelCase `roleId`/`permissionId` the controller's
-   * `request.only(['roleId', 'permissionId'])` actually reads.
-   */
-  async grantPermission(data: {
-    role_id: string
-    permission_id: string
-  }): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post<MessageResponse>(ENDPOINTS.rbac.permissions.grant, {
-      roleId: data.role_id,
-      permissionId: data.permission_id,
-    })
-  }
-
-  /** Revoke a permission from a role — see {@link grantPermission}. */
-  async revokePermission(data: {
-    role_id: string
-    permission_id: string
-  }): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post<MessageResponse>(ENDPOINTS.rbac.permissions.revoke, {
-      roleId: data.role_id,
-      permissionId: data.permission_id,
-    })
   }
 
   // ==========================================================================
@@ -1254,193 +966,10 @@ export class AdminService {
     })
   }
 
-  /**
-   * Get memberships for a user
-   */
-  async getUserMemberships(userId: number): Promise<FetchResponse<OrganizationMembership[]>> {
-    return apiClient.get(`${ENDPOINTS.admin.users.byId(userId)}/memberships`)
-  }
-
-  /**
-   * Get permission overrides for a specific member.
-   *
-   * Fixed two bugs: the path was missing the `/rbac` segment (real route is
-   * `/admin/rbac/members/:id/overrides`, registered on `RbacController`, not
-   * `/admin/members/:id/overrides`), and `orgId` was sent as a `org_id`
-   * query param — `RbacController` reads
-   * `request.header('x-organization-id') || request.param('org_id')`, and
-   * `request.param()` only ever looks at route params, never the query
-   * string, so a query param never reached the controller and every call
-   * failed `member.organizationId !== orgId` with a 403. Both this method
-   * and add/removeMemberOverride below now send the org id as the
-   * `x-organization-id` header, matching `getAccessPolicies`/
-   * `saveAccessPolicies` above.
-   */
-  async getMemberOverrides(
-    memberId: number,
-    orgId: number,
-  ): Promise<FetchResponse<MemberOverride[]>> {
-    return apiClient.get(ENDPOINTS.rbac.members.overrides(memberId), {
-      headers: { 'x-organization-id': String(orgId) },
-    })
-  }
-
-  /**
-   * Add a granular permission override for a member
-   */
-  async addMemberOverride(
-    memberId: number,
-    orgId: number,
-    override: { permissionId: number; grant: boolean },
-  ): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post(ENDPOINTS.rbac.members.addOverride(memberId), override, {
-      headers: { 'x-organization-id': String(orgId) },
-    })
-  }
-
-  /**
-   * Remove a granular permission override for a member
-   */
-  async removeMemberOverride(
-    memberId: number,
-    orgId: number,
-    permissionId: number,
-  ): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.delete(ENDPOINTS.rbac.members.removeOverride(memberId, permissionId), {
-      headers: { 'x-organization-id': String(orgId) },
-    })
-  }
-
-  /**
-   * The acting organization's domains, newest first.
-   *
-   * The backend resolves the organization from the session (the resolved
-   * tenant, else the caller's first membership) and never from the request, so
-   * no id is sent. The organization-scoped URLs this module once built
-   * (`/api/admin/organizations/:id/domains`) were never served by the backend.
-   */
-  async listDomains(): Promise<FetchResponse<DomainVerification[]>> {
-    return apiClient.get(ENDPOINTS.admin.domains.index)
-  }
-
-  /**
-   * Register a domain for the acting organization and get its verification
-   * token. Answers with the existing record if the organization already has it.
-   */
-  async verifyDomain(domain: string): Promise<FetchResponse<DomainVerification>> {
-    return apiClient.post(ENDPOINTS.admin.domains.verify, { domain })
-  }
-
-  /**
-   * Check verification status for a domain, by domain name — the backend looks
-   * the pending verification up by domain, not by a verification id.
-   */
-  async checkDomain(domain: string): Promise<FetchResponse<DomainVerification>> {
-    return apiClient.post(ENDPOINTS.admin.domains.check, { domain })
-  }
-
-  // ==========================================================================
-  // Organizations
-  // ==========================================================================
-
-  async listOrganizations(params?: {
-    page?: number
-    limit?: number
-    search?: string
-  }): Promise<FetchResponse<PaginatedResponse<Organization>>> {
-    return apiClient.get(ENDPOINTS.admin.organizations.index, { params })
-  }
-
-  /**
-   * Get organization policies
-   */
-  async getOrganizationPolicies(id: number | string): Promise<FetchResponse<JsonObject>> {
-    return apiClient.get(ENDPOINTS.admin.organizations.policies(id))
-  }
-
-  /**
-   * Update organization policies
-   */
-  async updateOrganizationPolicies(id: number | string, data: JsonObject): Promise<FetchResponse<JsonObject>> {
-    return apiClient.patch(ENDPOINTS.admin.organizations.policies(id), data)
-  }
-
-  async createOrganization(data: CreateOrganizationRequest): Promise<FetchResponse<Organization>> {
-    return apiClient.post<Organization>(ENDPOINTS.admin.organizations.store, data)
-  }
-
-  async updateOrganization(
-    id: number | string,
-    data: Partial<Organization>,
-  ): Promise<FetchResponse<Organization>> {
-    return apiClient.put<Organization>(ENDPOINTS.admin.organizations.byId(id), data)
-  }
-
   async impersonateOrganization(id: number | string): Promise<FetchResponse<{ token: string; user: JsonObject }>> {
     return apiClient.post<{ token: string; user: JsonObject }>(
       `/api/admin/organizations/${id}/impersonate`,
     )
-  }
-
-  /**
-   * Get organization SCIM Configuration
-   */
-  async getOrganizationScimConfig(): Promise<FetchResponse<SCIMConfig>> {
-    return apiClient.get(ENDPOINTS.admin.scim.config)
-  }
-
-  /**
-   * Update organization SCIM configuration
-   */
-  async updateOrganizationScimConfig(
-    data: Partial<SCIMConfig>,
-  ): Promise<FetchResponse<{ message: string; scimConfig: SCIMConfig }>> {
-    return apiClient.patch(ENDPOINTS.admin.scim.config, data)
-  }
-
-  async getOrganization(id: number | string): Promise<FetchResponse<Organization>> {
-    return apiClient.get<Organization>(ENDPOINTS.admin.organizations.byId(id))
-  }
-
-  async deleteOrganization(id: number | string): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.delete<MessageResponse>(ENDPOINTS.admin.organizations.destroy(id))
-  }
-
-  async addOrganizationMember(
-    orgId: number | string,
-    data: { user_id: number; role: string },
-  ): Promise<FetchResponse<OrganizationMember>> {
-    return apiClient.post<OrganizationMember>(ENDPOINTS.admin.organizations.addMember(orgId), data)
-  }
-
-  /**
-   * Remove a member from an organization
-   */
-  async removeOrganizationMember(
-    id: number | string,
-    userId: number,
-  ): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.delete<MessageResponse>(ENDPOINTS.admin.organizations.removeMember(id, userId))
-  }
-
-  async inviteToOrganization(
-    orgId: number | string,
-    data: InviteToOrganizationRequest,
-  ): Promise<FetchResponse<OrganizationInvitation>> {
-    return apiClient.post<OrganizationInvitation>(ENDPOINTS.admin.organizations.invite(orgId), data)
-  }
-
-  async getOrganizationInvitations(
-    orgId: number | string,
-  ): Promise<FetchResponse<OrganizationInvitation[]>> {
-    return apiClient.get<OrganizationInvitation[]>(ENDPOINTS.admin.organizations.invitations(orgId))
-  }
-
-  async revokeOrganizationInvitation(
-    orgId: number | string,
-    invitationId: number | string,
-  ): Promise<FetchResponse<JsonObject>> {
-    return apiClient.post(ENDPOINTS.admin.organizations.revokeInvitation(orgId, invitationId))
   }
 
   async getInvitationDetails(token: string, email: string): Promise<FetchResponse<JsonObject>> {
@@ -1526,23 +1055,6 @@ export class AdminService {
   }
 
   // ==========================================================================
-  // Audit Export
-  // ==========================================================================
-
-  async exportAuditLogs(params?: {
-    startDate?: string
-    endDate?: string
-    format?: 'csv' | 'json'
-    type?: string
-    user_id?: number
-  }): Promise<FetchResponse<Blob>> {
-    return apiClient.get(ENDPOINTS.audit.export, {
-      params,
-      responseType: 'blob',
-    })
-  }
-
-  // ==========================================================================
   // GDPR — Data Portability
   // ==========================================================================
 
@@ -1558,57 +1070,6 @@ export class AdminService {
    */
   async requestDataExport(userId: number): Promise<FetchResponse<MessageResponse>> {
     return apiClient.post<MessageResponse>(`/api/admin/users/${userId}/data-exports`)
-  }
-
-  // ==========================================================================
-  // Statistics — MFA
-  // ==========================================================================
-
-  async getMFAStats(): Promise<FetchResponse<MFAStats>> {
-    return apiClient.get<MFAStats>(ENDPOINTS.admin.statistics.mfa)
-  }
-
-  async getUserStats(): Promise<FetchResponse<UserStats>> {
-    return apiClient.get<UserStats>(ENDPOINTS.admin.statistics.users)
-  }
-
-  // ==========================================================================
-  // Email Templates & Testing
-  // ==========================================================================
-
-  async getEmailTemplates(): Promise<FetchResponse<EmailTemplate[]>> {
-    return apiClient.get<EmailTemplate[]>(ENDPOINTS.admin.email.templates)
-  }
-
-  async getEmailTemplate(id: string): Promise<FetchResponse<EmailTemplate>> {
-    return apiClient.get<EmailTemplate>(ENDPOINTS.admin.email.templateById(id))
-  }
-
-  async previewEmailTemplate(
-    id: string,
-    variables?: Record<string, string>,
-  ): Promise<FetchResponse<{ html: string; text: string }>> {
-    return apiClient.post(ENDPOINTS.admin.email.preview, { template_id: id, variables })
-  }
-
-  async sendTestEmail(data: EmailTestRequest): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post<MessageResponse>(ENDPOINTS.admin.email.test, data)
-  }
-
-  // ==========================================================================
-  // Security Health Check
-  // ==========================================================================
-
-  async updateUserStatus(
-    id: number | string,
-    status: string,
-    reason?: string,
-  ): Promise<FetchResponse<AdminUser>> {
-    const response = await apiClient.patch(ENDPOINTS.admin.users.byId(id as number) + '/status', {
-      status,
-      reason,
-    })
-    return response as FetchResponse<AdminUser>
   }
 
   async getSecurityHealth(): Promise<FetchResponse<SecurityHealthResponse>> {

@@ -5,7 +5,7 @@ import {
   type UseQueryOptions,
   type UseMutationOptions,
 } from '@tanstack/react-query'
-import type { FetchResponse, HttpError } from '@cap/platform-core'
+import type { FetchResponse, HttpError } from '@serafort/platform-core'
 import oidcService from '../services/oidc.service'
 import type {
   OIDCClient,

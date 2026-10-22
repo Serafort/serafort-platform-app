@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation, Trans } from "react-i18next";
 import { Box, TextField, Typography, useTheme } from "@mui/material";
-import { directionalRadius } from "@cap/theme";
+import { directionalRadius } from "@serafort/theme";
 import { PanelHeader, SectionLabel, useSurfaceSx } from "./studioUi";
 
 const MonoCode: React.FC<{ children?: React.ReactNode }> = ({ children }) => (

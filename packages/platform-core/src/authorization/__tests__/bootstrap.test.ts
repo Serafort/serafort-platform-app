@@ -4,8 +4,8 @@ import {
   defaultResourceMapper,
   _resetAuthorizationInstalledStateForTest,
 } from '../bootstrap'
-import { policyEngine, AuthorizationBlockedError } from '@cap/authorization'
-import { apiClient, useAppStore } from '@cap/platform-store'
+import { policyEngine, AuthorizationBlockedError } from '@serafort/authorization'
+import { apiClient, useAppStore } from '@serafort/platform-store'
 
 describe('installAuthorization bootstrap', () => {
   beforeEach(() => {

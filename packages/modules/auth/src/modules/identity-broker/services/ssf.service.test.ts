@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { apiClient } from '@cap/platform-core'
+import { apiClient } from '@serafort/platform-core'
 import ssfService from './ssf.service'
 import {
   historyRecipientCount,
@@ -7,8 +7,8 @@ import {
   type SSFHistoryLog,
 } from '../types/ssf.types'
 
-vi.mock('@cap/platform-core', async () => {
-  const actual = await vi.importActual('@cap/platform-core')
+vi.mock('@serafort/platform-core', async () => {
+  const actual = await vi.importActual('@serafort/platform-core')
   return {
     ...actual,
     apiClient: {
@@ -48,7 +48,7 @@ describe('ssfService.broadcastEvent', () => {
       reason: 'credential compromise',
     })
 
-    expect(apiClient.post).toHaveBeenCalledWith('/api/admin/ssf/broadcast', {
+    expect(apiClient.post).toHaveBeenCalledWith('/api/v1/admin/ssf/broadcast', {
       eventType: 'session-revoked',
       subject: 'user@example.test',
       reason: 'credential compromise',

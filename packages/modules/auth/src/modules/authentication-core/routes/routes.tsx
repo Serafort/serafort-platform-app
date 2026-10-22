@@ -1,5 +1,5 @@
 import React from 'react'
-import { AuthRouteConfig } from '@cap/platform-core'
+import { AuthRouteConfig } from '@serafort/platform-core'
 import Path from '../screens/path'
 import { createAuthRoute, createGuestRoute, createPublicRoute } from '../../../routes/routeHelpers'
 
@@ -16,8 +16,8 @@ const JoinOrganization = React.lazy(() => import('../screens/organization/JoinOr
 // ---------------------------------------------------------------------------
 // Email flows
 // ---------------------------------------------------------------------------
-const EmailChangeStatus = React.lazy(() => import('../screens/email/EmailChangeStatus'))
-const EmailChangeVerification = React.lazy(() => import('../screens/email/EmailChangeVerification'))
+
+
 const EmailChangeSuccess = React.lazy(() => import('../screens/email/EmailChangeSuccess'))
 const EmailChangeFailed = React.lazy(() => import('../screens/email/EmailChangeFailed'))
 
@@ -53,7 +53,7 @@ const EmailVerifiedSuccess = React.lazy(
   () => import('../screens/signup/components/EmailVerifiedSuccess'),
 )
 
-const Validate = React.lazy(() => import('../screens/shared/Validate'))
+
 
 // ---------------------------------------------------------------------------
 // Social sign-in landing
@@ -70,7 +70,7 @@ const OAuthCallback = React.lazy(() => import('../screens/social/OAuthCallback')
 // address to drift to, and let /auth/sign-in be registered twice.
 //
 // `Path.verifyEmail` and `Path.forgotPassword` are the URLs the Authentication
-// service puts in outbound mail -- see the note in @cap/shared-types/routes.
+// service puts in outbound mail -- see the note in @serafort/shared-types/routes.
 // ---------------------------------------------------------------------------
 export const authCoreRouteConfig: AuthRouteConfig[] = [
   // --- Device ---
@@ -87,19 +87,11 @@ export const authCoreRouteConfig: AuthRouteConfig[] = [
   createPublicRoute(Path.verificationLinkExpired, <VerificationLinkExpired />),
   createPublicRoute(Path.registrationSuccess, <RegistrationSuccess />),
   createPublicRoute(Path.emailVerifiedSuccess, <EmailVerifiedSuccess />),
-  createPublicRoute(Path.validate, <Validate />),
 
   // --- Recovery ---
   createGuestRoute(Path.forgotPassword, <ForgotPassword />),
   createGuestRoute(Path.resetPassword, <ResetPassword />),
   createPublicRoute(Path.passwordResetSuccess, <PasswordResetSuccess />),
-
-  // --- Email change link landings ---
-  createAuthRoute(Path.emailChangeStatus, <EmailChangeStatus />, {
-    requiresVerification: true,
-    layout: 'noLayout',
-  }),
-  createPublicRoute(Path.emailChangeVerification, <EmailChangeVerification />),
   createPublicRoute(Path.emailChangeSuccess, <EmailChangeSuccess />),
   createPublicRoute(Path.emailChangeFailed, <EmailChangeFailed />),
 
@@ -111,5 +103,4 @@ export const authCoreRouteConfig: AuthRouteConfig[] = [
   // and this screen is what establishes the session. A guest guard would be
   // wrong too -- the exchange logs the user in, and GuestRoute would bounce
   // them mid-flight.
-  createPublicRoute(Path.callback, <OAuthCallback />),
-]
+  createPublicRoute(Path.callback, <OAuthCallback />),]

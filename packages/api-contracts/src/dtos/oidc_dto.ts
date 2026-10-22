@@ -6,14 +6,17 @@
 
 /**
  * OIDC, SCIM, and SAML Integration DTOs
- * Aligned with @cap/shared-types and @cap/auth-contracts.
+ * Aligned with @serafort/shared-types and @serafort/auth-contracts.
  */
 
 export interface OIDCClientDTO {
   id: string | number
   client_id: string
   client_name: string
+  /** Returned once, on create and rotate only. Never present on list/show/update. */
   client_secret?: string
+  /** Last four characters of the secret; a non-secret label for the admin UI. */
+  secret_hint?: string | null
   type: string
   description?: string | null
   status: string

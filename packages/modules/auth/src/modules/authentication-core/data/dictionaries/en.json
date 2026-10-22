@@ -55,7 +55,8 @@
       "noLogsDesc": "We couldn't find any security events for the selected period.",
       "appName": "SecureApp",
       "helpCenter": "Help Center",
-      "continue": "Continue"
+      "continue": "Continue",
+      "needHelp": "Need help?"
     },
     "lockout": {
       "appealButton": "Appeal",
@@ -130,7 +131,8 @@
       "authenticating": "Authenticating...",
       "passkey_error": "Passkey error occurred",
       "register_passkey": "Register Passkey",
-      "sign_in_with_passkey": "Sign in with Passkey"
+      "sign_in_with_passkey": "Sign in with Passkey",
+      "usePasskeyInstead": "Sign in with Passkey instead"
     },
     "profile": {
       "logout": "Log out",
@@ -259,6 +261,11 @@
     "clickLink": "Please click the link to verify your account.",
     "resendSuccess": "Verification email resent successfully!",
     "openEmailApp": "Open Gmail",
+    "openGmail": "Open Gmail",
+    "openOutlook": "Open Outlook",
+    "openYahoo": "Open Yahoo Mail",
+    "openInbox": "Open Email Inbox",
+    "wrongEmail": "Wrong email? Change it",
     "resending": "Resending...",
     "resendButton": "Resend email",
     "missingParams": "Invalid verification link.",

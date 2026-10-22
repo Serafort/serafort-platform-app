@@ -1,7 +1,7 @@
 import React, { Suspense, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { Backdrop, CircularProgress } from '@mui/material'
-import { isObjectEmpty, useAppStore, type LayoutOverride } from '@cap/platform-core'
+import { isObjectEmpty, useAppStore, type LayoutOverride } from '@serafort/platform-core'
 import { useSessionGuard } from '../../session-manager/middlewares/useSessionGuard'
 import { resolveRedirectPathForUser } from '../utils/resolveRedirect'
 

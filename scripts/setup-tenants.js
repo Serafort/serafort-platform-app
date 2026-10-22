@@ -9,7 +9,7 @@ const hostsPath =
 
 const domains = ["tenant1.localhost", "tenant2.localhost", "tenant3.localhost"];
 
-const entry = `\n# TrustKey Multi-Tenant Local Development\n127.0.0.1 ${domains.join(" ")}\n`;
+const entry = `\n# Serafort Multi-Tenant Local Development\n127.0.0.1 ${domains.join(" ")}\n`;
 
 try {
   const currentHosts = fs.readFileSync(hostsPath, "utf8");

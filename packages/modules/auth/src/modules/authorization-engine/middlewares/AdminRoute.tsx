@@ -2,11 +2,11 @@ import React, { Suspense, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Backdrop, CircularProgress, Alert, AlertTitle, Box, Button } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { isObjectEmpty, Roles, useAppStore, type LayoutOverride } from '@cap/platform-core'
+import { isObjectEmpty, Roles, useAppStore, type LayoutOverride } from '@serafort/platform-core'
 import { useSessionGuard } from '../../session-manager/middlewares/useSessionGuard'
 import Page403Forbidden from '../../platform-cluster/screens/system/Page403Forbidden'
 import { Path } from '../../../routes/path'
-import { useCan } from '@cap/authorization'
+import { useCan } from '@serafort/authorization'
 
 interface AdminRouteProps {
   element: ReactNode

@@ -1,5 +1,5 @@
 /**
- * Centralized DTO Exports for @cap/api-contracts
+ * Centralized DTO Exports for @serafort/api-contracts
  */
 
 export * from './authorization_dto'

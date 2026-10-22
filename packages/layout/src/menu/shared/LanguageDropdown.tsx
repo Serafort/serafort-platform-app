@@ -10,11 +10,11 @@ import {
   Tooltip,
 } from '@mui/material'
 import Translate from '@mui/icons-material/Translate'
-import { i18n as i18nConfig, getAvailableLocales } from '@cap/shared-types'
+import { i18n as i18nConfig, getAvailableLocales } from '@serafort/shared-types'
 type Locale = (typeof i18nConfig)['locales'][number]
 import { useTranslation } from 'react-i18next'
-import { useSettings } from '@cap/platform-store'
-import { zIndexScale, dropdownTokens, getTenantThemeEffects } from '@cap/theme'
+import { useSettings } from '@serafort/platform-store'
+import { zIndexScale, dropdownTokens, getTenantThemeEffects } from '@serafort/theme'
 import { buildLayoutSurfaceEffect } from '../../utils/buildLayoutSurfaceEffect'
 
 const LANGUAGE_NATIVE_MAP: Record<string, string> = {

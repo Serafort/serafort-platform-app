@@ -9,17 +9,17 @@ import { useMedia } from 'react-use'
 import { KBarProvider, KBarPortal, KBarPositioner, KBarSearch, useKBar, type KBarState } from 'kbar'
 import SearchResults from './SearchResults'
 import StyledKBarAnimator from './StyledKBarAnimator'
-import type { ChildrenType } from '@cap/shared-types'
-import { useSettings } from '@cap/platform-store'
-import { i18n as i18nConfig } from '@cap/shared-types'
-import { getSearchItems } from '@cap/platform-core'
+import type { ChildrenType } from '@serafort/shared-types'
+import { useSettings } from '@serafort/platform-store'
+import { i18n as i18nConfig } from '@serafort/shared-types'
+import { getSearchItems } from '@serafort/platform-core'
 import { useVerticalNav } from '../../hooks/useVerticalNav'
 import {
   zIndexScale,
   searchTokens,
   getSearchBackdropBgColor,
   getTenantThemeEffects,
-} from '@cap/theme'
+} from '@serafort/theme'
 
 export type Locale = (typeof i18nConfig)['locales'][number]
 
@@ -96,12 +96,20 @@ const NavSearch = () => {
     }
   })
 
+  const isSearchCollapsed = isBreakpointReached || isSmallScreen
+
   return (
     <KBarProvider actions={searchActions}>
       <ComponentWithUseKBar
         triggerClick
-        sx={{ display: 'flex', flex: 1, minWidth: 0, cursor: 'pointer' }}
-        {...(isBreakpointReached && {
+        sx={{
+          display: 'flex',
+          flex: isSearchCollapsed ? '0 0 auto' : 1,
+          minWidth: 0,
+          cursor: 'pointer',
+          justifyContent: isSearchCollapsed ? 'center' : 'flex-start',
+        }}
+        {...(isSearchCollapsed && {
           icon: (
             <IconButton aria-label='Open search' sx={{ color: 'text.primary' }}>
               <Search />

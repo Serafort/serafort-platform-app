@@ -4,7 +4,7 @@ import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline'
 import Logout from '@mui/icons-material/Logout'
 import ArrowForward from '@mui/icons-material/ArrowForward'
 import { useTranslation } from 'react-i18next'
-import { Path } from '@cap/module-auth/routes/path'
+import { Path } from '@auth/routes/path'
 import { AuthOutcomeScreen, AuthStatusBadge } from '../../components/shared/auth'
 
 export default function EmailChangeSuccess() {

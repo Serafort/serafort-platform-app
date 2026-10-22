@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import Filters from './Filters'
-import type { ITableData } from '@cap/shared-types'
+import type { ITableData } from '@serafort/shared-types'
 
 // Minimal dataset used across tests
 const makeData = (): ITableData => ({

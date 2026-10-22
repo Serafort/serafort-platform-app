@@ -1,4 +1,4 @@
-import { apiClient, FetchResponse, ENDPOINTS } from '@cap/platform-core'
+import { apiClient, FetchResponse, ENDPOINTS } from '@serafort/platform-core'
 
 /**
  * `OidcClient` (app/models/oidc/oidc_client.ts) does NOT use the app-wide
@@ -134,23 +134,6 @@ export const developerService = {
     return apiClient.post<{ message: string; client_secret: string; clientSecret?: string }>(
       ENDPOINTS.admin.clients.rotateSecret(id),
     )
-  },
-
-  // Scopes
-  getScopes: (): Promise<FetchResponse<ScopeItem[]>> => {
-    return apiClient.get<ScopeItem[]>(ENDPOINTS.admin.scopes.list)
-  },
-
-  createScope: (body: Partial<ScopeItem>): Promise<FetchResponse<ScopeItem>> => {
-    return apiClient.post<ScopeItem>(ENDPOINTS.admin.scopes.store, body)
-  },
-
-  updateScope: (id: number, body: Partial<ScopeItem>): Promise<FetchResponse<ScopeItem>> => {
-    return apiClient.patch<ScopeItem>(ENDPOINTS.admin.scopes.update(id), body)
-  },
-
-  deleteScope: (id: number): Promise<FetchResponse<{ message: string }>> => {
-    return apiClient.delete<{ message: string }>(ENDPOINTS.admin.scopes.destroy(id))
   },
 
   // Webhooks

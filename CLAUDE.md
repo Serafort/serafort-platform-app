@@ -132,7 +132,7 @@ together close the loop.
 ### Executable Specialist Agent Definitions (`.claude/agents/`)
 All 17 specialist personas are materialized as executable subagent definitions in `.claude/agents/`, complete with YAML frontmatter, domain constraints, Graphify/Playwright directives, and inter-agent delegation protocols:
 
-- **`tier-architect`** / **`architect`** ([`.claude/agents/architect.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/architect.md) / [`.claude/agents/tier-architect.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/tier-architect.md)): 6-tier boundary governance, `CAPModule` contracts, modularity.
+- **`tier-architect`** / **`architect`** ([`.claude/agents/architect.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/architect.md) / [`.claude/agents/tier-architect.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/tier-architect.md)): 7-tier (Tiers 0–6) boundary governance, `CAPModule` contracts, modularity.
 - **`react-reviewer`** ([`.claude/agents/react-reviewer.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/react-reviewer.md)): React 19 concurrent hooks, Zustand 5 hygiene, dynamic chunking, RTL parity.
 - **`quality`** ([`.claude/agents/quality.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/quality.md)): Strict TypeScript (zero `any`), DRY, component decomposition (<300 lines).
 - **`security`** ([`.claude/agents/security.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/security.md)): Zero-PII logging, AES-GCM encrypted stores, protocol whitelisting.
@@ -300,7 +300,7 @@ When tackling tasks, agents can assume one or more of the following 17 specializ
 Every engineering task MUST strictly adhere to the continuous 7-step engineering loop:
 `Plan -> Test -> Implement -> Review -> Verify -> Remember -> Improve`.
 
-1. **Plan**: Query Graphify (`graphify query`), identify affected packages and Tier boundaries (0-5), review `.agents/memory/lessons-learned.md`.
+1. **Plan**: Query Graphify (`graphify query`), identify affected packages and Tier boundaries (0-6), review `.agents/memory/lessons-learned.md`.
 2. **Test**: Define and scaffold assertions (Vitest or Playwright) before changing production code.
 3. **Implement**: Write modular code respecting strict types, theme tokens, `AppPaths`, and Zero-PII.
 4. **Review**: Self-audit against the 17 persona rules, run `pnpm lint:boundaries`, `pnpm lint:routes`, and `pnpm lint:circular`.

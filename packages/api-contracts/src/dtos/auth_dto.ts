@@ -6,7 +6,7 @@
 
 /**
  * Authentication DTOs
- * Aligned with @cap/shared-types and @cap/module-auth.
+ * Aligned with @serafort/shared-types and @serafort/module-auth.
  */
 
 export interface LoginRequestDTO {

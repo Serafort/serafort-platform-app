@@ -6,13 +6,12 @@
  */
 import React from 'react'
 import { Route, type RoutesProps } from 'react-router-dom'
-import type { ModuleRouteConfig } from '@cap/shared-types'
-import { LayoutRouteWrapper } from '@cap/layout'
+import type { ModuleRouteConfig } from '@serafort/shared-types'
+import { LayoutRouteWrapper } from '@serafort/layout'
 import AuthLoadingScreen from '../modules/authentication-core/components/shared/AuthLoadingScreen'
 
 import { authCoreRouteConfig } from '../modules/authentication-core/routes/routes'
 import { authorizationEngineRouteConfig } from '../modules/authorization-engine/routes/routes'
-import { accessControlRouteConfig } from '../modules/access-control/routes/routes'
 import { billingRouteConfig } from '../modules/billing/routes/routes'
 
 import { developerConsoleRouteConfig } from '../modules/developer-console/routes/routes'
@@ -29,7 +28,6 @@ import { userDirectoryRouteConfig } from '../modules/user-directory/routes/route
 export const authRouteConfig: Array<ModuleRouteConfig> = [
   ...authCoreRouteConfig,
   ...authorizationEngineRouteConfig,
-  ...accessControlRouteConfig,
   ...billingRouteConfig,
   ...developerConsoleRouteConfig,
   ...identityBrokerRouteConfig,

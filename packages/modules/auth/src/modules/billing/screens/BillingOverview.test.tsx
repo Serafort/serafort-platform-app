@@ -26,7 +26,7 @@ vi.mock('react-i18next', () => ({
     i18n: { language: 'en' },
   }),
 }))
-vi.mock('@cap/authorization', () => ({ useCan: () => canManage.value }))
+vi.mock('@serafort/authorization', () => ({ useCan: () => canManage.value }))
 vi.mock('../services/billing.service', async (importOriginal) => {
   const actual: any = await importOriginal()
   return { ...actual, default: service }

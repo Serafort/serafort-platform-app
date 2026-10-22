@@ -16,6 +16,18 @@ export interface OIDCClient {
   description?: string
   createdAt?: string
   updatedAt?: string
+
+  // Backward compatibility aliases
+  client_id?: string
+  client_name?: string
+  client_secret?: string
+  redirect_uris?: string[]
+  response_types?: string[]
+  grant_types?: string[]
+  created_at?: string
+  updated_at?: string
+  is_active?: boolean
+  status?: string
 }
 
 /**
@@ -57,6 +69,7 @@ export interface RotateClientSecretResult {
   clientId: string
   clientSecret: string
   message: string
+  client_secret?: string
 }
 
 export interface OIDCClientBranding {

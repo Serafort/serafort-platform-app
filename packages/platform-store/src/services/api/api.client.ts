@@ -1,14 +1,14 @@
 import { secureTokenManager, TokenData } from "../secureTokenManager";
 import StorageManager from "../storage/storage.service";
-import { resolveContractPath } from "@cap/api-contracts";
+import { resolveContractPath } from "@serafort/api-contracts";
 import type {
   AnyContract,
   ContractArgs,
   ContractRequest,
   ContractResponse,
-} from "@cap/api-contracts";
+} from "@serafort/api-contracts";
 
-export { ENDPOINTS, QUERY_KEYS, API_CONTRACTS } from "@cap/api-contracts";
+export { ENDPOINTS, QUERY_KEYS, API_CONTRACTS } from "@serafort/api-contracts";
 // Billing wire types, re-exported so tier 5 modules reach them through the
 // platform facade like ENDPOINTS, without a direct api-contracts dependency.
 export {
@@ -18,7 +18,7 @@ export {
   BILLING_PLAN_KEYS,
   BILLING_PURCHASABLE_PLANS,
   parseFeatureNotEntitled,
-} from "@cap/api-contracts";
+} from "@serafort/api-contracts";
 export type {
   BillingCheckoutRequest,
   BillingEntitlements,
@@ -37,7 +37,7 @@ export type {
   BillingUsage,
   BillingUsageMetric,
   FeatureNotEntitledPayload,
-} from "@cap/api-contracts";
+} from "@serafort/api-contracts";
 
 const getBaseURL = (): string => {
   const envApiUrl = import.meta.env.VITE_API_URL;
@@ -140,12 +140,12 @@ import {
   PaginatedResponse,
   ApiErrorResponse,
   ImpersonationSession,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 import {
   ENDPOINTS,
   parseFeatureNotEntitled,
   type FeatureNotEntitledPayload,
-} from "@cap/api-contracts";
+} from "@serafort/api-contracts";
 
 export type { ApiResponse, PaginatedResponse, ApiErrorResponse };
 
@@ -357,6 +357,18 @@ const notifyTerminalError = () => {
   terminalErrorHandlers.forEach((handler) => handler());
 };
 
+/**
+ * The two codes the backend sends with a 403 when an administrative change needs a fresh second factor
+ * (`app/helpers/admin_step_up.ts`): `MFA_REQUIRED` (verify now) and `MFA_ENROLLMENT_REQUIRED` (no second factor
+ * set up yet). Both are something the caller can fix, unlike a plain permission refusal.
+ */
+const STEP_UP_CODES = new Set(["MFA_REQUIRED", "MFA_ENROLLMENT_REQUIRED"]);
+
+export const isStepUpChallenge = (body: unknown): boolean =>
+  typeof body === "object" &&
+  body !== null &&
+  STEP_UP_CODES.has(String((body as { code?: unknown }).code));
+
 export type ForbiddenErrorHandler = () => void;
 const forbiddenErrorHandlers: Set<ForbiddenErrorHandler> = new Set();
 
@@ -404,7 +416,7 @@ const beforeRequestHandlers: Set<BeforeRequestHandler> = new Set();
 
 /**
  * Registers a synchronous pre-request hook. Handlers may throw to block the
- * request (e.g. client-side policy denial via @cap/authorization) or mutate
+ * request (e.g. client-side policy denial via @serafort/authorization) or mutate
  * the config before it is sent. Returns an unsubscribe function.
  */
 export const onBeforeRequest = (
@@ -968,7 +980,12 @@ export class FetchClient {
           }
         }
 
-        if (response.status === 403) {
+        // A 403 that asks for a second factor is a challenge the caller can answer, not a refusal: the screen
+        // that sent the request prompts for the code. Telling the user "Access Denied" first would be wrong.
+        const stepUpChallenge =
+          response.status === 403 && isStepUpChallenge(responseData);
+
+        if (response.status === 403 && !stepUpChallenge) {
           notifyForbiddenError();
         }
 
@@ -999,6 +1016,7 @@ export class FetchClient {
         if (
           !config.skipGlobalNotification &&
           response.status !== 401 &&
+          !stepUpChallenge &&
           !(entitlementPayload && entitlementRequiredHandlers.size > 0)
         ) {
           emitGlobalNotification({

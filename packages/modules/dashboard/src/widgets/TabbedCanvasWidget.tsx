@@ -4,9 +4,9 @@ import TabIcon from "@mui/icons-material/Tab";
 import Analytics from "@mui/icons-material/Analytics";
 import ShoppingCart from "@mui/icons-material/ShoppingCart";
 import Cloud from "@mui/icons-material/Cloud";
-import { WidgetCanvas } from "@cap/theme";
-import { useLayoutEngineContext } from "@cap/platform-core";
-import type { GridLayout } from "@cap/shared-types";
+import { WidgetCanvas } from "@serafort/theme";
+import { useLayoutEngineContext } from "@serafort/platform-core";
+import type { GridLayout } from "@serafort/shared-types";
 import { DASHBOARD_WIDGET_IDS } from "./widgetIds";
 
 const OVERVIEW_TAB_LAYOUT: GridLayout = {

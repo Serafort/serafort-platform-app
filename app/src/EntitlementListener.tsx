@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@mui/material'
 import { toast } from 'react-toastify'
-import { onEntitlementRequired } from '@cap/platform-core'
+import { onEntitlementRequired } from '@serafort/platform-core'
 import { buildUpgradePath } from './utils/buildUpgradePath'
 
 /**

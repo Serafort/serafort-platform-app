@@ -10,10 +10,10 @@ import { TIERS, PACKAGE_DIRS } from "./scripts/check-tier-boundaries.mjs";
 // package's sources regardless of what that package's own config says.
 //
 // Why this exists ALONGSIDE scripts/check-tier-boundaries.mjs rather than
-// instead of it: that script only regex-matches bare `@cap/x` import
+// instead of it: that script only regex-matches bare `@serafort/x` import
 // specifiers, so it cannot see a relative-path escape across a package
 // boundary (e.g. a file in packages/layout/src importing
-// `../../../platform-core/src/foo` instead of `from '@cap/platform-core'`).
+// `../../../platform-core/src/foo` instead of `from '@serafort/platform-core'`).
 // eslint-plugin-boundaries resolves every import to its real file first, so
 // it catches that class of violation too. TIERS/PACKAGE_DIRS are imported
 // (not copied) from that script so the two gates can never disagree about
@@ -71,7 +71,7 @@ export default tseslint.config({
     // `boundaries/dependencies` resolves each import via eslint-module-utils,
     // the same shared resolver eslint-plugin-import uses - pointing it at the
     // path-mapped tsconfig (already proven correct: it's what gives madge
-    // cross-package resolution) is what lets `@cap/platform-core` resolve to
+    // cross-package resolution) is what lets `@serafort/platform-core` resolve to
     // its `src/`, matching the element pattern above, instead of resolving to
     // built `dist/` output the way plain Node resolution would.
     "import/resolver": {

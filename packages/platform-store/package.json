@@ -1,34 +1,46 @@
 {
-  "name": "@cap/platform-store",
+  "name": "@serafort/platform-store",
   "version": "1.0.0",
   "type": "module",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "restricted"
   },
   "scripts": {
+    "build": "tsup",
+    "clean": "rimraf dist",
+    "dev": "tsup --watch",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
-    "build": "tsc",
     "format": "prettier --write .",
     "test": "vitest"
   },
   "dependencies": {
-    "@cap/api-contracts": "workspace:*",
-    "@cap/shared-types": "workspace:*",
-    "@cap/theme": "workspace:*",
-    "@tanstack/react-query": "^5.67.1",
-    "crypto-js": "^4.2.0",
+    "@serafort/api-contracts": "workspace:*",
+    "@serafort/shared-types": "workspace:*",
     "comlink": "^4.4.2",
+    "crypto-js": "^4.2.0",
     "date-fns": "^4.1.0",
-    "idb": "^8.0.2",
-    "zustand": "^5.0.9"
+    "idb": "^8.0.2"
   },
   "peerDependencies": {
+    "@tanstack/react-query": "^5.0.0",
     "react": ">=19",
     "react-dom": ">=19",
-    "typescript": "^6.0.0 || ^7.0.0"
+    "zustand": "^5.0.0"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.2",

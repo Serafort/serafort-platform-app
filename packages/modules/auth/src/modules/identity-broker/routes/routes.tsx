@@ -1,5 +1,5 @@
 import React from 'react'
-import type { ModuleRouteConfig } from '@cap/shared-types'
+import type { ModuleRouteConfig } from '@serafort/shared-types'
 import Path from '../screens/path'
 import { createAdminRoute, createAuthRoute } from '../../../routes/routeHelpers'
 
@@ -10,6 +10,7 @@ const ConnectorDetailView = React.lazy(() => import('../screens/provisioning/Con
 const DirectorySyncDashboard = React.lazy(
   () => import('../screens/provisioning/DirectorySyncDashboard'),
 )
+
 const SCIMConfiguration = React.lazy(() => import('../screens/provisioning/SCIMConfiguration'))
 const SyncLogsView = React.lazy(() => import('../screens/provisioning/SyncLogsView'))
 
@@ -41,8 +42,8 @@ export const identityBrokerRouteConfig: ModuleRouteConfig[] = [
   // --- Admin Provisioning & Directory Sync ---
   createAdminRoute(Path.connectorDetail, <ConnectorDetailView />, 'Connector Detail'),
   createAdminRoute(Path.syncLogs, <SyncLogsView />, 'Sync Logs'),
+  createAdminRoute(Path.scim, <SCIMConfiguration />, 'SCIM Provisioning'),
   createAdminRoute(Path.provisioning, <DirectorySyncDashboard />, 'Directory Provisioning'),
-  createAdminRoute(Path.scim, <SCIMConfiguration />, 'SCIM Configuration'),
 
   // --- Admin OIDC & SAML Configuration ---
   createAdminRoute(Path.jwksManagement, <JWKSManagement />, 'JWKS Key Management'),
@@ -84,7 +85,6 @@ export const identityBrokerRouteConfig: ModuleRouteConfig[] = [
   createAuthRoute(Path.providerSelection, <SSOProviderSelection />, {
     layout: 'noLayout',
     label: 'Select SSO Provider',
-  }),
-]
+  }),]
 
 export default identityBrokerRouteConfig

@@ -1,7 +1,7 @@
 import React from 'react'
 import i18next from 'i18next'
-import { useAppStore, type AppStore } from '@cap/platform-store'
-import { RouteLayoutEnum, type RouteLayout } from '@cap/shared-types'
+import { useAppStore, type AppStore } from '@serafort/platform-store'
+import { RouteLayoutEnum, type RouteLayout } from '@serafort/shared-types'
 
 export interface LayoutRouteWrapperProps {
   element?: React.ReactNode

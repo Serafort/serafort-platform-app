@@ -1,17 +1,14 @@
 import { useNavigate } from 'react-router-dom'
-import { Box, Button, Typography, Link as MuiLink, Stack, alpha, useTheme, Avatar } from '@mui/material'
-import {
-  AuthPageLayout,
-  AuthActionButton,
-} from '@idaas/authentication-core/components/shared/auth'
+import { Typography, Link as MuiLink, Button, alpha, useTheme } from '@mui/material'
 import SecurityUpdateWarning from '@mui/icons-material/SecurityUpdateWarning'
 import HelpOutline from '@mui/icons-material/HelpOutline'
 import Refresh from '@mui/icons-material/Refresh'
 import Home from '@mui/icons-material/Home'
 
 import { useTranslation } from 'react-i18next'
-import { apiClient } from '@cap/platform-core'
-import { ENDPOINTS } from '@cap/platform-core'
+import { apiClient } from '@serafort/platform-core'
+import { ENDPOINTS } from '@serafort/platform-core'
+import SystemErrorLayout from './components/SystemErrorLayout'
 
 export default function CsrfErrorScreen() {
   const { t } = useTranslation('auth')
@@ -19,107 +16,75 @@ export default function CsrfErrorScreen() {
   const navigate = useNavigate()
 
   return (
-    <AuthPageLayout maxWidth={480}>
-      <Box sx={{ width: '100%', textAlign: 'center' }}>
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-          <Avatar
-            variant='rounded'
-            sx={{
-              width: 64,
-              height: 64,
-              bgcolor: alpha(theme.palette.error.main, 0.1),
-              color: 'error.main',
-              borderRadius: 'var(--sf-radius-lg, 16px)',
-              border: '1px solid',
-              borderColor: alpha(theme.palette.error.main, 0.2),
-            }}
-          >
-            <SecurityUpdateWarning sx={{ fontSize: 32 }} />
-          </Avatar>
-        </Box>
-
-        <Typography variant='h4' sx={{ fontWeight: 800, mb: 1.5, letterSpacing: '-0.025em' }}>
-          {t('system.csrfErrorHeading', 'Security Session Mismatch')}
-        </Typography>
-        <Typography
-          variant='body2'
-          color='text.secondary'
-          sx={{ fontWeight: 500, mb: 4, lineHeight: 1.6, maxWidth: 400, mx: 'auto' }}
-        >
-          {t(
-            'system.csrfErrorDescription',
-            "We couldn't verify your request. This usually happens when multiple tabs are open or your session has timed out.",
-          )}
-        </Typography>
-
-        <Stack spacing={1.5}>
-          <AuthActionButton
-            startIcon={<Refresh />}
-            onClick={async () => {
-              try {
-                await apiClient.get(ENDPOINTS.auth.csrfToken)
-              } catch (e) {
-                console.error(e)
-              } finally {
-                window.location.reload()
-              }
-            }}
-            label={t('system.refreshButton', 'Refresh and Try Again')}
-          />
+    <SystemErrorLayout
+      icon={<SecurityUpdateWarning sx={{ fontSize: 32 }} />}
+      iconColor="#D97706"
+      overline={`419 · ${t('system.error_419', 'SESSION EXPIRED')}`}
+      overlineColor="#D97706"
+      title={t('system.csrfErrorHeading', 'Security Session Mismatch')}
+      description={t(
+        'system.csrfErrorDescription',
+        "We couldn't verify your request. This usually happens when multiple tabs are open or your session has timed out.",
+      )}
+      actions={
+        <>
           <Button
             variant='outlined'
-            fullWidth
             onClick={() => navigate('/')}
             startIcon={<Home />}
             sx={{
-              minHeight: 48,
-              borderRadius: 'var(--sf-radius-md, 8px)',
               fontWeight: 600,
-              color: 'text.secondary',
-              borderColor: 'divider',
               textTransform: 'none',
+              borderColor: '#CBD5E1',
+              color: '#0F172A',
               '&:hover': {
-                borderColor: 'text.primary',
-                color: 'text.primary',
+                borderColor: '#0F172A',
                 bgcolor: alpha(theme.palette.action.hover, 0.5),
               },
             }}
           >
             {t('system.backHome', 'Return to Home')}
           </Button>
-        </Stack>
-
-        <Box
-          sx={{
-            mt: 4,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 1,
-            p: 1.5,
-            borderRadius: 'var(--sf-radius-md, 8px)',
-            bgcolor: alpha(theme.palette.action.hover, 0.5),
-            border: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <HelpOutline sx={{ color: 'text.secondary', fontSize: 18 }} />
-          <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 500 }}>
-            {t('system.whyThisHappening', 'Why am I seeing this?')}{' '}
-            <MuiLink
-              href='#'
-              sx={{
-                color: 'primary.main',
-                fontWeight: 600,
-                textDecoration: 'none',
-                '&:hover': { textDecoration: 'underline' },
-              }}
-            >
-              {t('common.learnMore', 'Learn more')}
-            </MuiLink>
-          </Typography>
-        </Box>
-      </Box>
-    </AuthPageLayout>
+          <Button
+            variant='contained'
+            onClick={async () => {
+              // The v1 API checks the request origin rather than a fetched CSRF token, so a retry is a plain reload.
+              window.location.reload()
+            }}
+            startIcon={<Refresh />}
+            sx={{
+              fontWeight: 700,
+              textTransform: 'none',
+              bgcolor: '#0284C7',
+              color: '#FFFFFF',
+              boxShadow: 'none',
+              '&:hover': {
+                bgcolor: '#0369A1',
+                boxShadow: 1,
+              },
+            }}
+          >
+            {t('system.refreshButton', 'Refresh and Try Again')}
+          </Button>
+        </>
+      }
+      footer={
+        <Typography variant='caption' sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5, color: '#64748B', fontWeight: 500 }}>
+          <HelpOutline sx={{ fontSize: 16 }} />
+          {t('system.whyThisHappening', 'Why am I seeing this?')}{' '}
+          <MuiLink
+            href='#'
+            sx={{
+              color: '#0284C7',
+              fontWeight: 600,
+              textDecoration: 'none',
+              '&:hover': { textDecoration: 'underline' },
+            }}
+          >
+            {t('common.learnMore', 'Learn more')}
+          </MuiLink>
+        </Typography>
+      }
+    />
   )
 }

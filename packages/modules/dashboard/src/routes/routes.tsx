@@ -1,8 +1,8 @@
 import React from "react";
 import { Route, type RoutesProps } from "react-router-dom";
-import type { ModuleRouteConfig } from "@cap/shared-types";
-import { LayoutRouteWrapper } from "@cap/layout";
-import { createAuthRoute } from "@cap/module-auth";
+import type { ModuleRouteConfig } from "@serafort/shared-types";
+import { LayoutRouteWrapper } from "@serafort/layout";
+import { createAuthRoute } from "@serafort/platform-core";
 import { DashboardPath } from "./path";
 
 const DashboardScreen = React.lazy(() => import("../screens/DashboardScreen"));

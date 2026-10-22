@@ -1,10 +1,10 @@
 import React from 'react'
 import { Routes, Route } from 'react-router-dom'
-import { CAPModule, RouteLayout, RouteLayoutEnum } from '@cap/shared-types'
-import { useAppStore } from '@cap/platform-store'
+import { CAPModule, RouteLayout, RouteLayoutEnum } from '@serafort/shared-types'
+import { useAppStore } from '@serafort/platform-store'
 import { ModuleRegistry, type AuthRouteConfig } from './ModuleRegistry'
 import { NotFound } from '../components/NotFound'
-import { RouteGuard } from '@cap/authorization'
+import { RouteGuard } from '@serafort/authorization'
 import { moduleEnablementService } from '../services/module-enablement.service'
 
 /**
@@ -18,7 +18,7 @@ export type { AuthRouteConfig }
 
 /**
  * Contract implemented by a route-layout wrapper injected at the app-assembly
- * layer (e.g. `LayoutRouteWrapper` from `@cap/layout`). platform-core declares
+ * layer (e.g. `LayoutRouteWrapper` from `@serafort/layout`). platform-core declares
  * this shape but never imports the layout package, keeping the dependency
  * graph acyclic: the shell composes the two packages instead.
  */

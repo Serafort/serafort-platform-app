@@ -22,17 +22,17 @@ import Help from '@mui/icons-material/Help'
 import Logout from '@mui/icons-material/Logout'
 import Person from '@mui/icons-material/Person'
 import Settings from '@mui/icons-material/Settings'
-import { useSettings, useAppStore } from '@cap/platform-store'
+import { useSettings, useAppStore } from '@serafort/platform-store'
 import { buildLayoutSurfaceEffect } from '../../utils/buildLayoutSurfaceEffect'
-import { useAuth } from '@cap/platform-core'
-import { AppPaths, resolveDynamicPath } from '@cap/shared-types'
+import { useAuth } from '@serafort/platform-core'
+import { AppPaths, UNIMPLEMENTED_PATHS, resolveDynamicPath } from '@serafort/shared-types'
 import {
   zIndexScale,
   dropdownTokens,
   getUserDropdownItemHoverBg,
   getUserBadgeShadow,
   getTenantThemeEffects,
-} from '@cap/theme'
+} from '@serafort/theme'
 import { useTranslation } from 'react-i18next'
 
 const BadgeContentSpan = styled('span')(({ theme }) => ({
@@ -63,6 +63,8 @@ const UserDropdown = () => {
     () => resolveDynamicPath(navItems, 'account-settings', AppPaths.account.edit),
     [navItems],
   )
+  // A menu item for a screen that is not routed would be a link to a 404 (see UNIMPLEMENTED_PATHS).
+  const hasSettingsScreen = !(settingsPath in UNIMPLEMENTED_PATHS)
   const pricingPath = React.useMemo(
     () => resolveDynamicPath(navItems, 'guest-pricing', AppPaths.landing.pricing),
     [navItems],
@@ -208,31 +210,33 @@ const UserDropdown = () => {
                       {t('navigation.profile')}
                     </Typography>
                   </MenuItem>
-                  <MenuItem
-                    onClick={(e) => handleDropdownClose(e, settingsPath)}
-                    sx={{
-                      marginInline: dropdownTokens.userDropdown.itemMarginInline,
-                      marginBlock: dropdownTokens.userDropdown.itemMarginBlock,
-                      borderRadius: dropdownTokens.userDropdown.itemBorderRadius,
-                      gap: dropdownTokens.userDropdown.itemGap,
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        background: getUserDropdownItemHoverBg(theme),
-                        transform: dropdownTokens.userDropdown.itemHoverTranslateX,
-                        '& svg': { color: 'primary.main' },
-                      },
-                    }}
-                  >
-                    <Settings
+                  {hasSettingsScreen && (
+                    <MenuItem
+                      onClick={(e) => handleDropdownClose(e, settingsPath)}
                       sx={{
-                        fontSize: dropdownTokens.dropdownPopper.itemIconFontSize,
-                        transition: 'color 0.2s',
+                        marginInline: dropdownTokens.userDropdown.itemMarginInline,
+                        marginBlock: dropdownTokens.userDropdown.itemMarginBlock,
+                        borderRadius: dropdownTokens.userDropdown.itemBorderRadius,
+                        gap: dropdownTokens.userDropdown.itemGap,
+                        transition: 'all 0.2s ease',
+                        '&:hover': {
+                          background: getUserDropdownItemHoverBg(theme),
+                          transform: dropdownTokens.userDropdown.itemHoverTranslateX,
+                          '& svg': { color: 'primary.main' },
+                        },
                       }}
-                    />
-                    <Typography color='text.primary' sx={{ fontWeight: 500 }}>
-                      {t('navigation.settings')}
-                    </Typography>
-                  </MenuItem>
+                    >
+                      <Settings
+                        sx={{
+                          fontSize: dropdownTokens.dropdownPopper.itemIconFontSize,
+                          transition: 'color 0.2s',
+                        }}
+                      />
+                      <Typography color='text.primary' sx={{ fontWeight: 500 }}>
+                        {t('navigation.settings')}
+                      </Typography>
+                    </MenuItem>
+                  )}
                   <MenuItem
                     onClick={(e) => handleDropdownClose(e, pricingPath)}
                     sx={{

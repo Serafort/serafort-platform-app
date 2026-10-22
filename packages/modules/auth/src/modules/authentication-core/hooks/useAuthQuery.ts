@@ -13,7 +13,7 @@ import {
   sessionStorageManager,
   secureTokenManager,
   useAppStore,
-} from '@cap/platform-core'
+} from '@serafort/platform-core'
 
 import {
   TokenResponse,
@@ -271,71 +271,6 @@ export function usePasswordlessVerify(
     enabled: Boolean(token),
     retry: false,
     ...options,
-  })
-}
-
-/**
- * Get All Sessions
- */
-export function useSessions(
-  options?: Omit<
-    UseQueryOptions<FetchResponse<SessionsResponse>, HttpError>,
-    'queryKey' | 'queryFn'
-  >,
-) {
-  return useQuery({
-    queryKey: ['auth', 'sessions'],
-    queryFn: () => authService.getSessions(),
-    staleTime: 1000 * 60 * 1, // 1 minute
-    ...options,
-  })
-}
-
-/**
- * Revoke All Sessions
- */
-export function useRevokeAllSessions(
-  options?: UseMutationOptions<FetchResponse<MessageResponse>, HttpError, void, unknown>,
-) {
-  const queryClient = useQueryClient()
-  const { onSuccess: customOnSuccess, onError: customOnError, ...restOptions } = options || {}
-
-  return useMutation({
-    mutationFn: () => authService.revokeAllSessions(),
-    onSuccess: (...args) => {
-      queryClient.invalidateQueries({ queryKey: ['auth', 'sessions'] })
-      customOnSuccess?.(...args)
-    },
-    onError: (...args) => {
-      customOnError?.(...args)
-    },
-    ...restOptions,
-  })
-}
-
-// ============================================================================
-// NEW HOOKS - Login History
-// ============================================================================
-
-/**
- * Revoke Session
- */
-export function useRevokeSession(
-  options?: UseMutationOptions<FetchResponse<MessageResponse>, HttpError, string, unknown>,
-) {
-  const queryClient = useQueryClient()
-  const { onSuccess: customOnSuccess, onError: customOnError, ...restOptions } = options || {}
-
-  return useMutation({
-    mutationFn: (sessionId) => authService.revokeSession(sessionId),
-    onSuccess: (...args) => {
-      queryClient.invalidateQueries({ queryKey: ['auth', 'sessions'] })
-      customOnSuccess?.(...args)
-    },
-    onError: (...args) => {
-      customOnError?.(...args)
-    },
-    ...restOptions,
   })
 }
 

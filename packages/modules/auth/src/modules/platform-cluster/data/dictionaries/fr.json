@@ -5,8 +5,8 @@
       "subtitle": "Chaque ligne d'audit porte un HMAC calculé sur son propre contenu et sur le hachage de la ligne précédente. Modifier ou supprimer une ligne rompt la vérification à partir de ce point.",
       "scope_title": "Administrateurs de la plateforme uniquement",
       "scope_body": "Le journal d'audit est une chaîne de hachage unique partagée par toutes les organisations : il n'existe donc pas de vue par locataire. Seul un administrateur de la plateforme sans organisation sélectionnée peut l'inspecter.",
-      "error_title": "État de la chaîne indisponible",
-      "error_body": "L'état de la chaîne d'audit n'a pas pu être lu. Cela mérite en soi une investigation — ce point de terminaison n'est qu'une lecture du journal d'audit.",
+      "error_title": "Registre d'audit inaccessible",
+      "error_body": "Impossible de vérifier l'ancrage d'audit. Le service de télémétrie du registre a expiré. Veuillez vérifier l'état du cluster ou réessayer.",
       "no_dedicated_key_title": "Aucune clé dédiée pour la chaîne",
       "no_dedicated_key_body": "La chaîne utilise APP_KEY, qui est renouvelée pour l'hygiène des cookies et des sessions. Une rotation invaliderait tout l'historique d'audit. Définissez AUDIT_CHAIN_HMAC_KEY.",
       "unhashed_title": "Lignes sans hachage",
@@ -134,7 +134,7 @@
     },
     "triage": {
       "title": "Tri des alertes",
-      "subtitle": "Traitez la file en partant du haut. Rejeter supprime une alerte ; marquer un faux positif indique au détecteur qu'il s'est trompé.",
+      "subtitle": "Traitez la file en partant du haut. Écarter supprime une seule alerte.",
       "failed": "L'action de tri n'a pas pu être appliquée.",
       "filter_status": "État",
       "filter_severity": "Gravité",
@@ -586,7 +586,7 @@
       "complianceTitle": "Conformité et intégrité",
       "complianceDesc": "Les exportations sont signées numériquement et chaînées par hachage, de sorte que toute falsification ultérieure est détectable.",
       "recentExports": "Exportations récentes",
-      "downloadFormat": "Format de téléchargement"
+      "downloadFormat": "Télécharger {{format}}"
     },
     "developer": {
       "actions": "Actions",

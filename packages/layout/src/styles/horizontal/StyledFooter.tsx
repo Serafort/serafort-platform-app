@@ -4,7 +4,7 @@ import {
   getFooterElevationShadow,
   getFooterBorderBlockStart,
   getFooterZIndex,
-} from '@cap/theme'
+} from '@serafort/theme'
 import type { CSSObject } from '@emotion/styled'
 import { horizontalLayoutClasses } from '../../utils/layoutClasses'
 

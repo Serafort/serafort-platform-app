@@ -1,5 +1,5 @@
 import { Theme } from "@mui/material/styles";
-import { Skin } from "@cap/shared-types";
+import { Skin } from "@serafort/shared-types";
 import { MuiMenuOverrides } from "./MuiMenu";
 import { MuiLayoutOverrides } from "./MuiLayout";
 import coreOverrides from "./core-overrides";

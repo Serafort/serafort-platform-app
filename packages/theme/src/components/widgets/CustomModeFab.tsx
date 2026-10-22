@@ -9,7 +9,7 @@ import Tune from "@mui/icons-material/Tune";
 import AutoFixHighRounded from "@mui/icons-material/AutoFixHighRounded";
 import { widgetMarketplaceStore } from "../../store/widgetMarketplaceStore";
 import { themeEditorStore } from "../../store/themeEditorStore";
-import { useAppStore } from "@cap/platform-store";
+import { useAppStore } from "@serafort/platform-store";
 import type { TenantThemeConfig } from "../../types";
 
 export interface CustomModeFabProps {

@@ -1,15 +1,15 @@
 import { ToggleButton, ToggleButtonGroup, Tooltip } from "@mui/material";
 import VerticalSplitOutlined from "@mui/icons-material/VerticalSplitOutlined";
 import HorizontalSplitOutlined from "@mui/icons-material/HorizontalSplitOutlined";
-import { useSettings } from "@cap/platform-store";
-import { LayoutModeEnum } from "@cap/shared-types";
+import { useSettings } from "@serafort/platform-store";
+import { LayoutModeEnum } from "@serafort/shared-types";
 
 /**
  * Lets the user switch the app shell between the vertical (sidebar) and
  * horizontal (top nav) layouts.
  *
  * Writes `settings.layout` through `updateSettings`, which
- * `LayoutWrapper` (`@cap/layout`) reads to pick which shell to render and
+ * `LayoutWrapper` (`@serafort/layout`) reads to pick which shell to render and
  * which mirrors the choice back to the settings cookie so it survives a
  * reload. `settings.layout` also has a third value, `"collapsed"` - the
  * vertical sidebar's own collapse toggle sets that - so this control only
@@ -17,7 +17,7 @@ import { LayoutModeEnum } from "@cap/shared-types";
  * from a collapsed state un-collapses it rather than leaving it collapsed.
  *
  * Rendered in both `VerticalNavbarContent` and `HorizontalNavbarContent` (in
- * `@cap/layout`) so there is always a way back to the other layout,
+ * `@serafort/layout`) so there is always a way back to the other layout,
  * whichever one is currently active.
  */
 export const LayoutSwitcher = () => {

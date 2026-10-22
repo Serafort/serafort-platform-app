@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useTenant } from '../contexts/tenantContext'
-import type { TenantThemeConfig } from '@cap/theme'
+import type { TenantThemeConfig } from '@serafort/theme'
 import type { TenantLayout } from '../types/tenant'
 
 export interface DynamicThemeConfig {

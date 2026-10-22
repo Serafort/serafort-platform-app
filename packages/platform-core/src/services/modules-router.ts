@@ -1,7 +1,7 @@
 import { modulePipelineService } from './module-pipeline.service'
 import { moduleInventoryService } from './module-inventory.service'
 import { moduleEnablementService } from './module-enablement.service'
-import type { ModulePipelineJob, ModuleUploadResponse, ModuleStatusInfo } from '@cap/shared-types'
+import type { ModulePipelineJob, ModuleUploadResponse, ModuleStatusInfo } from '@serafort/shared-types'
 
 /** Archives larger than this are rejected before any parsing work starts. */
 const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024

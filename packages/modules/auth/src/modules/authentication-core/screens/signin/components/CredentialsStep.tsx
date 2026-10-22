@@ -13,7 +13,6 @@ import {
 import Visibility from '@mui/icons-material/Visibility'
 import VisibilityOff from '@mui/icons-material/VisibilityOff'
 import Fingerprint from '@mui/icons-material/Fingerprint'
-import VerifiedUser from '@mui/icons-material/VerifiedUser'
 import { Controller, Control } from 'react-hook-form'
 import {
   AuthCardHeader,
@@ -23,7 +22,7 @@ import {
   AuthSocialButton,
 } from '../../../components/shared/auth'
 import { LoginRequest } from '../../../types/api.types'
-import { Path } from '@cap/module-auth/routes/path'
+import { Path } from '@auth/routes/path'
 
 interface CredentialsStepProps {
   t: any
@@ -74,7 +73,6 @@ export const CredentialsStep: React.FC<CredentialsStepProps> = ({
       {/* Header Section — shared block, matches RegistrationStep / ForgotPassword */}
       <Box sx={{ px: { xs: 3, sm: 4 }, pt: { xs: 3, sm: 4 } }}>
         <AuthCardHeader
-          icon={<VerifiedUser sx={{ fontSize: 32 }} />}
           title={t('signIn.title', 'Welcome back')}
           subtitle={t('signIn.subtitle', 'Please enter your details to sign in')}
         />
@@ -227,38 +225,37 @@ export const CredentialsStep: React.FC<CredentialsStepProps> = ({
               }
             />
 
-            <Button
-              fullWidth
-              variant='outlined'
-              startIcon={<Fingerprint sx={{ fontSize: 20 }} />}
-              onClick={onPasskeyLogin}
-              disabled={isBusy}
-              sx={{
-                minHeight: 48,
-                borderRadius: 'var(--sf-radius-lg, 12px)',
-                textTransform: 'none',
-                fontWeight: 700,
-                fontSize: '0.875rem',
-                borderColor: 'divider',
-                color: 'text.primary',
-                fontFamily: 'inherit',
-                transition: 'all 0.2s ease-in-out',
-                '&:hover': {
-                  bgcolor: (theme) => alpha(theme.palette.primary.main, 0.06),
-                  borderColor: 'primary.main',
-                },
-                '&:focus-visible': {
-                  boxShadow: (theme) => `var(--sf-shadow-glow, 0 0 0 3px ${alpha(theme.palette.primary.main, 0.3)})`,
-                },
-                '& .MuiButton-startIcon': {
-                  color: 'primary.main',
-                },
-              }}
-            >
-              {isPasskeyPending
-                ? t('auth.passkey.authenticating', 'Authenticating...')
-                : t('auth.passkey.sign_in_with_passkey', 'Sign in with Passkey')}
-            </Button>
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 0.25 }}>
+              <MuiLink
+                component='button'
+                type='button'
+                onClick={onPasskeyLogin}
+                disabled={isBusy}
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 0.75,
+                  minHeight: 38,
+                  px: 1.5,
+                  fontSize: '0.8125rem',
+                  fontWeight: 600,
+                  color: 'text.secondary',
+                  textDecoration: 'none',
+                  cursor: isBusy ? 'not-allowed' : 'pointer',
+                  borderRadius: 'var(--sf-radius-md, 8px)',
+                  transition: 'color 0.15s ease, background-color 0.15s ease',
+                  '&:hover': {
+                    color: 'primary.main',
+                    bgcolor: (theme) => alpha(theme.palette.primary.main, 0.06),
+                  },
+                }}
+              >
+                <Fingerprint sx={{ fontSize: 18, color: 'primary.main' }} />
+                {isPasskeyPending
+                  ? t('auth.passkey.authenticating', 'Authenticating...')
+                  : t('auth.passkey.usePasskeyInstead', 'Sign in with Passkey instead')}
+              </MuiLink>
+            </Box>
           </Box>
         </Box>
 

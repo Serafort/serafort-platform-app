@@ -9,9 +9,9 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
-import type { ComponentStyles, ComponentEffectStyle } from "@cap/theme";
-import type { EffectType } from "@cap/theme";
-import { EFFECT_TYPES } from "@cap/theme";
+import type { ComponentStyles, ComponentEffectStyle } from "@serafort/theme";
+import type { EffectType } from "@serafort/theme";
+import { EFFECT_TYPES } from "@serafort/theme";
 import {
   ChoiceChip,
   PanelHeader,

@@ -10,17 +10,7 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "jsx": "react-jsx",
-    "types": ["vite/client", "node"],
-    "paths": {
-      "@cap/platform-store": ["./src"],
-      "@cap/platform-store/*": ["./src/*"],
-      "@cap/api-contracts": ["../api-contracts/src"],
-      "@cap/api-contracts/*": ["../api-contracts/src/*"],
-      "@cap/shared-types": ["../shared-types/src"],
-      "@cap/shared-types/*": ["../shared-types/src/*"],
-      "@cap/theme": ["../theme/src"],
-      "@cap/theme/*": ["../theme/src/*"]
-    }
+    "types": ["vite/client", "node"]
   },
   "include": ["src/**/*"]
 }

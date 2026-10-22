@@ -73,7 +73,7 @@ const buildZip = (files: Record<string, string>, { deflate = false } = {}): Arra
 
 const VALID_PACKAGE = {
   'analytics-widget/package.json': JSON.stringify({
-    name: '@cap/module-analytics-widget',
+    name: '@serafort/module-analytics-widget',
     version: '1.2.0',
     description: 'Analytics widgets',
   }),
