@@ -4,7 +4,7 @@ import { Box, Typography, List, ListItem } from '@mui/material'
 import { useKBar } from 'kbar'
 import { useTranslation } from 'react-i18next'
 import { i18n as i18nConfig } from '@serafort/shared-types'
-import { getSearchItems } from '@serafort/platform-core'
+import { useShellSearchItems } from '../../contexts/ShellAdapterContext'
 import { useTheme } from '@mui/material/styles'
 import { resolveMenuIcon } from '../utils/resolveMenuIcon'
 
@@ -20,7 +20,7 @@ const DefaultSuggestions = () => {
   const theme = useTheme()
   const searchTokens = theme.cap.searchTokens
 
-  const searchItems = getSearchItems()
+  const searchItems = useShellSearchItems()
 
   // Dynamic grouping by section with i18n translation
   const groupedSections = React.useMemo(() => {

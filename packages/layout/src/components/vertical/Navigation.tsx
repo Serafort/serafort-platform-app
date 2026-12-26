@@ -26,7 +26,7 @@ const StyledBoxForShadow = styled('div')(({ theme }) => ({
   transition: 'opacity .15s ease-in-out',
   background: `linear-gradient( ${
     theme.direction === 'rtl' ? '95%' : '5%'
-  }, ${alpha('#5B30E8', 0.85)} 30%, ${alpha('#5B30E8', 0.5)} 65%, ${alpha('#5B30E8', 0.3)} 75%, transparent)`,
+  }, ${alpha(theme.palette.primary.main, 0.85)} 30%, ${alpha(theme.palette.primary.main, 0.5)} 65%, ${alpha(theme.palette.primary.main, 0.3)} 75%, transparent)`,
   '&.scrolled': {
     opacity: 1,
   },

@@ -24,7 +24,7 @@ import Person from '@mui/icons-material/Person'
 import Settings from '@mui/icons-material/Settings'
 import { useSettings, useAppStore } from '@serafort/platform-store'
 import { buildLayoutSurfaceEffect } from '../../utils/buildLayoutSurfaceEffect'
-import { useAuth } from '@serafort/platform-core'
+import { useShellAuth } from '../../contexts/ShellAdapterContext'
 import { AppPaths, UNIMPLEMENTED_PATHS, resolveDynamicPath } from '@serafort/shared-types'
 import {
   zIndexScale,
@@ -48,7 +48,7 @@ const UserDropdown = () => {
   const { t } = useTranslation()
   const theme = useTheme()
   const navItems = useAppStore((state) => state.navItems)
-  const { user: authUser, logout, isLoggingOut } = useAuth()
+  const { user: authUser, logout, isLoggingOut } = useShellAuth()
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null)
   const open = Boolean(anchorEl)
   const navigate = useNavigate()
@@ -94,7 +94,7 @@ const UserDropdown = () => {
 
   const handleUserLogout = () => {
     setAnchorEl(null)
-    logout()
+    logout?.()
   }
 
   return (

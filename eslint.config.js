@@ -25,8 +25,8 @@ const elements = Object.entries(PACKAGE_DIRS).map(([type, dir]) => ({
 }));
 
 // One disallow policy per package: forbid importing any strictly-higher-tier
-// package. Same-tier and lower-tier @cap imports, and anything that isn't a
-// recognised @cap element at all (external packages, node builtins), fall
+// package. Same-tier and lower-tier @serafort imports, and anything that isn't a
+// recognised @serafort element at all (external packages, node builtins), fall
 // through to the rule's `default: "allow"` and are left alone - this rule's
 // only job is catching upward crossings.
 const policies = Object.entries(TIERS)
@@ -44,7 +44,7 @@ const policies = Object.entries(TIERS)
   .filter(Boolean);
 
 export default tseslint.config({
-  name: "cap/tier-boundaries",
+  name: "serafort/tier-boundaries",
   files: ["packages/**/src/**/*.{ts,tsx}", "app/src/**/*.{ts,tsx}"],
   plugins: { boundaries },
   // This config registers only the boundaries plugin, but source files carry

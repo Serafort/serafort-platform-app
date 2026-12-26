@@ -3,8 +3,18 @@ import { globalWidgetRegistry } from "../registry/WidgetRegistry";
 import DynamicAiWidget, {
   type DynamicAiWidgetSpec,
 } from "../components/widgets/DynamicAiWidget";
-import type { WidgetCatalogItem } from "../components/widgets/WidgetMarketplaceDrawer";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+
+export interface WidgetCatalogItem {
+  id: string;
+  title: string;
+  description: string;
+  category: "analytics" | "commerce" | "containers" | "tools";
+  defaultSpan: number;
+  defaultHeight: number;
+  icon: React.ReactNode;
+  isContainer?: boolean;
+}
 
 /**
  * Local Template Widget Generator — Generates preview/sample widget specifications

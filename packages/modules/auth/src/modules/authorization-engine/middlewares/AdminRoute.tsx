@@ -2,7 +2,7 @@ import React, { Suspense, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Backdrop, CircularProgress, Alert, AlertTitle, Box, Button } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { isObjectEmpty, Roles, useAppStore, type LayoutOverride } from '@serafort/platform-core'
+import { isObjectEmpty, Roles, type LayoutOverride } from '@serafort/platform-core'
 import { useSessionGuard } from '../../session-manager/middlewares/useSessionGuard'
 import Page403Forbidden from '../../platform-cluster/screens/system/Page403Forbidden'
 import { Path } from '../../../routes/path'
@@ -29,27 +29,17 @@ const RouteVeil = ({ label, children }: { label?: string; children?: ReactNode }
   </Backdrop>
 )
 
-const AdminRoute = ({ element, minimumRole = Roles.ADMIN, layout = 'admin' }: AdminRouteProps) => {
+const AdminRoute = ({ element, minimumRole = Roles.ADMIN }: AdminRouteProps) => {
   const { t } = useTranslation('auth')
   const { isLoading, sessionError, isAuthenticated, user } = useSessionGuard()
   const location = useLocation()
   const navigate = useNavigate()
-  const updateLayoutOverride = useAppStore((state) => state.updateLayoutOverride)
 
   const canAccessAdminPage = useCan('access', { type: 'admin_route' })
   const hasMinimumRolePermission = useCan('access', {
     type: 'admin_route',
     attributes: { minimumRole },
   })
-
-  React.useEffect(() => {
-    if (layout !== 'none') {
-      updateLayoutOverride(layout)
-      return () => {
-        updateLayoutOverride('none')
-      }
-    }
-  }, [layout, updateLayoutOverride])
 
   if (isLoading) {
     return (

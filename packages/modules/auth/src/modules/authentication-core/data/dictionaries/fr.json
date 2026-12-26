@@ -1166,7 +1166,8 @@
       "submit": "Se connecter",
       "submitting": "Connexion en cours...",
       "subtitle": "Veuillez entrer vos informations pour vous connecter",
-      "title": "Bon retour"
+      "title": "Bon retour",
+      "verifying": "Vérification de la connexion..."
     },
     "signUp": {
       "alreadyHaveAccount": "Vous avez déjà un compte ?",
@@ -1438,7 +1439,11 @@
     "failedDescription": "Nous n'avons pas pu vérifier votre e-mail. Le lien est peut-être invalide ou expiré.",
     "newLinkSent": "Un nouveau lien de vérification a été envoyé à votre e-mail.",
     "newLinkError": "Échec de l'envoi du nouveau lien. Veuillez réessayer plus tard.",
-    "sending": "Envoi en cours..."
+    "sending": "Envoi en cours...",
+    "outdatedHeading": "Ce lien est obsolète",
+    "outdatedDescription": "Ce lien de vérification a été envoyé avant une mise à jour de sécurité et ne peut plus être utilisé. Nous pouvons vous en envoyer un nouveau immédiatement.",
+    "resendVerification": "Renvoyer l'e-mail de vérification",
+    "resendCooldown": "Renvoyer dans {{count}} s"
   },
   "email_test": {
     "col_recipient": "Destinataire",
@@ -1596,7 +1601,8 @@
     "submit": "Se connecter",
     "submitting": "Connexion en cours...",
     "subtitle": "Veuillez saisir vos informations pour vous connecter",
-    "title": "Bon retour"
+    "title": "Bon retour",
+    "verifying": "Vérification de la connexion..."
   },
   "signUp": {
     "alreadyHaveAccount": "Vous avez déjà un compte ?",

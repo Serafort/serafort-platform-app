@@ -22,6 +22,7 @@ export * from './contexts/LayoutEngineContext'
 export * from './hooks/useDynamicTheme'
 export * from './hooks/useNetworkSync'
 export * from './hooks/useAuth'
+export * from './hooks/usePlatformShellAdapter'
 export * from './hooks/useActiveOrganizationId'
 export * from './hooks/useNavigation'
 // Container-size / widget-registry primitives now live in @serafort/theme (a lower tier)

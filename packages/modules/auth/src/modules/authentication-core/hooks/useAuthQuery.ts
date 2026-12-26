@@ -66,7 +66,7 @@ export function useSignin(
   const { setAuthStep, setErrorBanner } = useAuthStore()
 
   return useMutation({
-    mutationFn: ({ data }) => authService.signin(data),
+    mutationFn: ({ data, onVerifying }) => authService.signin(data, { onVerifying }),
     onSuccess: (...args) => {
       const [response] = args
 

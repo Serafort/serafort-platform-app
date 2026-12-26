@@ -12,7 +12,7 @@ import StyledKBarAnimator from './StyledKBarAnimator'
 import type { ChildrenType } from '@serafort/shared-types'
 import { useSettings } from '@serafort/platform-store'
 import { i18n as i18nConfig } from '@serafort/shared-types'
-import { getSearchItems } from '@serafort/platform-core'
+import { useShellSearchItems } from '../../contexts/ShellAdapterContext'
 import { useVerticalNav } from '../../hooks/useVerticalNav'
 import {
   zIndexScale,
@@ -67,7 +67,7 @@ const NavSearch = () => {
   const isGlassEffect = getTenantThemeEffects(theme).globalType === 'glass'
   const { lang: locale } = useParams<{ lang?: string }>()
 
-  const dynamicSearchData = getSearchItems()
+  const dynamicSearchData = useShellSearchItems()
 
   const searchActions = dynamicSearchData.map((item) => {
     const rawName = item.name || ''

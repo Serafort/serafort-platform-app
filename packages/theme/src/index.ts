@@ -12,6 +12,7 @@ export * from "./store/themeEditorStore";
 export * from "./store/savedThemeStore";
 export * from "./store/widgetMarketplaceStore";
 export * from "./store/widgetInspectorStore";
+export { aiWidgetGeneratorService } from "./services/aiWidgetGeneratorService";
 
 export * from "./assets";
 

@@ -81,6 +81,8 @@ export function useSignInFlow() {
   })
 
   const [showPassword, setShowPassword] = useState<boolean>(false)
+  // True while the sign-in service solves a proof-of-work challenge the backend asked for under attack.
+  const [isVerifyingConnection, setIsVerifyingConnection] = useState<boolean>(false)
   const [mode, setMode] = useState<'login' | 'mfa' | 'locked'>('login')
   const [pendingMfaUser, setPendingMfaUser] = useState<PendingMfaUser | null>(null)
   const [mfaCode, setMfaCode] = useState<string>('')
@@ -346,7 +348,7 @@ export function useSignInFlow() {
         }
 
         try {
-          await loginMutation.mutateAsync({ data })
+          await loginMutation.mutateAsync({ data, onVerifying: setIsVerifyingConnection })
         } catch {
           // Handled by mutation onError handler
         }
@@ -397,6 +399,7 @@ export function useSignInFlow() {
     timeLeft,
     countdownDisplay,
     isDiscovering,
+    isVerifyingConnection,
     isSsoProvider,
     showPasswordField,
     ssoData,

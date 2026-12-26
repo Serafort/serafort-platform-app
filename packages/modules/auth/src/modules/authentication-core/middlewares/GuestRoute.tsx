@@ -1,7 +1,7 @@
 import React, { Suspense, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { Backdrop, CircularProgress } from '@mui/material'
-import { isObjectEmpty, useAppStore, type LayoutOverride } from '@serafort/platform-core'
+import { isObjectEmpty, type LayoutOverride } from '@serafort/platform-core'
 import { useSessionGuard } from '../../session-manager/middlewares/useSessionGuard'
 import { resolveRedirectPathForUser } from '../utils/resolveRedirect'
 
@@ -22,17 +22,9 @@ interface GuestRouteProps {
   layout?: LayoutOverride
 }
 
-const GuestRoute = ({ element, redirectTo, layout = 'none' }: GuestRouteProps) => {
+const GuestRoute = ({ element, redirectTo }: GuestRouteProps) => {
   const { isLoading, isAuthenticated, user } = useSessionGuard()
   const location = useLocation()
-  const updateLayoutOverride = useAppStore((state) => state.updateLayoutOverride)
-
-  React.useEffect(() => {
-    if (layout !== 'none') {
-      updateLayoutOverride(layout)
-      return () => updateLayoutOverride('none')
-    }
-  }, [layout, updateLayoutOverride])
 
   if (isLoading) {
     return (

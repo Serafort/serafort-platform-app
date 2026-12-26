@@ -4,7 +4,7 @@ import classnames from 'classnames'
 import Box from '@mui/material/Box'
 import { useTranslation } from 'react-i18next'
 import RoleIndicator from '../../components/RoleIndicator'
-import { getSearchItems } from '@serafort/platform-core'
+import { useShellSearchItems } from '../../contexts/ShellAdapterContext'
 
 // Component Imports
 import { NavToggle } from '../shared'
@@ -23,7 +23,7 @@ import { verticalLayoutClasses } from '../../utils/layoutClasses'
 const NavbarContent = () => {
   const theme = useTheme()
   const { t } = useTranslation()
-  const searchItems = getSearchItems()
+  const searchItems = useShellSearchItems()
   // Below the mobile breakpoint the sidebar (and the logo inside its header)
   // renders as a closed off-canvas drawer, so nothing on screen carries the
   // brand mark until a visitor opens it. Surface a compact copy in the

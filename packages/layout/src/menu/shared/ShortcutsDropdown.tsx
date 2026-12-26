@@ -40,7 +40,7 @@ import { useSettings } from '@serafort/platform-store'
 import { buildLayoutSurfaceEffect } from '../../utils/buildLayoutSurfaceEffect'
 import { themeConfig, zIndexScale, dropdownTokens, getTenantThemeEffects } from '@serafort/theme'
 import { i18n as i18nConfig } from '@serafort/shared-types'
-import { getSearchItems } from '@serafort/platform-core'
+import { useShellSearchItems } from '../../contexts/ShellAdapterContext'
 
 export type ShortcutsType = {
   url: string
@@ -100,7 +100,7 @@ const ShortcutsDropdown = ({ shortcuts }: { shortcuts: ShortcutsType[] }) => {
     return [...addedShortcuts, ...shortcuts]
   }, [addedShortcuts, shortcuts])
 
-  const searchItems = useMemo(() => getSearchItems(), [])
+  const searchItems = useShellSearchItems()
 
   // Hooks
   const hidden = useMediaQuery((theme: Theme) => theme.breakpoints.down('lg'))

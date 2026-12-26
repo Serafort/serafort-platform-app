@@ -3,8 +3,7 @@ import { Box, Grid, IconButton, Tooltip, Typography } from "@mui/material";
 import Delete from "@mui/icons-material/Delete";
 import Add from "@mui/icons-material/Add";
 import { useAppStore } from "@serafort/platform-store";
-import { globalWidgetRegistry } from "../../registry/WidgetRegistry";
-import { useResizeObserver } from "../../hooks/useResizeObserver";
+import { globalWidgetRegistry, useResizeObserver } from "@serafort/theme";
 import WidgetWrapper, { type DashboardMode } from "./WidgetWrapper";
 import type {
   GridLayout,

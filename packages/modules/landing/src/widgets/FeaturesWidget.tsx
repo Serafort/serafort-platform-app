@@ -10,7 +10,7 @@ import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 
 export const featuresList = [
   {
-    icon: <AutoAwesomeIcon sx={{ fontSize: 48, color: '#38bdf8' }} />,
+    icon: <AutoAwesomeIcon sx={{ fontSize: 48, color: 'info.light' }} />,
     title: 'Chronos Mycelium',
     description: 'Gallery-quality generative art engine exploring radial time & hyphae growth',
     link: '/chronos-mycelium',

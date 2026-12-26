@@ -27,6 +27,7 @@ export default function SignInV2() {
     timeLeft,
     countdownDisplay,
     isDiscovering,
+    isVerifyingConnection,
     isSsoProvider,
     showPasswordField,
     loginMutation,
@@ -112,6 +113,7 @@ export default function SignInV2() {
               isPasskeyAutofillAvailable={isPasskeyAutofillAvailable}
               isSsoProvider={isSsoProvider}
               isDiscovering={isDiscovering}
+              isVerifyingConnection={isVerifyingConnection}
               isLoginPending={loginMutation.isPending}
               isPasskeyPending={passkeyLoginMutation.isPending}
               isSubmitting={isSubmitting}

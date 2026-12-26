@@ -17,6 +17,18 @@ describe("Routes Registry & Path Helpers (Tier 0 SSOT)", () => {
     expect(AppPaths.dashboard.dashboard).toBe("/dashboard");
   });
 
+  it("emailed verify/reset links are token-only: no :email segment, no address in the URL", () => {
+    // An address in a URL leaks into proxy/CDN logs, browser history and Referer.
+    expect(AppPaths.auth.verifyEmailToken).toBe("/auth/verify-email");
+    expect(AppPaths.auth.resetPasswordToken).toBe("/auth/reset-password");
+    expect(AppPaths.auth.verifyEmailToken).not.toContain(":");
+    expect(AppPaths.auth.resetPasswordToken).not.toContain(":");
+    // The deprecated address-in-path forms stay registered (additive) for links
+    // mailed before the change.
+    expect(AppPaths.auth.verifyEmail).toBe("/auth/verify-email/:email");
+    expect(AppPaths.auth.resetPassword).toBe("/auth/reset-password/:email");
+  });
+
   it("derives cross-cutting views from the module namespaces, not copies", () => {
     // The account/admin groupings must stay reference-equal to the namespace
     // they project. If someone re-types a literal instead of referencing it,

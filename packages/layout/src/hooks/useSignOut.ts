@@ -1,4 +1,4 @@
-import { useAuth } from '@serafort/platform-core'
+import { useShellAdapter } from '../contexts/ShellAdapterContext'
 import { useNavigate } from 'react-router-dom'
 
 interface UseSignOutOptions {
@@ -8,11 +8,12 @@ interface UseSignOutOptions {
 }
 
 export const useSignOut = (options: UseSignOutOptions = {}) => {
-  const { signOut: contextSignOut } = useAuth()
+  const adapter = useShellAdapter()
   const navigate = useNavigate()
 
   const signOut = () => {
-    contextSignOut()
+    const fn = adapter.onSignOut ?? adapter.auth.signOut ?? adapter.auth.logout
+    fn?.()
     options.onSuccess?.()
     if (options.redirectTo) {
       navigate(options.redirectTo)

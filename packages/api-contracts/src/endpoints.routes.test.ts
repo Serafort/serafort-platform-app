@@ -127,9 +127,13 @@ const DUPLICATE_ALIAS = new Set([
  *   `/api/auth/mfa/setup` existed. That route is gone, so `auth.mfa.setup` and
  *   `auth.mfa.verify` now point at them (answering `{ secret, qrCodeUrl,
  *   backupCodes }`), and they are covered like any other route.
- * - `verifyEmail` — expects `email` + an encrypted `token` in the body. The
- *   mailed link is a *signed URL* for the legacy route, and its signature is
- *   validated against the request URL, so it cannot be moved into a body.
+ * - `verifyEmail` — takes an encrypted `token` in the body (`email` is optional
+ *   and must match the token when sent). The mailed link is now token-only, and
+ *   the frontend POSTs that token to the legacy route, which also derives the
+ *   account from it and keeps the stricter activation rules (pending-registration
+ *   check, domain auto-join) the v1 handler lacks. Links mailed before the change
+ *   are *signed URLs* validated against the request URL, so they cannot move into
+ *   a body.
  * - `verifyResetPassword` — despite the name this performs the reset rather
  *   than verifying the link, so its twin is `auth.resetPassword`, not
  *   `auth.verifyResetPassword`. It is also weaker than the legacy reset: it
@@ -191,20 +195,8 @@ const KNOWN_UNWIRED = new Set<string>([
   "admin.workloadRegistrations.index",
   "admin.workloadRegistrations.store",
   "admin.workloadRegistrations.update",
-  "api.v1.admin.rbac.accessPolicies.destroy",
-  "api.v1.admin.rbac.accessPolicies.show",
-  "api.v1.admin.rbac.accessPolicies.update",
   "api.v1.admin.saml.metadata.fetchRemote",
-  "api.v1.admin.scim.connectors.get",
-  "api.v1.admin.scim.connectors.update",
-  "api.v1.admin.scim.tokens.revoke",
   "api.v1.admin.sessions.revoke",
-  "api.v1.admin.ssf.events",
-  "api.v1.admin.sso.oidc.get",
-  "api.v1.admin.sso.oidc.update",
-  "api.v1.admin.sso.saml.get",
-  "api.v1.admin.sso.saml.test",
-  "api.v1.admin.sso.saml.update",
 ]);
 
 /**

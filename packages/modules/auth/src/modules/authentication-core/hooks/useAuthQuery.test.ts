@@ -100,7 +100,26 @@ describe('useSignin', () => {
     })
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(mockSignin).toHaveBeenCalledWith({ email: 'a@b.com', password: 'secret' })
+    expect(mockSignin).toHaveBeenCalledWith(
+      { email: 'a@b.com', password: 'secret' },
+      { onVerifying: undefined },
+    )
+  })
+
+  it('forwards onVerifying so the sign-in screen can show the proof-of-work state', async () => {
+    mockSignin.mockResolvedValue(ok({ token: 'tok', user: { id: 1 }, expires_in: 3600 }))
+    const onVerifying = vi.fn()
+    const { result } = renderHook(() => useSignin(), { wrapper: makeWrapper() })
+
+    await act(async () => {
+      result.current.mutate({ data: { email: 'a@b.com', password: 'secret' }, onVerifying })
+    })
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(mockSignin).toHaveBeenCalledWith(
+      { email: 'a@b.com', password: 'secret' },
+      { onVerifying },
+    )
   })
 
   it('sets tokens in secureTokenManager on a successful login', async () => {

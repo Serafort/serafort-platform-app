@@ -1,6 +1,6 @@
 import { secureTokenManager, TokenData } from "../secureTokenManager";
 import StorageManager from "../storage/storage.service";
-import { resolveContractPath } from "@serafort/api-contracts";
+import { parseLoginChallenge, resolveContractPath } from "@serafort/api-contracts";
 import type {
   AnyContract,
   ContractArgs,
@@ -9,6 +9,16 @@ import type {
 } from "@serafort/api-contracts";
 
 export { ENDPOINTS, QUERY_KEYS, API_CONTRACTS } from "@serafort/api-contracts";
+// Login proof of work, re-exported like the billing types below: a 428 CHALLENGE_REQUIRED from sign-in
+// is answered by solving it and repeating the request with LOGIN_CHALLENGE_HEADER.
+export {
+  LOGIN_CHALLENGE_HEADER,
+  ProofOfWorkError,
+  formatLoginChallengeProof,
+  readLoginChallenge,
+  solveLoginChallenge,
+} from "@serafort/api-contracts";
+export type { LoginChallenge } from "@serafort/api-contracts";
 // Billing wire types, re-exported so tier 5 modules reach them through the
 // platform facade like ENDPOINTS, without a direct api-contracts dependency.
 export {
@@ -989,6 +999,11 @@ export class FetchClient {
           notifyForbiddenError();
         }
 
+        // A 428 carrying a login proof-of-work challenge is a handshake, not a failure: the sign-in service
+        // solves it and repeats the request, so no "Request Notice" warns the user about it.
+        const loginChallenge =
+          response.status === 428 && parseLoginChallenge(responseData) !== null;
+
         // 402 is never retried or refreshed: the plan, not the session, is what
         // is missing. A recognised payload is handed to subscribers, which own
         // the user-facing message, so the generic warning below is skipped.
@@ -1017,6 +1032,7 @@ export class FetchClient {
           !config.skipGlobalNotification &&
           response.status !== 401 &&
           !stepUpChallenge &&
+          !loginChallenge &&
           !(entitlementPayload && entitlementRequiredHandlers.size > 0)
         ) {
           emitGlobalNotification({

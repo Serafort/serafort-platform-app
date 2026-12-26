@@ -1,7 +1,10 @@
 import { defineConfig } from 'tsup'
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: {
+    index: 'src/index.ts',
+    store: 'src/store/createBasePlatformStore.ts',
+  },
   format: ['esm', 'cjs'],
   dts: {
     compilerOptions: {

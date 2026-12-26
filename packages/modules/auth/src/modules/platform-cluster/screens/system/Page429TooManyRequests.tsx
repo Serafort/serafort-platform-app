@@ -5,6 +5,7 @@ import Refresh from '@mui/icons-material/Refresh'
 import Home from '@mui/icons-material/Home'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { AppPaths } from '@serafort/shared-types'
 import SystemErrorLayout from './components/SystemErrorLayout'
 
 export default function Page429TooManyRequests() {
@@ -64,7 +65,7 @@ export default function Page429TooManyRequests() {
         <>
           <Button
             variant='outlined'
-            onClick={() => navigate('/')}
+            onClick={() => navigate(AppPaths.landing.home)}
             startIcon={<Home />}
             sx={{
               fontWeight: 600,
@@ -105,7 +106,7 @@ export default function Page429TooManyRequests() {
           <Link
             component="button"
             variant="caption"
-            onClick={() => navigate('/contact')}
+            onClick={() => navigate(AppPaths.landing.contact)}
             sx={{ color: '#0284C7', fontWeight: 600, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
           >
             Contact support.

@@ -33,8 +33,27 @@ export { default as PublicNavbar } from './menu/layouts/Navbars/Navbar'
 export { default as GuestNavbar } from './menu/layouts/Navbars/GuestNavbar'
 export { default as HorizontalNavbarContent } from './menu/layouts/HorizontalNavbarContent'
 export { default as RoleIndicator } from './components/RoleIndicator'
+export { default as LayoutSwitcher } from './components/LayoutSwitcher'
 export { ImpersonationBanner } from './components/impersonation/ImpersonationBanner'
 export * from './components/admin'
+export * from './components/security'
+export * from './components/widgets'
+export {
+  ShellAdapterContext,
+  ShellAdapterProvider,
+  DEFAULT_SHELL_ADAPTER,
+  useShellAdapter,
+  useShellAuth,
+  useShellGuest,
+  useShellTenant,
+  useShellNav,
+  useShellSearchItems,
+  type ShellAdapter,
+  type ShellAuthState,
+  type ShellGuestState,
+  type ShellTenantState,
+  type ShellAdapterProviderProps,
+} from './contexts/ShellAdapterContext'
 
 // ── Context Types ──────────────────────────────────────────────
 export type {

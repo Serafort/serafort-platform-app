@@ -139,7 +139,8 @@ export interface ForgotPasswordRequest {
 
 export interface ResetPasswordRequest {
   token: string
-  email: string
+  /** Only present for links mailed before the token-only format; the token alone identifies the account. */
+  email?: string
   password: string
   confirmPassword: string
 }
@@ -383,6 +384,8 @@ export interface EmailPreferencesResponse {
 
 export interface LoginMutationVars {
   data: LoginRequest
+  /** Called with `true` while a proof-of-work challenge is being solved, then `false`. */
+  onVerifying?: (verifying: boolean) => void
 }
 
 export interface RegisterMutationVars {

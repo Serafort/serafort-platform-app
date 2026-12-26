@@ -4,6 +4,7 @@ import LockOutlined from '@mui/icons-material/LockOutlined'
 import Home from '@mui/icons-material/Home'
 import { ForwardIcon as ArrowForward } from '../../components/common/DirectionalIcon'
 import { useTranslation } from 'react-i18next'
+import { AppPaths } from '@serafort/shared-types'
 import { Path } from '../../../../routes/path'
 import SystemErrorLayout from './components/SystemErrorLayout'
 
@@ -27,7 +28,7 @@ export default function Page401Unauthorized() {
         <>
           <Button
             variant='outlined'
-            onClick={() => navigate('/')}
+            onClick={() => navigate(AppPaths.landing.home)}
             startIcon={<Home />}
             sx={{
               fontWeight: 600,

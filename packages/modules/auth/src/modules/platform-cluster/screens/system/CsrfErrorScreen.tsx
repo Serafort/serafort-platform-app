@@ -8,6 +8,7 @@ import Home from '@mui/icons-material/Home'
 import { useTranslation } from 'react-i18next'
 import { apiClient } from '@serafort/platform-core'
 import { ENDPOINTS } from '@serafort/platform-core'
+import { AppPaths } from '@serafort/shared-types'
 import SystemErrorLayout from './components/SystemErrorLayout'
 
 export default function CsrfErrorScreen() {
@@ -30,7 +31,7 @@ export default function CsrfErrorScreen() {
         <>
           <Button
             variant='outlined'
-            onClick={() => navigate('/')}
+            onClick={() => navigate(AppPaths.landing.home)}
             startIcon={<Home />}
             sx={{
               fontWeight: 600,

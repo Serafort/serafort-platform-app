@@ -69,8 +69,12 @@ const OAuthCallback = React.lazy(() => import('../screens/social/OAuthCallback')
 // ForgotPassword), which split analytics, gave password-reset emails a second
 // address to drift to, and let /auth/sign-in be registered twice.
 //
-// `Path.verifyEmail` and `Path.forgotPassword` are the URLs the Authentication
-// service puts in outbound mail -- see the note in @serafort/shared-types/routes.
+// `Path.verifyEmailToken`, `Path.resetPasswordToken` and `Path.forgotPassword` are
+// the URLs the Authentication service puts in outbound mail -- see the note in
+// @serafort/shared-types/routes. The emailed links are token-only (`?token=`):
+// the recipient's address is never in the URL. `Path.verifyEmail` and
+// `Path.resetPassword` (address in the path) are DEPRECATED but stay registered
+// so links mailed before that change keep working for their 24h / 1h lifetime.
 // ---------------------------------------------------------------------------
 export const authCoreRouteConfig: AuthRouteConfig[] = [
   // --- Device ---
@@ -83,6 +87,8 @@ export const authCoreRouteConfig: AuthRouteConfig[] = [
   createGuestRoute(Path.signup, <SignUp />),
   createPublicRoute(Path.checkEmail, <CheckEmailConfirmation />),
   createPublicRoute(Path.emailVerification, <EmailVerificationScreen />),
+  createPublicRoute(Path.verifyEmailToken, <EmailVerificationScreen />),
+  // Deprecated: links mailed before the token-only format (address in the path).
   createPublicRoute(Path.verifyEmail, <EmailVerificationScreen />),
   createPublicRoute(Path.verificationLinkExpired, <VerificationLinkExpired />),
   createPublicRoute(Path.registrationSuccess, <RegistrationSuccess />),
@@ -90,6 +96,8 @@ export const authCoreRouteConfig: AuthRouteConfig[] = [
 
   // --- Recovery ---
   createGuestRoute(Path.forgotPassword, <ForgotPassword />),
+  createGuestRoute(Path.resetPasswordToken, <ResetPassword />),
+  // Deprecated: links mailed before the token-only format (address in the path).
   createGuestRoute(Path.resetPassword, <ResetPassword />),
   createPublicRoute(Path.passwordResetSuccess, <PasswordResetSuccess />),
   createPublicRoute(Path.emailChangeSuccess, <EmailChangeSuccess />),

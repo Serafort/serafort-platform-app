@@ -7,8 +7,8 @@ import {
   horizontalLayoutClasses,
   layoutMenuTokens,
   getNavbarIconButtonHoverBg,
-  LayoutSwitcher,
 } from '@serafort/theme'
+import LayoutSwitcher from '../../components/LayoutSwitcher'
 import HorizontalNavToggle from '../../components/horizontal/NavToggle'
 import { useHorizontalNav } from '../contexts/horizontalNavContext'
 import LanguageDropdown from '../shared/LanguageDropdown'
@@ -19,13 +19,13 @@ import NavSearch from '../search'
 import UserDropdown from '../shared/UserDropdown'
 import Logo from '../shared/Logo'
 import RoleIndicator from '../../components/RoleIndicator'
-import { getSearchItems } from '@serafort/platform-core'
+import { useShellSearchItems } from '../../contexts/ShellAdapterContext'
 
 const NavbarContent = () => {
   const theme = useTheme()
   const { t } = useTranslation()
   const { isBreakpointReached } = useHorizontalNav()
-  const searchItems = getSearchItems()
+  const searchItems = useShellSearchItems()
 
   const shortcuts = React.useMemo(() => {
     return searchItems.slice(0, 6).map((item) => {

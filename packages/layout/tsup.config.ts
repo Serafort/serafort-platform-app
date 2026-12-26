@@ -1,7 +1,10 @@
 import { defineConfig } from 'tsup'
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: {
+    index: 'src/index.ts',
+    shell: 'src/shell.ts',
+  },
   format: ['esm', 'cjs'],
   dts: {
     compilerOptions: {
@@ -23,6 +26,5 @@ export default defineConfig({
     '@serafort/shared-types',
     '@serafort/platform-store',
     '@serafort/theme',
-    '@serafort/platform-core',
   ],
 })

@@ -93,3 +93,23 @@ describe("API_ENDPOINTS registry", () => {
     });
   });
 });
+
+describe("token-only verify-email / reset-password links", () => {
+  it("verifyEmail without a search string is the bare POST route (token goes in the body)", () => {
+    expect(API_ENDPOINTS.auth.verifyEmail()).toBe(
+      "/api/auth/verification/email/verify",
+    );
+    // The deprecated signed link still forwards its query string verbatim.
+    expect(API_ENDPOINTS.auth.verifyEmail("?email=a&signature=b")).toBe(
+      "/api/auth/verification/email/verify?email=a&signature=b",
+    );
+  });
+
+  it("never puts a token or an address in the verify-token / reset URLs", () => {
+    expect(API_ENDPOINTS.auth.verifyResetToken).toBe(
+      "/api/auth/reset-password/verify-token",
+    );
+    expect(API_ENDPOINTS.auth.resetPassword).toBe("/api/auth/reset-password");
+  });
+});
+

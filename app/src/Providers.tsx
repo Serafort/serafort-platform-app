@@ -31,6 +31,7 @@ import {
   getModules,
   useTenant,
   LayoutEngineProvider,
+  useSerafortPlatformShellAdapter,
 } from '@serafort/platform-core'
 import type { ChildrenType } from '@serafort/platform-core'
 import { TourProvider } from '@reactour/tour'
@@ -38,8 +39,14 @@ import { toast } from 'react-toastify'
 import common_us from './data/dictionaries/en.json'
 import common_fr from './data/dictionaries/fr.json'
 import common_ar from './data/dictionaries/ar.json'
-import { ThemeBridge, AppReactToastify } from '@serafort/layout'
-import { GlobalZIndexStyles, WidgetMarketplaceDrawer, WidgetInspectorDrawer } from '@serafort/theme'
+import {
+  ThemeBridge,
+  AppReactToastify,
+  ShellAdapterProvider,
+  WidgetMarketplaceDrawer,
+  WidgetInspectorDrawer,
+} from '@serafort/layout'
+import { GlobalZIndexStyles } from '@serafort/theme'
 
 import { ThemeEditor } from '@serafort/module-theme'
 import EntitlementListener from './EntitlementListener'
@@ -203,31 +210,38 @@ const GlobalThemeEditor = () => {
   return <ThemeEditor asDrawer onSave={handleSave} />
 }
 
+const SerafortPlatformShellBridge: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const adapter = useSerafortPlatformShellAdapter()
+  return <ShellAdapterProvider adapter={adapter}>{children}</ShellAdapterProvider>
+}
+
 const Providers: React.FC<ChildrenType> = ({ children }) => {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18next}>
         <TenantProvider>
-          <ThemeBridge>
-            <GlobalZIndexStyles />
-            <BrowserRouter>
-              <ForbiddenListener />
-              <EntitlementListener />
-              <NetworkSync />
-              <ThemedTourProvider>
-                <LayoutEngineProvider>{children}</LayoutEngineProvider>
-              </ThemedTourProvider>
-              <GlobalThemeEditor />
-              <WidgetMarketplaceDrawer />
-              <WidgetInspectorDrawer />
-            </BrowserRouter>
-            <AppReactToastify position={themeConfig.toastPosition} hideProgressBar />
-            {import.meta.env.DEV && (
-              <React.Suspense fallback={null}>
-                <ReactQueryDevtools initialIsOpen={false} />
-              </React.Suspense>
-            )}
-          </ThemeBridge>
+          <BrowserRouter>
+            <SerafortPlatformShellBridge>
+              <ThemeBridge>
+                <GlobalZIndexStyles />
+                <ForbiddenListener />
+                <EntitlementListener />
+                <NetworkSync />
+                <ThemedTourProvider>
+                  <LayoutEngineProvider>{children}</LayoutEngineProvider>
+                </ThemedTourProvider>
+                <GlobalThemeEditor />
+                <WidgetMarketplaceDrawer />
+                <WidgetInspectorDrawer />
+                <AppReactToastify position={themeConfig.toastPosition} hideProgressBar />
+                {import.meta.env.DEV && (
+                  <React.Suspense fallback={null}>
+                    <ReactQueryDevtools initialIsOpen={false} />
+                  </React.Suspense>
+                )}
+              </ThemeBridge>
+            </SerafortPlatformShellBridge>
+          </BrowserRouter>
         </TenantProvider>
       </I18nextProvider>
     </QueryClientProvider>

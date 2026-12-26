@@ -1,10 +1,14 @@
 import {
   apiClient,
   FetchResponse,
+  formatLoginChallengeProof,
   IForgetPassword,
   ILogin,
   IResetPassword,
   ISignup,
+  LOGIN_CHALLENGE_HEADER,
+  readLoginChallenge,
+  solveLoginChallenge,
 } from '@serafort/platform-core'
 
 import type {
@@ -54,6 +58,36 @@ export const handleLoginSuccess = async (userPayload: any) => {
   )
 }
 
+/**
+ * Posts the sign-in. While the backend sees a distributed password guess it answers a source it has not
+ * seen sign in to the account with 428 CHALLENGE_REQUIRED and a proof-of-work challenge; this solves it
+ * and repeats the same request once with the proof in LOGIN_CHALLENGE_HEADER. The repeat is not itself
+ * retried: a second refusal, or any other error, reaches the caller as it would have without a challenge.
+ */
+async function postLogin(
+  body: ILogin,
+  onVerifying?: (verifying: boolean) => void,
+): Promise<FetchResponse<TokenResponse>> {
+  try {
+    return await apiClient.post<TokenResponse>(ENDPOINTS.auth.login, body)
+  } catch (error) {
+    const challenge = readLoginChallenge(error)
+    if (!challenge) throw error
+
+    let solution: string
+    onVerifying?.(true)
+    try {
+      solution = await solveLoginChallenge(challenge)
+    } finally {
+      onVerifying?.(false)
+    }
+
+    return apiClient.post<TokenResponse>(ENDPOINTS.auth.login, body, {
+      headers: { [LOGIN_CHALLENGE_HEADER]: formatLoginChallengeProof(challenge, solution) },
+    })
+  }
+}
+
 const authService = {
   handleLoginSuccess,
   /**
@@ -98,9 +132,12 @@ const authService = {
     return response
   },
 
-  signin: async (body: ILogin): Promise<FetchResponse<TokenResponse>> => {
+  signin: async (
+    body: ILogin,
+    options: { onVerifying?: (verifying: boolean) => void } = {},
+  ): Promise<FetchResponse<TokenResponse>> => {
     try {
-      const response = await apiClient.post<TokenResponse>(ENDPOINTS.auth.login, body)
+      const response = await postLogin(body, options.onVerifying)
       const data: any = response?.data
       if (data) {
         const userId = String(data?.user?.id || data?.user?.userId || data?.userId || 'unknown')
@@ -197,8 +234,19 @@ const authService = {
     return apiClient.get<PasswordResetVerifyResponse>(ENDPOINTS.auth.verifyResetPassword(email, signature))
   },
 
-  verifyResetToken: (email: string, token: string): Promise<FetchResponse<PasswordResetVerifyResponse>> => {
-    return apiClient.post<PasswordResetVerifyResponse>(ENDPOINTS.auth.verifyResetToken, { email, token })
+  /**
+   * Check a reset token. The token alone identifies the account; `email` is
+   * sent only for links mailed before the token-only format, which still carry
+   * it in the path.
+   */
+  verifyResetToken: (
+    email: string | null | undefined,
+    token: string,
+  ): Promise<FetchResponse<PasswordResetVerifyResponse>> => {
+    return apiClient.post<PasswordResetVerifyResponse>(
+      ENDPOINTS.auth.verifyResetToken,
+      email ? { email, token } : { token },
+    )
   },
 
   appealBan: (email: string, reason: string): Promise<FetchResponse<MessageResponse>> => {
@@ -216,6 +264,17 @@ const authService = {
    */
   verifyEmail: (search: string): Promise<FetchResponse<EmailVerificationResult>> => {
     return apiClient.post<EmailVerificationResult>(ENDPOINTS.auth.verifyEmail(search))
+  },
+
+  /**
+   * Verify an email address from a token-only mailed link (`?token=`).
+   *
+   * The opaque token travels in the POST body, never in the request URL, and
+   * identifies the account by itself: the address is not sent and is not in
+   * the link. Links mailed before that change use `verifyEmail(search)` above.
+   */
+  verifyEmailToken: (token: string): Promise<FetchResponse<EmailVerificationResult>> => {
+    return apiClient.post<EmailVerificationResult>(ENDPOINTS.auth.verifyEmail(), { token })
   },
 
   /**
@@ -240,6 +299,17 @@ const authService = {
 
   resendVerification: (email: string): Promise<FetchResponse<MessageResponse>> => {
     return apiClient.post<MessageResponse>(ENDPOINTS.auth.resendVerification, { email })
+  },
+
+  /**
+   * Request a fresh verification link from an OUTDATED mailed link (the verify call answered
+   * `VERIFICATION_LINK_OUTDATED`). The old opaque token, still held only in memory by the screen,
+   * goes in the POST body and the server resolves the account from it, so the address is never
+   * typed, stored, logged or put in a URL. Answers the same generic success whatever the account's
+   * state; only an outdated-shape token causes a mail.
+   */
+  resendVerificationByToken: (token: string): Promise<FetchResponse<MessageResponse>> => {
+    return apiClient.post<MessageResponse>(ENDPOINTS.auth.resendVerification, { token })
   },
 
   /**

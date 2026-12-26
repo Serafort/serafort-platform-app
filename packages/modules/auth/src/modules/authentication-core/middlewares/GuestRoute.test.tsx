@@ -106,4 +106,10 @@ describe('GuestRoute', () => {
     const nav = screen.getByTestId('navigate')
     expect(nav.getAttribute('data-to')).toBe('/fallback')
   })
+
+  it('does not mutate layoutOverride (owned solely by LayoutRouteWrapper)', () => {
+    guard()
+    renderRoute({ layout: 'public' })
+    expect(mockUpdateLayoutOverride).not.toHaveBeenCalled()
+  })
 })

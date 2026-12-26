@@ -35,7 +35,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import {
   useWidgetInspectorStore,
   widgetInspectorStore,
-} from "../../store/widgetInspectorStore";
+} from "@serafort/theme";
 import { useAppStore } from "@serafort/platform-store";
 import { useShallow } from "zustand/shallow";
 import type { WidgetSpan, WidgetHeight } from "@serafort/shared-types";

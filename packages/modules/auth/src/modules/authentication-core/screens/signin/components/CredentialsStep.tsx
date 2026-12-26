@@ -38,6 +38,8 @@ interface CredentialsStepProps {
   isDiscovering: boolean
   isLoginPending: boolean
   isPasskeyPending: boolean
+  /** A proof-of-work challenge is being solved: the sign-in is proceeding, only slower than usual. */
+  isVerifyingConnection?: boolean
   isSubmitting?: boolean
   isValidating?: boolean
   isLocked?: boolean
@@ -57,6 +59,7 @@ export const CredentialsStep: React.FC<CredentialsStepProps> = ({
   isSsoProvider,
   isDiscovering,
   isLoginPending,
+  isVerifyingConnection = false,
   isPasskeyPending,
   isSubmitting = false,
   isValidating = false,
@@ -218,7 +221,9 @@ export const CredentialsStep: React.FC<CredentialsStepProps> = ({
                 isLoginPending || isDiscovering || isSubmitting
                   ? isDiscovering
                     ? t('signIn.checking', 'Checking...')
-                    : t('signIn.submitting', 'Signing In...')
+                    : isVerifyingConnection
+                      ? t('signIn.verifying', 'Verifying connection...')
+                      : t('signIn.submitting', 'Signing In...')
                   : isSsoProvider
                     ? t('signIn.continueSso', 'Continue with SSO')
                     : t('signIn.submit', 'Sign In')

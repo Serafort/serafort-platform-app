@@ -31,17 +31,13 @@ import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { globalWidgetRegistry } from "../../registry/WidgetRegistry";
-import { useAppStore } from "@serafort/platform-store";
-import { useShallow } from "zustand/shallow";
 import {
+  globalWidgetRegistry,
   widgetMarketplaceStore,
   useWidgetMarketplaceStore,
-} from "../../store/widgetMarketplaceStore";
-import { themeEditorStore } from "../../store/themeEditorStore";
-import { aiWidgetGeneratorService } from "../../services/aiWidgetGeneratorService";
-import { effectSurfaceBackground } from "../../utils/effectSurfaceCss";
-import {
+  themeEditorStore,
+  aiWidgetGeneratorService,
+  effectSurfaceBackground,
   CONTROL_HEIGHT,
   RADIUS,
   accentStrip,
@@ -52,8 +48,10 @@ import {
   primaryAction,
   sectionLabel,
   suggestionPill,
-} from "../../styles/panelStyles";
-import type { TenantThemeConfig } from "../../types";
+  type TenantThemeConfig,
+} from "@serafort/theme";
+import { useAppStore } from "@serafort/platform-store";
+import { useShallow } from "zustand/shallow";
 
 export interface WidgetCatalogItem {
   id: string;

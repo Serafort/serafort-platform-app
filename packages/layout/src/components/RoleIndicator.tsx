@@ -10,7 +10,7 @@ import { Chip, Tooltip, Box, Skeleton } from '@mui/material'
 import PersonOffIcon from '@mui/icons-material/PersonOff'
 import PersonIcon from '@mui/icons-material/Person'
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings'
-import { useAuth, useGuest } from '@serafort/platform-core'
+import { useShellAuth, useShellGuest } from '../contexts/ShellAdapterContext'
 import { useStateHydration } from '@serafort/platform-store'
 import { useTranslation } from 'react-i18next'
 
@@ -28,8 +28,8 @@ export const RoleIndicator: React.FC<RoleIndicatorProps> = ({
   sx,
 }) => {
   const { isHydrating } = useStateHydration()
-  const { isAuthenticated, isAdmin } = useAuth()
-  const { isGuest } = useGuest()
+  const { isAuthenticated, isAdmin } = useShellAuth()
+  const { isGuest } = useShellGuest()
   const { t } = useTranslation()
 
   if (isHydrating) {

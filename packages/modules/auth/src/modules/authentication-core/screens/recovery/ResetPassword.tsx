@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useForm, Controller, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -37,6 +37,7 @@ import {
 } from '../../components/shared/auth'
 import { ResetPasswordSchema, ResetPasswordSchemaType } from '../../utils/schema'
 import { useActionLock } from '../../hooks/useActionLock'
+import { useOneTimeLinkParams } from '../../hooks/useOneTimeLinkParams'
 import Path from '../path'
 
 const SUPPORT_EMAIL = 'support@serafort.com'
@@ -45,8 +46,14 @@ export default function ResetPassword() {
   const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const params = useParams<{ email?: string }>()
-  const [searchParams] = useSearchParams()
+  // The link's query string (token, signature) is captured once and removed
+  // from the address bar; everything below reads the captured copy.
+  const { params: searchParams } = useOneTimeLinkParams()
 
+  // Deprecated: links mailed before the token-only format carry the address in
+  // the path (`/auth/reset-password/:email`). Current links are
+  // `/auth/reset-password?token=...` and carry no address at all: the opaque
+  // token alone identifies the account, so `decodedEmail` is simply empty.
   const decodedEmail = useMemo(() => {
     const raw = params.email || searchParams.get('email') || ''
     if (!raw) return ''
@@ -84,7 +91,7 @@ export default function ResetPassword() {
     let isMounted = true
 
     async function verifySignature() {
-      if (!decodedEmail || (!signature && !tokenParam)) {
+      if (!tokenParam && (!decodedEmail || !signature)) {
         if (isMounted) {
           setLoading(false)
           setSignatureError(t('resetPassword.invalidLink', 'Invalid password reset link.'))
@@ -102,7 +109,7 @@ export default function ResetPassword() {
         // build a URL missing `token`, which the backend rejects as
         // 'Invalid password reset parameters.' every time this branch ran.
         const response: FetchResponse<PasswordResetVerifyResponse> = tokenParam
-          ? await authService.verifyResetToken(decodedEmail, tokenParam)
+          ? await authService.verifyResetToken(decodedEmail || undefined, tokenParam)
           : await authService.verifyResetPassword(decodedEmail, searchParams.toString())
 
         if (!isMounted) return
@@ -161,7 +168,8 @@ export default function ResetPassword() {
         setError(null)
         const payload: ResetPasswordRequest = {
           token: token || tokenParam || '',
-          email: decodedEmail,
+          // Only for a deprecated link that carried the address in its path.
+          ...(decodedEmail ? { email: decodedEmail } : {}),
           password: data.password,
           confirmPassword: data.confirmPassword,
         }

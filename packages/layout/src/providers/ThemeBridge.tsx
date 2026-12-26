@@ -3,7 +3,7 @@ import GlobalStyles from '@mui/material/GlobalStyles'
 import CssBaseline from '@mui/material/CssBaseline'
 import { ThemeProvider as MuiThemeProvider, StyledEngineProvider } from '@mui/material/styles'
 import { useSettings } from '@serafort/platform-store'
-import { useTenant } from '@serafort/platform-core'
+import { useShellTenant } from '../contexts/ShellAdapterContext'
 import {
   composeMuiThemeMemoized,
   TenantThemeProvider,
@@ -79,7 +79,7 @@ export const ThemeBridge = ({ children }: { children: React.ReactNode }) => {
     refetchTheme,
     updateTheme,
     saveTheme,
-  } = useTenant()
+  } = useShellTenant()
 
   const isEditing = useThemeEditorStore((s) => s.isEditing)
   const draftConfig = useThemeEditorStore((s) => s.draftConfig)
@@ -221,6 +221,7 @@ export const ThemeBridge = ({ children }: { children: React.ReactNode }) => {
 
   const handleUpdateTheme = useCallback(
     async (updates: any) => {
+      if (!updateTheme) return
       if (tenantConfig) {
         await updateTheme({ ...(tenantConfig as any), ...updates })
       } else {
@@ -232,6 +233,7 @@ export const ThemeBridge = ({ children }: { children: React.ReactNode }) => {
 
   const handleSaveTheme = useCallback(
     async (updatedConfig: any) => {
+      if (!saveTheme) return
       if (tenantConfig) {
         await saveTheme({ ...(tenantConfig as any), ...updatedConfig })
       } else {
@@ -247,9 +249,9 @@ export const ThemeBridge = ({ children }: { children: React.ReactNode }) => {
       <ThemeSettingsProvider settings={settings}>
         <TenantThemeProvider
           theme={activeConfig as any}
-          isLoading={isLoadingTheme}
-          error={errorTheme}
-          refetch={refetchTheme}
+          isLoading={Boolean(isLoadingTheme)}
+          error={errorTheme ?? null}
+          refetch={refetchTheme ?? (async () => {})}
           updateTheme={handleUpdateTheme}
           saveTheme={handleSaveTheme}
         >

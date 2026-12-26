@@ -1,7 +1,7 @@
 import React, { Suspense, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Backdrop, CircularProgress, Alert, Box, Button } from '@mui/material'
-import { Roles, useAppStore, type LayoutOverride } from '@serafort/platform-core'
+import { Roles, type LayoutOverride } from '@serafort/platform-core'
 import type { RouteLayout } from '@serafort/shared-types'
 import { useSessionGuard } from '../../session-manager/middlewares/useSessionGuard'
 import { Path } from '@auth/routes/path'
@@ -20,11 +20,9 @@ const AuthRoute = ({
   element,
   allowedRoles,
   requiresVerification = false,
-  layout = 'none',
 }: AuthRouteProps) => {
   const { isLoading, sessionError, isAuthenticated, user } = useSessionGuard()
   const location = useLocation()
-  const updateLayoutOverride = useAppStore((state) => state.updateLayoutOverride)
   const navigate = useNavigate()
 
   const isAdminSession = useCan('access', { type: 'admin_route' })
@@ -32,15 +30,6 @@ const AuthRoute = ({
     type: 'auth_route',
     attributes: { allowedRoles },
   })
-
-  React.useEffect(() => {
-    if (layout && layout !== 'none') {
-      updateLayoutOverride(layout as LayoutOverride)
-      return () => {
-        updateLayoutOverride('none')
-      }
-    }
-  }, [layout, updateLayoutOverride])
 
   if (isLoading) {
     return (

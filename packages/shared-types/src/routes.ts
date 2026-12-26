@@ -115,10 +115,16 @@ const widgetStudio = {
 /**
  * auth :: authentication-core -- sign in/up, recovery, verification, email change.
  *
- * `/auth/verify-email/:email` and `/auth/recovery/forgot-password` are the URLs
- * the Authentication service emails to users. Changing either requires the
- * matching change in `Authentication/app/listeners/account_listener.ts` and
- * `Authentication/app/controllers/scim/users_controller.ts`.
+ * `/auth/verify-email`, `/auth/reset-password` (both token-only, `?token=`) and
+ * `/auth/recovery/forgot-password` are the URLs the Authentication service
+ * emails to users. Changing any of them requires the matching change in
+ * `Authentication/packages/core-auth/app/listeners/account_listener.ts` and
+ * `Authentication/packages/core-auth/app/controllers/scim/users_controller.ts`.
+ *
+ * The emailed links carry NO email address: an address in a URL leaks into
+ * proxy/CDN access logs, browser history and `Referer`, and moving it to a
+ * query string would not change that. The opaque `?token=` alone identifies the
+ * account.
  */
 const authenticationCore = {
   // --- sign in ---
@@ -128,6 +134,13 @@ const authenticationCore = {
   signup: "/auth/sign-up",
   checkEmail: "/auth/verify-email-confirmation",
   emailVerification: "/auth/verification/email-sent",
+  /** Token-only link: `/auth/verify-email?token=...` (current emailed form). */
+  verifyEmailToken: "/auth/verify-email",
+  /**
+   * @deprecated Links mailed before the token-only format carry the address in
+   * the path. Kept registered (additive) until those 24h links can no longer
+   * be outstanding; new mail uses `verifyEmailToken`.
+   */
   verifyEmail: "/auth/verify-email/:email",
   verificationLinkExpired: "/auth/verification-link-expired",
   registrationSuccess: "/auth/registration-success",
@@ -136,6 +149,13 @@ const authenticationCore = {
 
   // --- password recovery ---
   forgotPassword: "/auth/recovery/forgot-password",
+  /** Token-only link: `/auth/reset-password?token=...` (current emailed form). */
+  resetPasswordToken: "/auth/reset-password",
+  /**
+   * @deprecated Links mailed before the token-only format carry the address in
+   * the path. Kept registered (additive) until those 1h links can no longer be
+   * outstanding; new mail uses `resetPasswordToken`.
+   */
   resetPassword: "/auth/reset-password/:email",
   passwordResetSuccess: "/auth/recovery/password-reset-success",
 

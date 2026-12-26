@@ -1,7 +1,10 @@
 import { defineConfig } from 'tsup'
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: {
+    index: 'src/index.ts',
+    tokens: 'src/tokens/index.ts',
+  },
   format: ['esm', 'cjs'],
   dts: {
     compilerOptions: {
@@ -24,6 +27,5 @@ export default defineConfig({
     'zustand',
     '@tanstack/react-query',
     '@serafort/shared-types',
-    '@serafort/platform-store',
   ],
 })

@@ -172,4 +172,10 @@ describe('AuthRoute', () => {
     renderRoute({ requiresVerification: true })
     expect(screen.getByText('Protected Content')).toBeTruthy()
   })
+
+  it('does not mutate layoutOverride (owned solely by LayoutRouteWrapper)', () => {
+    guard({ isAuthenticated: true, user: makeUser() })
+    renderRoute({ layout: 'vertical' as any })
+    expect(mockUpdateLayoutOverride).not.toHaveBeenCalled()
+  })
 })

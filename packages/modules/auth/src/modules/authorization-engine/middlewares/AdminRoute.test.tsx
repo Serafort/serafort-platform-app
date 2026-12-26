@@ -196,4 +196,10 @@ describe('AdminRoute', () => {
 
     expect(screen.getByText('Admin Content')).toBeTruthy()
   })
+
+  it('does not mutate layoutOverride (owned solely by LayoutRouteWrapper)', () => {
+    guard({ isAuthenticated: true, user: makeUser(100) })
+    renderRoute({ layout: 'admin' })
+    expect(mockUpdateLayoutOverride).not.toHaveBeenCalled()
+  })
 })

@@ -38,14 +38,22 @@ export interface ForgotPasswordRequestDTO {
 }
 
 export interface ResetPasswordRequestDTO {
-  email: string
+  /**
+   * Optional: the opaque reset token alone identifies the account (mailed links no longer carry the
+   * address). Sent only by links issued before the token-only format.
+   */
+  email?: string
   token: string
   password?: string
   newPassword?: string
 }
 
 export interface VerifyEmailRequestDTO {
-  email: string
+  /**
+   * Optional: the verification token alone identifies the account (mailed links no longer carry the
+   * address). When present it must match the token's payload.
+   */
+  email?: string
   token: string
 }
 

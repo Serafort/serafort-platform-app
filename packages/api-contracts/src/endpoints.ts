@@ -59,6 +59,12 @@ export const API_ENDPOINTS = {
      * signature against the request URL, so it identifies the address being
      * verified and cannot be rebuilt from parts or moved into the body without
      * breaking the signature.
+     *
+     * That is the DEPRECATED link form (address in the signed query, mailed
+     * before the token-only change; valid 24h). Current links are
+     * `/auth/verify-email?token=...` and carry no address: call with no
+     * `search` and POST `{ token }` in the body — the backend derives the
+     * account from the opaque token.
      */
     verifyEmail: (search?: string) =>
       `/api/auth/verification/email/verify${search ?? ""}`,
@@ -173,6 +179,16 @@ export const API_ENDPOINTS = {
         totp: "/api/v1/auth/mfa/totp/verify",
         /** `totp_controller.useRecoveryCode`. */
         recovery: "/api/auth/mfa/totp/recovery",
+        /**
+         * Passkey step-up (`api_v1_mfa_controller.passkeyStepUpOptions` / `passkeyStepUpVerify`), for a
+         * signed-in caller with at least one registered passkey. POST options (no body) returns WebAuthn
+         * authentication options (user verification required, the caller's own credentials only); POST
+         * verify with the browser's assertion JSON records the same per-session step-up as `totp`
+         * (`mfaMethod: 'passkey'`). Not a login: no token, session or cookie is issued.
+         * `MFA_REQUIRED` carries the options URL as `verifyUrl` when passkey is the only enrolled factor.
+         */
+        passkeyOptions: "/api/v1/auth/mfa/passkey/step-up/options",
+        passkeyVerify: "/api/v1/auth/mfa/passkey/step-up/verify",
       },
       sms: {
         verifyLogin: "/api/auth/mfa/sms/verify-login",
@@ -245,17 +261,6 @@ export const API_ENDPOINTS = {
     messages: "/api/v1/admin/contact-messages",
     updateMessageStatus: (id: string | number) =>
       `/api/v1/admin/contact-messages/${id}`,
-  },
-
-  automation: {
-    config: "/api/automation/config",
-    updateConfig: "/api/automation/config",
-    start: "/api/automation/start",
-    stop: "/api/automation/stop",
-    status: "/api/automation/status",
-    history: "/api/automation/history",
-    stats: "/api/automation/stats",
-    runNow: "/api/automation/run-now",
   },
 
   security: {
@@ -335,13 +340,40 @@ export const API_ENDPOINTS = {
       dataExports: (id: string | number) => `/api/v1/admin/users/${id}/data-exports`,
       requestDataExport: (id: string | number) =>
         `/api/v1/admin/users/${id}/data-exports`,
+      /**
+       * Admin-triggered password reset (POST `{ password? }`, answers a flat `{ message }`).
+       * Without `password` it issues the standard reset link and hands the mail to the outbox ("queued",
+       * not "delivered"; the same link supersedes any reset or welcome link already pending for the user).
+       * With `password` it sets it directly (same password policy as self-service reset; only for a user
+       * homed in the admin's organization) and signs the user out everywhere.
+       * Mutating admin request: needs a fresh step-up, which a TOTP proof or a user-verified passkey
+       * assertion records (`403 MFA_REQUIRED` with `verifyUrl` at the verify route of an enrolled factor and
+       * `factors` listing them, or `MFA_ENROLLMENT_REQUIRED` with no accepted second factor enrolled; SMS
+       * counts only if the deployment opts in). Other refusals: 403
+       * `E_TARGET_OUTRANKS_ACTOR` / `E_TARGET_NOT_HOMED_IN_TENANT`, 422 `E_USER_NOT_ACTIVE`, 429
+       * `E_RESET_COOLDOWN` (60s per target, with `Retry-After`).
+       */
+      resetPassword: (id: string | number) =>
+        `/api/v1/admin/users/${id}/reset-password`,
     },
     scim: {
       tokens: {
         index: "/api/v1/admin/scim/tokens",
         store: "/api/v1/admin/scim/tokens",
         destroy: (id: string | number) => `/api/v1/admin/scim/tokens/${id}`,
+        revoke: (id: string | number) => `/api/v1/admin/scim/tokens/${id}/revoke`,
       },
+      /** Feature-flagged (`scim`) and entitlement-gated (`allow_scim`): `GET` reads, `POST` saves. */
+      connectors: "/api/v1/admin/scim/connectors",
+    },
+    /**
+     * The flat SSO settings an organization saves (`GET`/`POST`). `admin.saml.config` is the fuller
+     * SAML editor; these share the `security_policies` row but not the shape.
+     */
+    sso: {
+      saml: "/api/v1/admin/sso/saml",
+      samlTest: "/api/v1/admin/sso/saml/test",
+      oidc: "/api/v1/admin/sso/oidc",
     },
     clients: {
       index: "/api/v1/admin/clients",
@@ -362,6 +394,8 @@ export const API_ENDPOINTS = {
       updateConfig: "/api/v1/admin/ssf",
       test: "/api/v1/admin/ssf/test",
       broadcast: "/api/v1/admin/ssf/broadcast",
+      /** Same handler as `broadcast`, kept for callers that post to `/events`. */
+      events: "/api/v1/admin/ssf/events",
       history: "/api/v1/admin/ssf/history",
     },
     jwks: {
@@ -381,9 +415,8 @@ export const API_ENDPOINTS = {
     },
     /**
      * Progressive Profiling rules (tenant-admin CRUD). Unlike `admin.webhooks`
-     * above, these are mounted only under `/api/v1` (tenant-scoped —
-     * `middleware.tenant()` applies at the route-group level), not the legacy
-     * `/api/admin/*` tree.
+     * above, these are tenant-scoped (`middleware.tenant()` applies at the
+     * route-group level).
      */
     profilingRules: {
       index: "/api/v1/admin/profiling-rules",
@@ -424,16 +457,11 @@ export const API_ENDPOINTS = {
         `/api/v1/admin/security/alerts/${id}/dismiss`,
     },
     /**
-     * SIEM alert rules and threat intelligence stay on `/api/admin/*` — the one
-     * place this registry does not prefer the `/api/v1` twin.
-     *
-     * Both v1 groups are mounted with `middleware.auth()` and no
-     * `middleware.admin()`, so any signed-in user can read and mutate them
-     * there; the legacy groups sit inside the `/api/admin` group that does
-     * apply `admin()`. The v1 handlers are one-line delegations to the legacy
-     * ones, so the responses are identical and only the gate differs.
-     *
-     * Move these back to v1 once the backend routes carry `admin()`.
+     * SIEM alert rules. PLANNED, NOT BUILT: the backend removed
+     * `AlertRulesController` with the legacy `/api/admin` tree and has no
+     * replacement, so these paths answer 404. They are listed in
+     * `PLANNED_NOT_BUILT` in `endpoints.routes.test.ts`. Re-point them at a
+     * `/api/v1/admin/alert-rules` route once one exists.
      */
     alertRules: {
       index: "/api/admin/alert-rules",
@@ -450,6 +478,29 @@ export const API_ENDPOINTS = {
       lookupDomain: (domain: string) =>
         `/api/v1/admin/threat-intel/domain/${domain}`,
     },
+    /**
+     * Calls agents staged for human approval (served by `agent-service`).
+     * `slackChannel` / `setSlackChannel` sit before `:id` on the backend, so
+     * "slack-channel" is never read as an approval id.
+     */
+    agentApprovals: {
+      index: "/api/v1/admin/agent-approvals",
+      byId: (id: string) => `/api/v1/admin/agent-approvals/${id}`,
+      approve: (id: string) => `/api/v1/admin/agent-approvals/${id}/approve`,
+      deny: (id: string) => `/api/v1/admin/agent-approvals/${id}/deny`,
+      passkeyChallenge: (id: string) =>
+        `/api/v1/admin/agent-approvals/${id}/passkey-challenge`,
+      slackChannel: "/api/v1/admin/agent-approvals/slack-channel",
+      setSlackChannel: "/api/v1/admin/agent-approvals/slack-channel",
+    },
+    /** Agent inventory (with quarantine) and the FinOps view (`agent-service`). */
+    agents: {
+      inventory: "/api/v1/admin/agent-inventory",
+      scanInventory: "/api/v1/admin/agent-inventory/scan",
+      quarantine: (id: string) =>
+        `/api/v1/admin/agent-inventory/${id}/quarantine`,
+      finops: "/api/v1/admin/agent-finops",
+    },
   },
 
   rbac: {
@@ -461,16 +512,15 @@ export const API_ENDPOINTS = {
       list: "/api/v1/admin/permissions",
     },
     accessPolicies: "/api/v1/admin/rbac/access-policies",
+    /** `GET` reads, `PUT` updates, `DELETE` removes one policy. */
+    accessPolicyById: (id: string | number) => `/api/v1/admin/rbac/access-policies/${id}`,
     /**
      * The policy engine behind the access-policy canvas: turn a policy graph
      * into a rule set and back, try it against a scenario, and read the
      * defaults.
      *
-     * These stay on `/api/admin` rather than the `/api/v1/admin` twins for a
-     * sharper reason than the rest of the admin tree: the legacy mount gates
-     * them with `mfa()` step-up plus `requirePermission('org:manage')`, and the
-     * v1 mount reaches the identical controller with `admin()` alone. Calling
-     * v1 here would route policy mutation around the step-up prompt.
+     * The legacy `/api/admin` mount that gated these with `mfa()` step-up is
+     * gone; the v1 routes carry `auth()` + `admin()` only.
      */
     policies: {
       simulate: "/api/v1/admin/rbac/policies/simulate",
@@ -519,12 +569,6 @@ export const API_ENDPOINTS = {
        */
       scan: "/api/v1/access-control/scan",
     },
-  },
-
-  civilRegistry: {
-    certificates: (orgId: string | number) =>
-      `/api/v1/organizations/${orgId}/civil-registry/certificates`,
-    search: "/api/admin/civil-registry/search",
   },
 
   blockchain: {
@@ -607,17 +651,6 @@ export const API_QUERY_KEYS = {
   contact: {
     all: ["contact"] as const,
     messages: ["contact", "messages"] as const,
-  },
-  automation: {
-    all: ["automation"] as const,
-    config: ["automation", "config"] as const,
-    status: ["automation", "status"] as const,
-    history: (params?: string) =>
-      params
-        ? (["automation", "history", params] as const)
-        : (["automation", "history"] as const),
-    stats: ["automation", "stats"] as const,
-    logs: (params: string) => ["automation", "logs", params] as const,
   },
   notifications: {
     all: ["notifications"] as const,

@@ -25,12 +25,14 @@ import Refresh from "@mui/icons-material/Refresh";
 import RestartAlt from "@mui/icons-material/RestartAlt";
 import Settings from "@mui/icons-material/Settings";
 import ViewColumn from "@mui/icons-material/ViewColumn";
-import ErrorBoundary from "../ui/ErrorBoundary";
-import { widgetInspectorStore } from "../../store/widgetInspectorStore";
+import {
+  ErrorBoundary,
+  widgetInspectorStore,
+  globalWidgetRegistry,
+  useResizeObserver,
+  ContainerSizeProvider,
+} from "@serafort/theme";
 import { useTranslation } from "react-i18next";
-import { globalWidgetRegistry } from "../../registry/WidgetRegistry";
-import { useResizeObserver } from "../../hooks/useResizeObserver";
-import { ContainerSizeProvider } from "../../contexts/ContainerSizeContext";
 import { useAppStore, DEFAULT_SLOT_SIZE } from "@serafort/platform-store";
 import { useShallow } from "zustand/shallow";
 import type {

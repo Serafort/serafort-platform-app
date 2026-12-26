@@ -1,12 +1,12 @@
 import React from 'react'
 import { Avatar, Box, Typography } from '@mui/material'
-import { useAuth } from '@serafort/platform-core'
+import { useShellAuth } from '../../contexts/ShellAdapterContext'
 
 /**
  * Shared component for displaying authenticated user profile
  */
 export const AuthProfile: React.FC = () => {
-  const { user } = useAuth()
+  const { user } = useShellAuth()
 
   if (!user) return null
 

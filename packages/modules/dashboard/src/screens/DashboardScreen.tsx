@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { Alert, Box, Container, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { WidgetCanvas, CustomModeFab } from "@serafort/theme";
+import { WidgetCanvas, CustomModeFab } from "@serafort/layout";
 import { useLayoutEngineContext } from "@serafort/platform-core";
 import { useAppStore, type AppStore } from "@serafort/platform-store";
 import { useShallow } from "zustand/shallow";

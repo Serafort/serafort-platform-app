@@ -22,7 +22,7 @@ import MenuIcon from '@mui/icons-material/Menu'
 import SearchIcon from '@mui/icons-material/Search'
 import { AuthButtons, AuthProfile } from '../../../components/auth'
 import { isObjectEmpty, AppPaths } from '@serafort/shared-types'
-import { useAuth, useNavigationMenu } from '@serafort/platform-core'
+import { useShellAuth, useShellNav } from '../../../contexts/ShellAdapterContext'
 import { Logo, ModeDropdown } from '../../shared'
 import {
   navbarTokens,
@@ -127,10 +127,10 @@ export default function NavBar() {
   const theme: Theme = useTheme()
   const navigate = useNavigate()
   const location = useLocation()
-  const { user } = useAuth()
+  const { user } = useShellAuth()
 
   // Fetch dynamic navigation links
-  const pages = useNavigationMenu('public')
+  const pages = useShellNav('public')
   const [anchorElNav, setAnchorElNav] = React.useState<null | HTMLElement>(null)
 
   const translateLabel = (label?: string) => {

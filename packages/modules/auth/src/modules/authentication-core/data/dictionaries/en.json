@@ -275,7 +275,11 @@
     "failedDescription": "We couldn't verify your email. The link may be invalid or expired.",
     "newLinkSent": "A new verification link has been sent to your email.",
     "newLinkError": "Failed to send new link. Please try again later.",
-    "sending": "Sending..."
+    "sending": "Sending...",
+    "outdatedHeading": "This link is outdated",
+    "outdatedDescription": "This verification link was sent before a security update and can no longer be used. We can send you a fresh one right away.",
+    "resendVerification": "Resend verification email",
+    "resendCooldown": "Resend in {{count}}s"
   },
   "forgotPassword": {
     "backToSignIn": "Back to sign in",
@@ -360,7 +364,8 @@
     "submit": "Sign In",
     "submitting": "Signing In...",
     "subtitle": "Please enter your details to sign in",
-    "title": "Welcome back"
+    "title": "Welcome back",
+    "verifying": "Verifying connection..."
   },
   "signUp": {
     "alreadyHaveAccount": "Already have an account?",

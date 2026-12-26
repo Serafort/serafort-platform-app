@@ -401,6 +401,10 @@ export const API_CONTRACTS = {
       id: "auth.verifyEmail",
       method: "POST",
       resolve: (search?: string) => ENDPOINTS.auth.verifyEmail(search),
+      // Token-only links post `{ token }` in the body (the address is derived
+      // server-side). Links mailed before that change carry their signed query
+      // string instead (`search`) and no body.
+      request: contractType<{ token?: string }>(),
       response: contractType<
         ApiResponse<{
           message: string;
@@ -413,7 +417,9 @@ export const API_CONTRACTS = {
       id: "auth.resendVerification",
       method: "POST",
       resolve: () => ENDPOINTS.auth.resendVerification,
-      request: contractType<{ email: string }>(),
+      // Send `email`, or `token` (the old token of a link the verify call answered with code
+      // VERIFICATION_LINK_OUTDATED, so the address is never handled client-side).
+      request: contractType<{ email?: string; token?: string }>(),
       response:
         contractType<ApiResponse<{ message: string; success: boolean }>>(),
     }),
@@ -483,9 +489,12 @@ export const API_CONTRACTS = {
       id: "auth.verifyResetToken",
       method: "POST",
       resolve: () => ENDPOINTS.auth.verifyResetToken,
-      request: contractType<{ email: string; token: string }>(),
+      // `email` is only sent for links mailed before the token-only format;
+      // the token alone identifies the account, and the reply echoes `email`
+      // back only when the caller supplied it.
+      request: contractType<{ email?: string; token: string }>(),
       response:
-        contractType<ApiResponse<{ valid: boolean; email: string }>>(),
+        contractType<ApiResponse<{ valid: boolean; email?: string }>>(),
     }),
     oidcInteraction: {
       get: defineEndpoint({

@@ -61,6 +61,13 @@ export type {
 };
 export { DEFAULT_SLOT_SIZE };
 export {
+  createBasePlatformStore,
+  createSecureStorage,
+  type BasePlatformStore,
+  type BasePlatformStoreConfig,
+  type SecureStorageOptions,
+} from "./createBasePlatformStore";
+export {
   SETTINGS_COOKIE_NAME,
   readSettingsCookie,
   writeSettingsCookie,

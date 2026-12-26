@@ -16,7 +16,7 @@ import Settings from '@mui/icons-material/Settings'
 import Dashboard from '@mui/icons-material/Dashboard'
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '@serafort/platform-core'
+import { useShellAuth } from '../contexts/ShellAdapterContext'
 import { useAppStore } from '@serafort/platform-store'
 import { AppPaths, UNIMPLEMENTED_PATHS, resolveDynamicPath } from '@serafort/shared-types'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +25,7 @@ import { useSignOut } from '../hooks/useSignOut'
 export const UserMenu: React.FC = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user } = useShellAuth()
   const navItems = useAppStore((state) => state.navItems)
   const { signOut, isSigningOut } = useSignOut({
     onSuccess: () => {

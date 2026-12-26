@@ -67,28 +67,17 @@ const GuardFallback: React.FC = () => (
 export const DefaultAuthRouteGuard: React.FC<AuthRouteGuardProps> = ({
   element,
   allowedRoles,
-  layout = 'none',
 }) => {
   const { t } = useTranslation()
   const hasHydrated = useHasHydrated()
   const user = useAppStore((state) => state.user)
   const isAuthenticated = useAppStore((state) => state.isAuthenticated)
   const location = useLocation()
-  const updateLayoutOverride = useAppStore((state) => state.updateLayoutOverride)
 
   const hasAllowedRoleAccess = useCan('access', {
     type: 'auth_route',
     attributes: { allowedRoles },
   })
-
-  React.useEffect(() => {
-    if (layout && layout !== 'none') {
-      updateLayoutOverride(layout as LayoutOverride)
-      return () => {
-        updateLayoutOverride('none')
-      }
-    }
-  }, [layout, updateLayoutOverride])
 
   if (!hasHydrated) {
     return <GuardFallback />
@@ -130,20 +119,11 @@ export const DefaultAuthRouteGuard: React.FC<AuthRouteGuardProps> = ({
 export const DefaultGuestRouteGuard: React.FC<GuestRouteGuardProps> = ({
   element,
   redirectTo = AppPaths.dashboard.dashboard,
-  layout = 'none',
 }) => {
   const hasHydrated = useHasHydrated()
   const user = useAppStore((state) => state.user)
   const isAuthenticated = useAppStore((state) => state.isAuthenticated)
   const location = useLocation()
-  const updateLayoutOverride = useAppStore((state) => state.updateLayoutOverride)
-
-  React.useEffect(() => {
-    if (layout !== 'none') {
-      updateLayoutOverride(layout)
-      return () => updateLayoutOverride('none')
-    }
-  }, [layout, updateLayoutOverride])
 
   if (!hasHydrated) {
     return <GuardFallback />

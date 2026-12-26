@@ -26,7 +26,7 @@ import {
   dropdownTokens,
   getTenantThemeEffects,
 } from '@serafort/theme'
-import { useTenant } from '@serafort/platform-core'
+import { useShellTenant } from '../../contexts/ShellAdapterContext'
 import { useTranslation } from 'react-i18next'
 import { buildLayoutSurfaceEffect } from '../../utils/buildLayoutSurfaceEffect'
 
@@ -37,7 +37,7 @@ const ModeDropdown = () => {
   const { settings, updateSettings } = useSettings()
   const { t } = useTranslation()
 
-  const { theme: tenantTheme } = useTenant()
+  const { theme: tenantTheme } = useShellTenant()
 
   const handleOpenThemeBuilder = () => {
     handleClose()
