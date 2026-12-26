@@ -283,3 +283,90 @@ jobs:
             --generate-notes \
             ${prerelease} \
             release/*.tar.gz release/*.SHA256SUMS release/*.manifest.json
+
+  # ── 4. Build and push immutable nginx image to GHCR ────────────────────────
+  docker-publish:
+    name: publish image (${{ needs.package.outputs.version }})
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'production' }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=${{ needs.package.outputs.version }}
+            type=raw,value=prod-latest
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VITE_API_URL=${{ vars.VITE_API_URL }}
+            VITE_API_PREFIX=${{ vars.VITE_API_PREFIX || '/api' }}
+            VITE_API_VERSION=${{ vars.VITE_API_VERSION || 'v1' }}
+            VITE_API_TIMEOUT=${{ vars.VITE_API_TIMEOUT || '15000' }}
+            VITE_APP_NAME=${{ vars.VITE_APP_NAME || 'Serafort' }}
+            VITE_APP_DESCRIPTION=${{ vars.VITE_APP_DESCRIPTION || 'TrustKey Platform' }}
+            VITE_APP_VERSION=${{ needs.package.outputs.version }}
+            VITE_TENANT_ID=${{ vars.VITE_TENANT_ID || 'default' }}
+            VITE_STORAGE_ENCRYPTION_KEY=${{ secrets.VITE_STORAGE_ENCRYPTION_KEY }}
+            VITE_SENTRY_DSN=${{ secrets.VITE_SENTRY_DSN }}
+            VITE_SENTRY_ENVIRONMENT=${{ vars.VITE_SENTRY_ENVIRONMENT || inputs.environment || 'production' }}
+            VITE_SENTRY_TRACES_SAMPLE_RATE=${{ vars.VITE_SENTRY_TRACES_SAMPLE_RATE || '0.1' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ── 5. Deploy release image to vcn-serafort over SSH ───────────────────────
+  deploy-oci:
+    name: deploy to vcn-serafort
+    needs: [package, docker-publish]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Install SSH key
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.OCI_SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H 147.5.207.42 >> ~/.ssh/known_hosts
+
+      - name: Deploy release tag to vcn-serafort
+        env:
+          IMAGE_TAG: ${{ needs.package.outputs.version }}
+        run: |
+          ssh opc@147.5.207.42 "
+            set -euo pipefail
+            sed -i 's/^AUTH_UI_TAG=.*/AUTH_UI_TAG=${IMAGE_TAG}/' /opt/serafort/release.env
+            docker compose --env-file /opt/serafort/release.env -f /opt/serafort/docker-compose.release.yml pull serafort-auth-ui
+            docker compose --env-file /opt/serafort/release.env -f /opt/serafort/docker-compose.release.yml up -d --no-deps serafort-auth-ui
+            curl -fsS --retry 15 --retry-delay 2 http://127.0.0.1:5173/health >/dev/null
+          "
