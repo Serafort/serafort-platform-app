@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import type { Breadcrumb, ErrorEvent, TransactionEvent } from '@sentry/react'
-import { scrubUrl, scrubBreadcrumb, scrubEvent, scrubTransaction } from './sentryScrub'
+import type { Breadcrumb, ErrorEvent } from '@sentry/react'
+import {
+  scrubUrl,
+  scrubBreadcrumb,
+  scrubEvent,
+  scrubTransaction,
+  type TransactionEvent,
+} from './sentryScrub'
 
 describe('scrubUrl', () => {
   it('removes a lone token and drops the dangling "?"', () => {

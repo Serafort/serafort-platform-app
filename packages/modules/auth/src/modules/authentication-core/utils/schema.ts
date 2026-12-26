@@ -150,7 +150,7 @@ export const ChangePhoneSchema = z.object({
 
 export const DeactivateAccountSchema = z.object({
   desactivate: z.literal(true, {
-    errorMap: () => ({ message: 'You must confirm account deactivation' }),
+    error: 'You must confirm account deactivation',
   }),
 })
 

@@ -37,7 +37,7 @@ describe('accessControlService — cards', () => {
 
     await accessControlService.listCards(ORG)
 
-    expect(apiClient.get).toHaveBeenCalledWith('/api/admin/organizations/42/nfc/cards')
+    expect(apiClient.get).toHaveBeenCalledWith('/api/v1/admin/organizations/42/nfc/cards')
   })
 
   it('passes search and status through the query string', async () => {
@@ -46,7 +46,7 @@ describe('accessControlService — cards', () => {
     await accessControlService.listCards(ORG, { page: 2, limit: 20, search: '04A2', status: 'active' })
 
     expect(apiClient.get).toHaveBeenCalledWith(
-      '/api/admin/organizations/42/nfc/cards?page=2&limit=20&search=04A2&status=active',
+      '/api/v1/admin/organizations/42/nfc/cards?page=2&limit=20&search=04A2&status=active',
     )
   })
 
@@ -58,7 +58,7 @@ describe('accessControlService — cards', () => {
 
     await accessControlService.registerCard(ORG, { uid: '  04:a2:2f  ', userId: 7 })
 
-    expect(apiClient.post).toHaveBeenCalledWith('/api/admin/organizations/42/nfc/cards', {
+    expect(apiClient.post).toHaveBeenCalledWith('/api/v1/admin/organizations/42/nfc/cards', {
       uid: '04:A2:2F',
       userId: 7,
     })
@@ -71,7 +71,7 @@ describe('accessControlService — cards', () => {
     await accessControlService.updateCardStatus(ORG, 9, 'revoked')
 
     expect(apiClient.patch).toHaveBeenCalledWith(
-      '/api/admin/organizations/42/nfc/cards/9/status',
+      '/api/v1/admin/organizations/42/nfc/cards/9/status',
       { status: 'revoked' },
     )
     expect(apiClient.delete).not.toHaveBeenCalled()
@@ -89,7 +89,7 @@ describe('accessControlService — access points', () => {
     await accessControlService.regenerateAccessPointToken(ORG, 3)
 
     expect(apiClient.post).toHaveBeenCalledWith(
-      '/api/admin/organizations/42/nfc/access-points/3/regenerate-token',
+      '/api/v1/admin/organizations/42/nfc/access-points/3/regenerate-token',
     )
   })
 
@@ -99,7 +99,7 @@ describe('accessControlService — access points', () => {
     await accessControlService.updateAccessPoint(ORG, 3, { status: 'inactive' })
 
     expect(apiClient.patch).toHaveBeenCalledWith(
-      '/api/admin/organizations/42/nfc/access-points/3',
+      '/api/v1/admin/organizations/42/nfc/access-points/3',
       { status: 'inactive' },
     )
   })
@@ -118,7 +118,7 @@ describe('accessControlService — logs', () => {
     await accessControlService.listLogs(ORG, { accessPointId: 5, status: 'denied' })
 
     expect(apiClient.get).toHaveBeenCalledWith(
-      '/api/admin/organizations/42/nfc/logs?status=denied&access_point_id=5',
+      '/api/v1/admin/organizations/42/nfc/logs?status=denied&access_point_id=5',
     )
   })
 
@@ -127,6 +127,6 @@ describe('accessControlService — logs', () => {
 
     await accessControlService.listLogs(ORG, { page: 1, status: undefined, direction: undefined })
 
-    expect(apiClient.get).toHaveBeenCalledWith('/api/admin/organizations/42/nfc/logs?page=1')
+    expect(apiClient.get).toHaveBeenCalledWith('/api/v1/admin/organizations/42/nfc/logs?page=1')
   })
 })

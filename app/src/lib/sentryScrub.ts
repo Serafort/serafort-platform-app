@@ -9,7 +9,9 @@
  * Pure functions with no Sentry runtime dependency apart from types, so they
  * are unit-testable in isolation.
  */
-import type { Breadcrumb, ErrorEvent, TransactionEvent } from '@sentry/react'
+import type { Breadcrumb, BrowserOptions, ErrorEvent } from '@sentry/react'
+
+export type TransactionEvent = Parameters<NonNullable<BrowserOptions['beforeSendTransaction']>>[0]
 
 /** Query parameters that are credentials and must never reach telemetry. */
 export const SENSITIVE_QUERY_PARAMS: readonly string[] = ['token', 'signature']
