@@ -36,11 +36,11 @@ import People from '@mui/icons-material/People'
 import DesktopWindows from '@mui/icons-material/DesktopWindows'
 import Settings from '@mui/icons-material/Settings'
 import LinkIcon from '@mui/icons-material/Link'
-import { useSettings } from '@cap/platform-store'
+import { useSettings } from '@serafort/platform-store'
 import { buildLayoutSurfaceEffect } from '../../utils/buildLayoutSurfaceEffect'
-import { themeConfig, zIndexScale, dropdownTokens, getTenantThemeEffects } from '@cap/theme'
-import { i18n as i18nConfig } from '@cap/shared-types'
-import { getSearchItems } from '@cap/platform-core'
+import { themeConfig, zIndexScale, dropdownTokens, getTenantThemeEffects } from '@serafort/theme'
+import { i18n as i18nConfig } from '@serafort/shared-types'
+import { useShellSearchItems } from '../../contexts/ShellAdapterContext'
 
 export type ShortcutsType = {
   url: string
@@ -100,7 +100,7 @@ const ShortcutsDropdown = ({ shortcuts }: { shortcuts: ShortcutsType[] }) => {
     return [...addedShortcuts, ...shortcuts]
   }, [addedShortcuts, shortcuts])
 
-  const searchItems = useMemo(() => getSearchItems(), [])
+  const searchItems = useShellSearchItems()
 
   // Hooks
   const hidden = useMediaQuery((theme: Theme) => theme.breakpoints.down('lg'))

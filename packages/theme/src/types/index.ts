@@ -1,4 +1,4 @@
-import type { Layout } from "@cap/shared-types";
+import type { Layout } from "@serafort/shared-types";
 import type { PrimitiveTokens } from "./designTokens";
 import type { EffectConfig } from "./effects";
 import { DEFAULT_EFFECT_CONFIG } from "./effects";
@@ -24,7 +24,7 @@ import type { SearchTokens } from "../assets/themes/definitions/searchTokens";
 import type { DropdownTokens } from "../assets/themes/definitions/dropdownTokens";
 
 // Styled component prop types are re-exported from './styled' module
-// Import them from '@cap/theme' or './styled' directly
+// Import them from '@serafort/theme' or './styled' directly
 // The styledProps.ts file is kept for documentation and internal use
 
 export interface TenantThemeConfig {

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
-import { useAppStore } from '@cap/platform-store'
-import type { NavItemConfig } from '@cap/shared-types'
+import { useAppStore } from '@serafort/platform-store'
+import type { NavItemConfig } from '@serafort/shared-types'
 import { useTranslation } from 'react-i18next'
 
 export type IMenu = {

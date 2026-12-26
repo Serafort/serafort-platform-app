@@ -1,7 +1,7 @@
 import React from 'react'
 import i18next from 'i18next'
-import { useAppStore, type AppStore } from '@cap/platform-store'
-import { RouteLayoutEnum, type RouteLayout } from '@cap/shared-types'
+import { useAppStore, type AppStore } from '@serafort/platform-store'
+import { RouteLayoutEnum, type RouteLayout } from '@serafort/shared-types'
 
 export interface LayoutRouteWrapperProps {
   element?: React.ReactNode
@@ -11,22 +11,24 @@ export interface LayoutRouteWrapperProps {
 }
 
 /**
- * Wraps a route element and syncs the layoutOverride Zustand slice based on
- * the layout value declared in AuthRouteConfig.
+ * Sole owner of the `layoutOverride` Zustand slice for every route.
  *
- * Admin routes do NOT need to set layoutOverride here — AdminRoute.tsx handles
- * that directly (it calls updateLayoutOverride('admin') in a useEffect).
- * This wrapper handles non-default layout overrides like 'noLayout'.
+ * Route guards (`AuthRoute`, `GuestRoute`, `AdminRoute`) must NOT mutate
+ * `layoutOverride` directly — pass `layout` explicitly on every route config
+ * so this wrapper sets and cleans up the override deterministically on mount/unmount.
  */
 export const LayoutRouteWrapper: React.FC<LayoutRouteWrapperProps> = ({
   element,
   children,
-  layout = RouteLayoutEnum.PUBLIC,
+  layout,
   label,
 }) => {
   const updateLayoutOverride = useAppStore((state: AppStore) => state.updateLayoutOverride)
 
   React.useEffect(() => {
+    if (!layout && typeof process !== 'undefined' && process.env?.NODE_ENV !== 'production') {
+      console.warn('[LayoutRouteWrapper] Route mounted without explicit `layout`; defaulting to "public".')
+    }
     const effectiveLayout =
       !layout || layout === RouteLayoutEnum.NONE
         ? RouteLayoutEnum.PUBLIC

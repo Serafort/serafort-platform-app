@@ -32,8 +32,13 @@ import { StepUpActionMetadata } from '../hooks/useStepUpAuth'
 export interface StepUpAuthDialogProps {
   open: boolean
   onClose: () => void
-  onVerifyBiometric: () => Promise<any>
-  onVerifyTotp: (code: string) => Promise<any>
+  /**
+   * Omit it to offer the authenticator code only. A caller that needs the server's step-up gate satisfied must
+   * omit it: a passkey assertion does not promote the session on the server (see `mfaService.stepUp.verifyBiometric`),
+   * so offering it there would accept the user's touch and then be refused again.
+   */
+  onVerifyBiometric?: () => Promise<unknown>
+  onVerifyTotp: (code: string) => Promise<unknown>
   isVerifying?: boolean
   error?: string | null
   metadata?: StepUpActionMetadata | null
@@ -50,11 +55,15 @@ export const StepUpAuthDialog: React.FC<StepUpAuthDialogProps> = ({
 }) => {
   const { t } = useTranslation('auth')
   const theme = useTheme()
-  const [tab, setTab] = useState<'biometric' | 'totp'>('biometric')
+  const biometricAvailable = Boolean(onVerifyBiometric)
+  const [selectedTab, setTab] = useState<'biometric' | 'totp'>(biometricAvailable ? 'biometric' : 'totp')
+  // Without a passkey handler there is one way in, whatever was selected before.
+  const tab = biometricAvailable ? selectedTab : 'totp'
   const [totpCode, setTotpCode] = useState('')
   const [isBiometricPromptActive, setIsBiometricPromptActive] = useState(false)
 
   const handleBiometricClick = async () => {
+    if (!onVerifyBiometric) return
     setIsBiometricPromptActive(true)
     try {
       await onVerifyBiometric()
@@ -148,10 +157,15 @@ export const StepUpAuthDialog: React.FC<StepUpAuthDialogProps> = ({
       <DialogContent sx={{ p: 3, pt: 1, textAlign: 'center' }}>
         <Typography variant='body2' color='text.secondary' sx={{ mb: 2.5, lineHeight: 1.5 }}>
           {metadata?.actionDescription ||
-            t(
-              'mfa.stepUpDesc',
-              'To protect your tenant data, please verify your identity using WebAuthn biometrics, a security key, or your authenticator app.',
-            )}
+            (biometricAvailable
+              ? t(
+                  'mfa.stepUpDesc',
+                  'To protect your tenant data, please verify your identity using WebAuthn biometrics, a security key, or your authenticator app.',
+                )
+              : t(
+                  'mfa.stepUpDescTotp',
+                  'To protect your tenant data, please confirm it is you with a code from your authenticator app.',
+                ))}
         </Typography>
 
         {error && (
@@ -170,36 +184,38 @@ export const StepUpAuthDialog: React.FC<StepUpAuthDialogProps> = ({
           </Alert>
         )}
 
-        <Tabs
-          value={tab}
-          onChange={(_e, v) => setTab(v)}
-          variant='fullWidth'
-          sx={{
-            mb: 3,
-            minHeight: 44,
-            borderBottom: 1,
-            borderColor: 'divider',
-            '& .MuiTab-root': {
+        {biometricAvailable && (
+          <Tabs
+            value={tab}
+            onChange={(_e, v) => setTab(v)}
+            variant='fullWidth'
+            sx={{
+              mb: 3,
               minHeight: 44,
-              textTransform: 'none',
-              fontWeight: 700,
-              fontSize: '0.875rem',
-            },
-          }}
-        >
-          <Tab
-            icon={<Fingerprint fontSize='small' />}
-            iconPosition='start'
-            label={t('mfa.biometricPasskey', 'Passkey / Biometric')}
-            value='biometric'
-          />
-          <Tab
-            icon={<VpnKey fontSize='small' />}
-            iconPosition='start'
-            label={t('mfa.totpCode', 'Authenticator Code')}
-            value='totp'
-          />
-        </Tabs>
+              borderBottom: 1,
+              borderColor: 'divider',
+              '& .MuiTab-root': {
+                minHeight: 44,
+                textTransform: 'none',
+                fontWeight: 700,
+                fontSize: '0.875rem',
+              },
+            }}
+          >
+            <Tab
+              icon={<Fingerprint fontSize='small' />}
+              iconPosition='start'
+              label={t('mfa.biometricPasskey', 'Passkey / Biometric')}
+              value='biometric'
+            />
+            <Tab
+              icon={<VpnKey fontSize='small' />}
+              iconPosition='start'
+              label={t('mfa.totpCode', 'Authenticator Code')}
+              value='totp'
+            />
+          </Tabs>
+        )}
 
         {tab === 'biometric' ? (
           <Box sx={{ py: 1 }}>
@@ -290,7 +306,8 @@ export const StepUpAuthDialog: React.FC<StepUpAuthDialogProps> = ({
                 onChange={setTotpCode}
                 onComplete={(val) => {
                   if (val.length === 6) {
-                    onVerifyTotp(val)
+                    // A wrong code is reported through the `error` prop; the rejection itself has nowhere to go.
+                    Promise.resolve(onVerifyTotp(val)).catch(() => {})
                   }
                 }}
                 length={6}

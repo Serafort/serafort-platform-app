@@ -1,5 +1,5 @@
 import { UseFormSetError, FieldValues, Path } from 'react-hook-form'
-import { ApiErrorResponse } from '@cap/shared-types' // Assuming this is exported
+import { ApiErrorResponse } from '@serafort/shared-types' // Assuming this is exported
 
 /**
  * Maps AdonisJS validation errors to React Hook Form errors.

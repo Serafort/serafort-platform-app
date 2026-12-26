@@ -24,6 +24,7 @@ import {
   Chip,
 } from '@mui/material'
 import ContentCopy from '@mui/icons-material/ContentCopy'
+import Check from '@mui/icons-material/Check'
 import Download from '@mui/icons-material/Download'
 import Code from '@mui/icons-material/Code'
 import LinkIcon from '@mui/icons-material/Link'
@@ -35,7 +36,29 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { useSAMLConfig, useSAMLMetadata, useRemoteMetadata } from '@auth'
+import { useSAMLConfig, useSAMLMetadata, useRemoteMetadata } from '../../hooks/useSAMLQuery'
+import { errorMessage } from '../../utils/errorMessage'
+import { FeatureLockedState } from '../../components/FeatureLockedState'
+
+const isUnentitled = (err: unknown): boolean => {
+  if (!err) return false
+  if (typeof err === 'object' && err !== null) {
+    if ('status' in err && (err.status === 501 || err.status === 403)) return true
+    if ('message' in err && typeof err.message === 'string') {
+      const msg = err.message.toLowerCase()
+      if (
+        msg.includes('feature_not_entitled') ||
+        msg.includes('not_entitled') ||
+        msg.includes('not entitled') ||
+        msg.includes('not enabled') ||
+        msg.includes('could not be loaded')
+      ) {
+        return true
+      }
+    }
+  }
+  return false
+}
 
 interface TabPanelProps {
   children?: ReactNode
@@ -81,6 +104,15 @@ const MetadataField = ({
 }) => {
   const { t } = useTranslation()
   const theme = useTheme()
+  const [copied, setCopied] = useState(false)
+  const isEmpty = !value || value === '—'
+
+  const handleCopy = () => {
+    if (isEmpty) return
+    onCopy(value)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
 
   return (
     <Box sx={{ mb: 3 }}>
@@ -109,8 +141,8 @@ const MetadataField = ({
           borderColor: 'divider',
           transition: 'all 0.2s',
           '&:hover': {
-            borderColor: 'primary.main',
-            bgcolor: alpha(theme.palette.primary.main, 0.01),
+            borderColor: isEmpty ? 'divider' : 'primary.main',
+            bgcolor: isEmpty ? alpha(theme.palette.text.primary, 0.03) : alpha(theme.palette.primary.main, 0.01),
           },
         }}
       >
@@ -120,27 +152,46 @@ const MetadataField = ({
             fontFamily: isCode ? 'JetBrains Mono, monospace' : 'inherit',
             fontSize: isCode ? '0.8125rem' : '0.9375rem',
             wordBreak: 'break-all',
-            color: 'text.primary',
+            color: isEmpty ? 'text.disabled' : 'text.primary',
             fontWeight: 600,
             flex: 1,
           }}
         >
           {value || '—'}
         </Typography>
-        <Tooltip title={t('auth.common.copy', 'Copy')}>
-          <IconButton
-            size='small'
-            aria-label={t('auth.common.copy', 'Copy')}
-            onClick={() => onCopy(value)}
-            sx={{
-              minWidth: 44,
-              minHeight: 44,
-              color: 'text.secondary',
-              '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) },
-            }}
-          >
-            <ContentCopy sx={{ fontSize: 18 }} />
-          </IconButton>
+        <Tooltip
+          title={
+            isEmpty
+              ? ''
+              : copied
+                ? t('auth.common.copied_to_clipboard', 'Copied to clipboard!')
+                : t('auth.common.copy', 'Copy')
+          }
+        >
+          <span>
+            <IconButton
+              size='small'
+              disabled={isEmpty}
+              aria-label={t('auth.common.copy', 'Copy')}
+              onClick={handleCopy}
+              sx={{
+                minWidth: 44,
+                minHeight: 44,
+                color: copied ? 'success.main' : 'text.secondary',
+                '&.Mui-disabled': { opacity: 0.38, cursor: 'not-allowed' },
+                '&:hover': {
+                  color: 'primary.main',
+                  bgcolor: alpha(theme.palette.primary.main, 0.1),
+                },
+              }}
+            >
+              {copied ? (
+                <Check sx={{ fontSize: 18, color: 'success.main' }} />
+              ) : (
+                <ContentCopy sx={{ fontSize: 18 }} />
+              )}
+            </IconButton>
+          </span>
         </Tooltip>
       </Box>
     </Box>
@@ -197,16 +248,18 @@ export default function SAMLMetadataDisplay() {
       }
     }
 
-    const cfg: any = configResponse?.data
+    const cfg = configResponse?.data
     let xml = ''
 
-    if (xmlResponse?.data) {
-      if (typeof xmlResponse.data === 'string') {
-        xml = xmlResponse.data
-      } else if ((xmlResponse.data as any) instanceof Node) {
-        xml = new XMLSerializer().serializeToString(xmlResponse.data as any)
+    // The service types this as a string, but a parsed XML document can still arrive.
+    const xmlPayload: unknown = xmlResponse?.data
+    if (xmlPayload) {
+      if (typeof xmlPayload === 'string') {
+        xml = xmlPayload
+      } else if (xmlPayload instanceof Node) {
+        xml = new XMLSerializer().serializeToString(xmlPayload)
       } else {
-        xml = String(xmlResponse.data)
+        xml = String(xmlPayload)
       }
     }
 
@@ -237,7 +290,7 @@ export default function SAMLMetadataDisplay() {
   const handleCopy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text)
-      toast.error(t('auth.common.copied_to_clipboard', 'Copied to clipboard!'))
+      toast.success(t('auth.common.copied_to_clipboard', 'Copied to clipboard!'))
     } catch {
       toast.warning(t('auth.common.copy_failed', 'Copy failed'))
     }
@@ -265,6 +318,16 @@ export default function SAMLMetadataDisplay() {
     } catch (error) {
       toast.error(t('auth.sso.download_failed', 'Failed to download metadata'), {})
     }
+  }
+
+  const isFeatureLocked = !remoteUrl && isUnentitled(error)
+
+  if (isFeatureLocked) {
+    return (
+      <Container maxWidth='lg' sx={{ py: 6 }}>
+        <FeatureLockedState />
+      </Container>
+    )
   }
 
   return (
@@ -375,6 +438,12 @@ export default function SAMLMetadataDisplay() {
               color: 'white',
               boxShadow: (theme) => `0 4px 14px 0 ${alpha(theme.palette.primary.main, 0.39)}`,
               '&:hover': { bgcolor: 'primary.dark' },
+              '&.Mui-disabled': {
+                bgcolor: '#F1F5F9',
+                color: '#94A3B8',
+                border: '1px solid #E2E8F0',
+                boxShadow: 'none',
+              },
               textTransform: 'none',
               fontWeight: 700,
               flex: { xs: 1, sm: 'none' },
@@ -416,7 +485,7 @@ export default function SAMLMetadataDisplay() {
               </Button>
             }
           >
-            {String((error as any)?.message || 'Failed to load')}
+            {errorMessage(error, t('auth.sso.metadata_load_failed', 'Failed to load'))}
           </Alert>
         </Box>
       )}

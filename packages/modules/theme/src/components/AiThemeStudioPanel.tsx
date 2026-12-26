@@ -15,7 +15,7 @@ import AutoAwesome from "@mui/icons-material/AutoAwesome";
 import ArrowForward from "@mui/icons-material/ArrowForward";
 import Check from "@mui/icons-material/Check";
 import History from "@mui/icons-material/History";
-import type { TenantThemeConfig } from "@cap/theme";
+import type { TenantThemeConfig } from "@serafort/theme";
 import {
   aiThemePromptService,
   CURATED_PROMPT_SUGGESTIONS,

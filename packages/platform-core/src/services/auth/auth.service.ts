@@ -1,5 +1,5 @@
-import { apiClient, API_CONTRACTS, secureTokenManager } from '@cap/platform-store'
-import { UserDto } from '@cap/shared-types'
+import { apiClient, API_CONTRACTS, secureTokenManager } from '@serafort/platform-store'
+import { UserDto } from '@serafort/shared-types'
 
 export const authService = {
   /**

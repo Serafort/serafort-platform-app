@@ -1,33 +1,44 @@
 {
-  "name": "@cap/authorization",
+  "name": "@serafort/authorization",
   "version": "1.0.0",
   "type": "module",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.js"
+    }
   },
-  "description": "ABAC + RBAC Client-side policy evaluation engine and enforcement primitives",
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "restricted"
+  },
   "scripts": {
-    "build": "tsc",
+    "build": "tsup",
+    "clean": "rimraf dist",
+    "dev": "tsup --watch",
     "type-check": "tsc --noEmit",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage"
   },
   "dependencies": {
-    "@cap/platform-core": "workspace:*",
-    "@cap/platform-store": "workspace:*",
-    "@cap/shared-types": "workspace:*",
-    "@mui/icons-material": "^7.3.6",
-    "@mui/material": "^7.3.6",
+    "@serafort/platform-store": "workspace:*",
+    "@serafort/shared-types": "workspace:*",
     "@xyflow/react": "^12.11.3"
   },
   "peerDependencies": {
-    "@mui/material": "^7.0.0",
+    "@mui/icons-material": ">=7.0.0",
+    "@mui/material": ">=7.0.0",
     "react": ">=19",
     "react-dom": ">=19",
-    "react-router-dom": "^7.0.0"
+    "react-router-dom": ">=7.0.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.9.1",
@@ -40,7 +51,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.18.3",
-    "typescript": "^5.7.3",
+    "typescript7": "npm:typescript@^7.0.2",
     "vitest": "^4.0.16"
   }
 }

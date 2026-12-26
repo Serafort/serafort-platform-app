@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { globalWidgetRegistry } from "@cap/platform-core";
+import { globalWidgetRegistry } from "@serafort/platform-core";
 
 /**
  * The SSE reducer is the module's largest state machine and, until now, its
@@ -60,7 +60,7 @@ const store = {
   appendAuditEntry: vi.fn(),
 };
 
-vi.mock("@cap/platform-store", () => ({
+vi.mock("@serafort/platform-store", () => ({
   useAppStore: Object.assign(() => store, { getState: () => store }),
 }));
 

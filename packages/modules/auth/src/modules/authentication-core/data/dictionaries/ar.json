@@ -609,6 +609,18 @@
     "browser": {
       "not_supported_title": "تحديث مطلوب"
     },
+    "callback": {
+      "title": "جارٍ إكمال تسجيل الدخول",
+      "description": "ننهي العملية مع مزوّدك ونجهّز حسابك.",
+      "success_title": "تم تسجيل دخولك",
+      "success_description": "جارٍ نقلك إلى حسابك…",
+      "error_title": "تعذّر إكمال تسجيل الدخول",
+      "expired": "انتهت صلاحية رابط تسجيل الدخول هذا أو تم استخدامه من قبل. يُرجى تسجيل الدخول مرة أخرى.",
+      "inactive": "هذا الحساب غير نشط. تواصل مع المسؤول للحصول على الوصول.",
+      "failed": "تعذّر إكمال تسجيل الدخول. يُرجى المحاولة مرة أخرى.",
+      "missing_code": "رابط تسجيل الدخول هذا غير مكتمل. يُرجى البدء من جديد من صفحة تسجيل الدخول.",
+      "no_session": "اكتمل تسجيل الدخول لكن لم يُعد أي حساب. يُرجى المحاولة مرة أخرى."
+    },
     "common": {
       "actions": "إجراءات",
       "active": "نشط",
@@ -1154,7 +1166,8 @@
       "submit": "تسجيل الدخول",
       "submitting": "جاري تسجيل الدخول...",
       "subtitle": "يرجى إدخال بياناتك لتسجيل الدخول",
-      "title": "مرحباً بك مجدداً"
+      "title": "مرحباً بك مجدداً",
+      "verifying": "جارٍ التحقق من الاتصال..."
     },
     "signUp": {
       "alreadyHaveAccount": "لديك حساب بالفعل؟",
@@ -1172,13 +1185,15 @@
       "signInHere": "سجل دخولك هنا",
       "submit": "إنشاء حساب",
       "submitting": "جاري إنشاء الحساب...",
-      "subtitle": "انضم إلى Antigravity OS اليوم",
+      "subtitle": "أنشئ حسابك في Serafort",
       "termsOfService": "شروط الخدمة",
       "title": "إنشاء حساب"
     },
     "signup": {
       "keywords": "تسجيل، إنشاء حساب، {{appName}}",
-      "title_page": "إنشاء حساب"
+      "title_page": "إنشاء حساب",
+      "toggle_password": "إظهار أو إخفاء كلمة المرور",
+      "toggle_confirm_password": "إظهار أو إخفاء تأكيد كلمة المرور"
     },
     "sso": {
       "active_certificates": "الشهادات النشطة",
@@ -1262,7 +1277,7 @@
       "scope_roles_desc": "عرض أذونات المجموعات المعينة لك.",
       "search_clients": "البحث بالاسم أو معرف العميل...",
       "secure_badge": "شارة الأمان",
-      "secure_encryption_tag": "تم التحقق والمحماية بواسطة Antigravity OS",
+      "secure_encryption_tag": "تم التحقق والمحماية بواسطة Serafort",
       "security_assertions": "الأمان والتأكيدات",
       "security_best_practice": "توصية أمنية",
       "sign_assertions": "توقيع التأكيدات",
@@ -1295,6 +1310,10 @@
       "verifyButton": "التحقق من الرمز",
       "verifying": "جاري التحقق..."
     },
+    "user_form": {
+      "success_reset_password": "تمت إعادة تعيين كلمة المرور بنجاح",
+      "error_reset_password": "فشلت إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى."
+    },
     "validate": {
       "already_validated": "هذا الحساب مُفعَّل بالفعل.",
       "success_message": "تم تفعيل حسابك. يمكنك تسجيل الدخول الآن.",
@@ -1309,10 +1328,6 @@
       "alreadyValidatedTitle": "تم التحقق مسبقًا",
       "successTitle": "تم التحقق من الحساب!",
       "prompt": "يرجى التحقق من الرابط أو تسجيل الدخول أدناه."
-    },
-    "user_form": {
-      "success_reset_password": "تمت إعادة تعيين كلمة المرور بنجاح",
-      "error_reset_password": "فشلت إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى."
     }
   },
   "common": {
@@ -1410,6 +1425,11 @@
     "clickLink": "يرجى النقر على الرابط للتحقق من حسابك.",
     "resendSuccess": "تم إعادة إرسال بريد التحقق بنجاح!",
     "openEmailApp": "فتح Gmail",
+    "openGmail": "فتح Gmail",
+    "openOutlook": "فتح Outlook",
+    "openYahoo": "فتح Yahoo Mail",
+    "openInbox": "فتح صندوق البريد",
+    "wrongEmail": "بريد غير صحيح؟ تعديل",
     "resending": "جارٍ إعادة الإرسال...",
     "resendButton": "إعادة إرسال البريد الإلكتروني",
     "missingParams": "رابط التحقق غير صالح.",
@@ -1419,7 +1439,11 @@
     "failedDescription": "لم نتمكن من التحقق من بريدك الإلكتروني. قد يكون الرابط غير صالح أو منتهي الصلاحية.",
     "newLinkSent": "تم إرسال رابط تحقق جديد إلى بريدك الإلكتروني.",
     "newLinkError": "فشل إرسال الرابط الجديد. يرجى المحاولة مرة أخرى لاحقًا.",
-    "sending": "جارٍ الإرسال..."
+    "sending": "جارٍ الإرسال...",
+    "outdatedHeading": "هذا الرابط قديم",
+    "outdatedDescription": "تم إرسال رابط التحقق هذا قبل تحديث أمني ولم يعد صالحًا للاستخدام. يمكننا إرسال رابط جديد إليك فورًا.",
+    "resendVerification": "إعادة إرسال رسالة التحقق",
+    "resendCooldown": "إعادة الإرسال خلال {{count}} ث"
   },
   "email_test": {
     "col_recipient": "المستلم",
@@ -1577,7 +1601,8 @@
     "submit": "تسجيل الدخول",
     "submitting": "جارٍ تسجيل الدخول...",
     "subtitle": "يرجى إدخال بياناتك لتسجيل الدخول",
-    "title": "مرحبًا بعودتك"
+    "title": "مرحبًا بعودتك",
+    "verifying": "جارٍ التحقق من الاتصال..."
   },
   "signUp": {
     "alreadyHaveAccount": "لديك حساب بالفعل؟",
@@ -1646,7 +1671,7 @@
     "submit": "إنشاء الحساب",
     "submitAppeal": "إرسال الاعتراض",
     "submitting": "جارٍ إنشاء الحساب...",
-    "subtitle": "انضم إلى Antigravity OS اليوم",
+    "subtitle": "أنشئ حسابك في Serafort",
     "successSubtitle": "حسابك جاهز للاستخدام.",
     "successTitle": "تم إنشاء الحساب",
     "termsOfService": "شروط الخدمة",

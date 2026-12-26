@@ -1,5 +1,5 @@
 import React from 'react'
-import { AuthRouteConfig } from '@cap/platform-core'
+import { AuthRouteConfig } from '@serafort/platform-core'
 import Path from '../screens/path'
 import { createAuthRoute } from '../../../routes/routeHelpers'
 

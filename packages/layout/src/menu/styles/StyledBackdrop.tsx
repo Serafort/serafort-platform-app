@@ -1,5 +1,5 @@
 import styled from '@emotion/styled'
-import { getVerticalNavBackdropColor } from '@cap/theme'
+import { getVerticalNavBackdropColor } from '@serafort/theme'
 import type { VerticalNavProps } from '../vertical-menu'
 
 type StyledBackdropProps = Pick<VerticalNavProps, 'backdropColor'>

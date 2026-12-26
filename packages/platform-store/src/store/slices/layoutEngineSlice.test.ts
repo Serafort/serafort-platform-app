@@ -5,7 +5,7 @@ import {
   createLayoutEngineSlice,
   type LayoutEngineSlice,
 } from "./layoutEngineSlice";
-import type { GridLayout } from "@cap/shared-types";
+import type { GridLayout } from "@serafort/shared-types";
 
 const TEST_WIDGETS = {
   widgetA: "widget-a",

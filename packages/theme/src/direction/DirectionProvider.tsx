@@ -3,7 +3,7 @@ import React, { useMemo, useEffect } from "react";
 import createCache from "@emotion/cache";
 import { CacheProvider } from "@emotion/react";
 import stylisRTLPlugin from "stylis-plugin-rtl";
-import type { Direction } from "@cap/shared-types";
+import type { Direction } from "@serafort/shared-types";
 
 export interface DirectionProviderProps {
   /** Writing direction for the subtree. Derive it from the active locale. */

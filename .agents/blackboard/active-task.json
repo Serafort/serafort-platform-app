@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Serafort Active Task State",
+  "description": "Fixed concurrency schema for inter-agent state tracking across Authentication and boilerplate",
+  "type": "object",
+  "required": [
+    "taskId",
+    "feature",
+    "phase",
+    "targetFiles",
+    "verificationStatus"
+  ],
+  "properties": {
+    "taskId": { "type": "string" },
+    "feature": { "type": "string" },
+    "phase": {
+      "type": "string",
+      "enum": ["backend", "contract-sync", "frontend", "verification", "completed", "idle"]
+    },
+    "originatingAgent": { "type": "string" },
+    "activeSpecialist": { "type": "string" },
+    "targetFiles": {
+      "type": "object",
+      "properties": {
+        "backend": { "type": "array", "items": { "type": "string" } },
+        "contracts": { "type": "array", "items": { "type": "string" } },
+        "frontend": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["backend", "contracts", "frontend"]
+    },
+    "verificationStatus": {
+      "type": "object",
+      "properties": {
+        "tenantScope": { "type": "string", "enum": ["pending", "passed", "failed", "skipped"] },
+        "routeParity": { "type": "string", "enum": ["pending", "passed", "failed", "skipped"] },
+        "architecture": { "type": "string", "enum": ["pending", "passed", "failed"] },
+        "typeCheck": { "type": "string", "enum": ["pending", "passed", "failed"] }
+      },
+      "required": ["tenantScope", "routeParity", "architecture", "typeCheck"]
+    },
+    "notes": { "type": "string" },
+    "verificationArtifacts": { "type": "array", "items": { "type": "string" } }
+  },
+  "current": {
+    "taskId": "task-tier-blackboard-reconciliation-001",
+    "feature": "architectural-tier-and-blackboard-reconciliation",
+    "phase": "completed",
+    "originatingAgent": "@architect",
+    "activeSpecialist": "@tier-architect",
+    "targetFiles": {
+      "backend": [],
+      "contracts": [],
+      "frontend": [
+        "boilerplate/.agents/rules/01-architecture-governance.md",
+        "boilerplate/AGENTS.md",
+        "boilerplate/.agents/AGENTS.md",
+        "boilerplate/.claude/agents/architect.md",
+        "boilerplate/.claude/agents/tier-architect.md",
+        "boilerplate/ARCHITECTURE.md",
+        "boilerplate/.agents/blackboard/active-task.json"
+      ]
+    },
+    "verificationStatus": {
+      "tenantScope": "skipped",
+      "routeParity": "skipped",
+      "architecture": "passed",
+      "typeCheck": "passed"
+    },
+    "notes": "Reconciled architectural tier definitions to canonical 7-tier (0-6) model and unified blackboard schema.",
+    "verificationArtifacts": [
+      ".agents/blackboard/shots/"
+    ]
+  }
+}

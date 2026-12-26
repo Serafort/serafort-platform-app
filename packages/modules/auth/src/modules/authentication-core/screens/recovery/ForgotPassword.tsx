@@ -8,7 +8,7 @@ import Mail from '@mui/icons-material/Mail'
 import { useTranslation } from 'react-i18next'
 import { useForgotPassword } from '../../hooks/useAuthQuery'
 import Path from '../path'
-import { themeConfig, useTenant, type HttpError } from '@cap/platform-core'
+import { themeConfig, useTenant, type HttpError } from '@serafort/platform-core'
 import {
   AuthPageLayout,
   AuthCard,
@@ -98,7 +98,7 @@ export default function ForgotPassword() {
             <Stack spacing={3}>
               <Box>
                 <AuthInputLabel htmlFor='forgot-password-email'>
-                  {t('forgotPassword.emailLabel', 'EMAIL ADDRESS')}
+                  {t('forgotPassword.emailLabel', 'Email address')}
                 </AuthInputLabel>
                 <Controller
                   name='email'

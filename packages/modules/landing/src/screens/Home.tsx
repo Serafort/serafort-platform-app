@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
-import { WidgetCanvas, CustomModeFab } from '@cap/theme'
-import { useLayoutEngineContext } from '@cap/platform-core'
-import { useAppStore } from '@cap/platform-store'
+import { WidgetCanvas, CustomModeFab } from '@serafort/layout'
+import { useLayoutEngineContext } from '@serafort/platform-core'
+import { useAppStore } from '@serafort/platform-store'
 import { DEFAULT_LANDING_GRID_LAYOUT } from '../widgets'
 
 export default function Home() {

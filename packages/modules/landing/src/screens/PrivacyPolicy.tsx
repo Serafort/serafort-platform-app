@@ -8,7 +8,7 @@ import {
   Link,
 } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { themeConfig } from '@cap/platform-core'
+import { themeConfig } from '@serafort/platform-core'
 
 const PrivacyPolicy = () => {
   return (

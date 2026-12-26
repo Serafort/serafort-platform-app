@@ -14,7 +14,7 @@ import SendRounded from "@mui/icons-material/SendRounded";
 import SmartToyRounded from "@mui/icons-material/SmartToyRounded";
 import PersonRounded from "@mui/icons-material/PersonRounded";
 import { useTranslation } from "react-i18next";
-import { apiClient } from "@cap/platform-core";
+import { apiClient } from "@serafort/platform-core";
 
 interface Message {
   id: string;

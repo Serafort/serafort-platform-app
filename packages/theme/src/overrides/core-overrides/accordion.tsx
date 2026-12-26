@@ -1,5 +1,5 @@
 import type { Theme } from "@mui/material/styles";
-import type { Skin } from "@cap/shared-types";
+import type { Skin } from "@serafort/shared-types";
 
 const accordion = (skin: Skin): Theme["components"] => ({
   MuiAccordion: {

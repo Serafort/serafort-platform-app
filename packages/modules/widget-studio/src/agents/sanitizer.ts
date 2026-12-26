@@ -279,7 +279,7 @@ function sanitizeObject(obj: Record<string, unknown>): Record<string, unknown> {
  */
 export function sanitizeWidgetDsl(
   rawDsl: unknown,
-): import("@cap/shared-types").WidgetDefinition {
+): import("@serafort/shared-types").WidgetDefinition {
   const dsl = (rawDsl && typeof rawDsl === "object" ? rawDsl : {}) as Record<
     string,
     unknown

@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
-import { IStatus, Roles, useAppStore, API_CONFIG, ENDPOINTS } from '@cap/platform-core'
-import { secureTokenManager } from '@cap/platform-store'
+import { IStatus, Roles, useAppStore, API_CONFIG, ENDPOINTS } from '@serafort/platform-core'
+import { secureTokenManager } from '@serafort/platform-store'
 import { useRegister, useResendVerification } from '../../../hooks/useAuthQuery'
 import { useInterval } from '../../../hooks/useInterval'
 import { RegisterRequest } from '../../../types/api.types'
@@ -12,7 +12,7 @@ import { SignUpFormSchema, type SignUpFormSchemaType } from '../../../utils/sche
 import { useActionLock } from '../../../hooks/useActionLock'
 import authService from '../../../services/auth.service'
 import { resolveRedirectPathForUser } from '../../../utils/resolveRedirect'
-import { Path } from '@cap/module-auth/routes/path'
+import { Path } from '@auth/routes/path'
 
 export type SignUpMode = 'register' | 'verify' | 'success' | 'locked'
 
@@ -206,13 +206,13 @@ export function useSignUpFlow() {
       const response = await authService.verifyEmailCode(pendingEmail, otpCode)
       if (response.status === 200 || response.status === 202) {
         const responseData = response.data
-        if (responseData?.token || responseData?.accessToken) {
-          const token = responseData?.token || responseData?.accessToken
+        const token = responseData?.token || responseData?.accessToken
+        if (token) {
           secureTokenManager.setTokens({
             accessToken: token,
             expiresAt: Date.now() + 3600 * 1000,
           })
-          const userData = responseData?.user || responseData
+          const userData = (responseData?.user || responseData) as any
           useAppStore.getState().setUser(userData)
         }
 

@@ -2,7 +2,7 @@
 // TanStack React Query v5 Query Hooks for User Directory
 
 import { useQuery, keepPreviousData, UseQueryOptions } from '@tanstack/react-query'
-import { FetchResponse, HttpError } from '@cap/platform-core'
+import { FetchResponse, HttpError } from '@serafort/platform-core'
 import userDirectoryService from '../services/userDirectory.service'
 import {
   PaginatedUsersResponseDTO,
@@ -19,7 +19,7 @@ import {
 export const userDirectoryKeys = {
   all: ['user-directory'] as const,
   lists: () => [...userDirectoryKeys.all, 'list'] as const,
-  list: (filters: Record<string, any>) => [...userDirectoryKeys.lists(), filters] as const,
+  list: (filters: object) => [...userDirectoryKeys.lists(), filters] as const,
   details: () => [...userDirectoryKeys.all, 'detail'] as const,
   detail: (id: number | string) => [...userDirectoryKeys.details(), id] as const,
   roles: () => ['roles', 'list'] as const,
@@ -43,22 +43,6 @@ export function useUsersQuery(
     queryFn: () => userDirectoryService.getUsers(filters),
     placeholderData: keepPreviousData,
     staleTime: 1000 * 60 * 2, // 2 minutes cache
-    ...options,
-  })
-}
-
-/**
- * Query hook for single user details & metadata
- */
-export function useUserDetailQuery(
-  id?: string | number | null,
-  options?: Omit<UseQueryOptions<FetchResponse<UserDetailDTO>, HttpError>, 'queryKey' | 'queryFn'>,
-) {
-  return useQuery({
-    queryKey: userDirectoryKeys.detail(id || 0),
-    queryFn: () => userDirectoryService.getUserById(id!),
-    enabled: Boolean(id),
-    staleTime: 1000 * 60 * 3, // 3 minutes cache
     ...options,
   })
 }

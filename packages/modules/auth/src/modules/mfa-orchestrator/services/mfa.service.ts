@@ -1,5 +1,5 @@
-import { apiClient, ENDPOINTS, FetchResponse } from '@cap/platform-core'
-import type { IAuth } from '@cap/shared-types'
+import { apiClient, ENDPOINTS, FetchResponse } from '@serafort/platform-core'
+import type { IAuth } from '@serafort/shared-types'
 import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
@@ -17,6 +17,8 @@ export interface StepUpChallengeResponse {
   }>
   timeout?: number
   userVerification?: 'required' | 'preferred' | 'discouraged'
+  /** Label of the action being stepped up for; set client-side, not by the server. */
+  action?: string
 }
 
 export interface StepUpVerificationResult {
@@ -35,6 +37,17 @@ export interface TOTPConfirmResponse {
   enrolled: boolean
   recoveryCodes: string[]
   message: string
+}
+
+/** Loose shape of the step-up endpoints' bodies; every field is optional because backends differ. */
+interface RawStepUpBody {
+  verified?: boolean
+  success?: boolean
+  elevationToken?: string
+  token?: string
+  expiresAt?: number
+  userId?: number | string
+  user?: { id?: number | string }
 }
 
 const ELEVATION_TTL_MS = 15 * 60 * 1000 // 15 minutes
@@ -70,7 +83,7 @@ function synthesizeElevationToken(method: 'passkey' | 'totp'): string {
  * the backend omits them.
  */
 function toStepUpResult(
-  res: FetchResponse<any>,
+  res: FetchResponse<RawStepUpBody>,
   method: 'passkey' | 'totp',
 ): FetchResponse<StepUpVerificationResult> {
   const success = res.data?.verified !== false && res.data?.success !== false
@@ -93,6 +106,8 @@ export interface MfaMethodSummary {
   phone?: string
   count?: number
   lastUsedAt?: string | null
+  policyDisabled?: boolean
+  available?: boolean
 }
 
 export interface PasskeyItem {
@@ -102,6 +117,8 @@ export interface PasskeyItem {
   lastUsedAt?: string | null
   deviceType?: 'laptop' | 'smartphone' | 'security_key' | string
   aaguid?: string
+  /** WebAuthn transports; `internal` marks a built-in sensor (Touch ID, Windows Hello). */
+  transports?: string[]
 }
 
 export interface MfaLoginCompletionResponse {
@@ -177,48 +194,8 @@ export const mfaService = {
     )
   },
 
-  disableMfa: async (): Promise<FetchResponse<{ message: string }>> => {
-    return apiClient.post<{ message: string }>(ENDPOINTS.auth.mfa.disable)
-  },
-
-  getRecoveryCodes: async (): Promise<FetchResponse<{ recoveryCodes: string[] }>> => {
-    return apiClient.post<{ recoveryCodes: string[] }>(ENDPOINTS.auth.mfa.recoveryCodes)
-  },
-
-  regenerateBackupCodes: async (): Promise<
-    FetchResponse<{ message: string; recoveryCodes: string[] }>
-  > => {
-    return apiClient.post<{ message: string; recoveryCodes: string[] }>(
-      ENDPOINTS.auth.mfa.regenerateBackupCodes,
-    )
-  },
-
-  getMethods: async (): Promise<FetchResponse<MfaMethodSummary[]>> => {
-    return apiClient.get<MfaMethodSummary[]>(ENDPOINTS.user.mfa.methods)
-  },
-
   // --- SMS MFA ---
   sms: {
-    // `ENDPOINTS.auth.mfa.sms` is a real, fully-typed entry (see
-    // @cap/api-contracts) — the `as any` cast and hardcoded string fallback
-    // this used to have were defensive against a registry entry that
-    // already existed, so both are dropped here.
-    sendCode: async (): Promise<FetchResponse<{ message: string }>> => {
-      return apiClient.post<{ message: string }>(ENDPOINTS.auth.mfa.sms.sendCode)
-    },
-
-    confirm: async (
-      code: string,
-    ): Promise<FetchResponse<{ message: string; mfaSmsEnabled: boolean }>> => {
-      return apiClient.post<{ message: string; mfaSmsEnabled: boolean }>(
-        ENDPOINTS.auth.mfa.sms.verify,
-        { code },
-      )
-    },
-
-    disable: async (): Promise<FetchResponse<{ message: string }>> => {
-      return apiClient.post<{ message: string }>(ENDPOINTS.auth.mfa.sms.disable)
-    },
 
     /**
      * `SmsMfaController.verifyLogin` resolves the account strictly from the
@@ -281,21 +258,6 @@ export const mfaService = {
     ): Promise<FetchResponse<MfaLoginCompletionResponse>> => {
       return apiClient.post<MfaLoginCompletionResponse>(ENDPOINTS.auth.passkey.loginFinish, data)
     },
-
-    list: async (): Promise<FetchResponse<PasskeyItem[]>> => {
-      return apiClient.get<PasskeyItem[]>(ENDPOINTS.user.passkeys.index)
-    },
-
-    update: async (
-      id: string | number,
-      name: string,
-    ): Promise<FetchResponse<{ message: string }>> => {
-      return apiClient.put<{ message: string }>(ENDPOINTS.user.passkeys.update(id), { name })
-    },
-
-    delete: async (id: string | number): Promise<FetchResponse<{ message: string }>> => {
-      return apiClient.delete<{ message: string }>(ENDPOINTS.user.passkeys.destroy(id))
-    },
   },
 
   verifyMfaCode: async (
@@ -311,7 +273,7 @@ export const mfaService = {
   // --- Step-Up Authentication ---
   stepUp: {
     getChallenge: async (action?: string): Promise<FetchResponse<StepUpChallengeResponse>> => {
-      const res = await apiClient.post<any>(ENDPOINTS.auth.passkey.loginStart, {})
+      const res = await apiClient.post<StepUpChallengeResponse>(ENDPOINTS.auth.passkey.loginStart, {})
       return {
         ...res,
         data: {
@@ -343,7 +305,7 @@ export const mfaService = {
     verifyBiometric: async (
       assertionResponse: AuthenticationResponseJSON,
     ): Promise<FetchResponse<StepUpVerificationResult>> => {
-      const res = await apiClient.post<any>(ENDPOINTS.auth.passkey.loginFinish, assertionResponse)
+      const res = await apiClient.post<RawStepUpBody>(ENDPOINTS.auth.passkey.loginFinish, assertionResponse)
       const serverToken: string | undefined = res.data?.token
       const success = Boolean(res.data?.verified || serverToken)
       const token = serverToken || synthesizeElevationToken('passkey')
@@ -369,7 +331,7 @@ export const mfaService = {
       // looks for a pending secret in Redis and answers 422 once the user is
       // enrolled, so step-up could never succeed for the only users who can
       // reach it. `stepUp.totp` is the route that promotes the session.
-      const res = await apiClient.post<any>(ENDPOINTS.auth.mfa.stepUp.totp, { code })
+      const res = await apiClient.post<RawStepUpBody>(ENDPOINTS.auth.mfa.stepUp.totp, { code })
       return toStepUpResult(res, 'totp')
     },
 
@@ -379,7 +341,7 @@ export const mfaService = {
      * once.
      */
     verifyRecovery: async (code: string): Promise<FetchResponse<StepUpVerificationResult>> => {
-      const res = await apiClient.post<any>(ENDPOINTS.auth.mfa.stepUp.recovery, { code })
+      const res = await apiClient.post<RawStepUpBody>(ENDPOINTS.auth.mfa.stepUp.recovery, { code })
       return toStepUpResult(res, 'totp')
     },
   },

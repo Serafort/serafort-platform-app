@@ -1,5 +1,5 @@
 import React from "react";
-import type { WidgetId } from "@cap/shared-types";
+import type { WidgetId } from "@serafort/shared-types";
 
 export interface WidgetDescriptor {
   id: WidgetId;

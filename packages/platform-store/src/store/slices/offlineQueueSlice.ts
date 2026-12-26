@@ -6,8 +6,8 @@ export type {
   OfflineQueueEntry,
   OfflineQueueEntryInput,
   QueueHttpMethod,
-} from "@cap/shared-types";
-import type { OfflineQueueEntry } from "@cap/shared-types";
+} from "@serafort/shared-types";
+import type { OfflineQueueEntry } from "@serafort/shared-types";
 
 export interface OfflineQueueSlice {
   offlineQueue: OfflineQueueEntry[];

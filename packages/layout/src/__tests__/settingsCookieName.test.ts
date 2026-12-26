@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { themeConfig } from '@cap/theme'
-import { SETTINGS_COOKIE_NAME } from '@cap/platform-store'
+import { themeConfig } from '@serafort/theme'
+import { SETTINGS_COOKIE_NAME } from '@serafort/platform-store'
 
 /**
  * The settings cookie name is necessarily written down in three places:
  *
- *  1. `themeConfig.settingsCookieName` (@cap/theme) - read by the
- *     getMode()/getSkin() helpers in @cap/platform-core;
- *  2. `SETTINGS_COOKIE_NAME` (@cap/platform-store) - the store cannot import
- *     @cap/theme without closing a require cycle, so it inlines the value;
+ *  1. `themeConfig.settingsCookieName` (@serafort/theme) - read by the
+ *     getMode()/getSkin() helpers in @serafort/platform-core;
+ *  2. `SETTINGS_COOKIE_NAME` (@serafort/platform-store) - the store cannot import
+ *     @serafort/theme without closing a require cycle, so it inlines the value;
  *  3. the anti-flash inline script in `app/index.html`, which runs before any
  *     module graph exists and so cannot import anything at all.
  *
@@ -21,7 +21,7 @@ import { SETTINGS_COOKIE_NAME } from '@cap/platform-store'
  * tripwire.
  */
 describe('settings cookie name', () => {
-  it('matches between @cap/theme and @cap/platform-store', () => {
+  it('matches between @serafort/theme and @serafort/platform-store', () => {
     expect(SETTINGS_COOKIE_NAME).toBe(themeConfig.settingsCookieName)
   })
 

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { QUERY_KEYS } from "@cap/api-contracts";
-import { dashboardService } from "@cap/auth-contracts";
+import { QUERY_KEYS } from "@serafort/api-contracts";
+import { dashboardService } from "@serafort/auth-contracts";
 
 /** The signed-in user's security posture, organization and role. */
 export const useDashboardStats = () =>

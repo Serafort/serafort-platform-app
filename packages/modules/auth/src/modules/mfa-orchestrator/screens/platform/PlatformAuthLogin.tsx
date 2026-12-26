@@ -1,28 +1,38 @@
-import { useState } from 'react'
-import { Box, Button, Typography, CircularProgress, alpha, Alert } from '@mui/material'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { errorMessage } from '../../utils/errors'
+import {
+  Box,
+  Button,
+  Typography,
+  CircularProgress,
+  Alert,
+  Stack,
+} from '@mui/material'
 import Fingerprint from '@mui/icons-material/Fingerprint'
 import Lock from '@mui/icons-material/Lock'
-import ArrowForward from '@mui/icons-material/ArrowForward'
+import Refresh from '@mui/icons-material/Refresh'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { useAppStore } from '@cap/platform-store'
-import { secureTokenManager } from '@cap/platform-core'
+import { useAppStore } from '@serafort/platform-store'
+import { secureTokenManager } from '@serafort/platform-core'
+import { AdaptiveLogo } from '@serafort/theme'
 import {
   AuthPageLayout,
   AuthCard,
 } from '../../../authentication-core/components/shared/auth'
 import { usePasskey } from '../../hooks'
-import { Path as AuthPath } from '@cap/module-auth/routes/path'
+import { Path as AuthPath } from '@auth/routes/path'
+import { AppPaths } from '@serafort/shared-types'
 
 export default function PlatformAuthLogin() {
   const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const setUser = useAppStore((state) => state.setUser)
-  const setToken = useAppStore((state) => (state as any).setToken)
   const { loginWithPasskey, isLoading, error: passkeyError } = usePasskey()
   const [localError, setLocalError] = useState<string | null>(null)
+  const autoTriggeredRef = useRef(false)
 
-  const handleStart = async () => {
+  const handleBiometricAuth = useCallback(async () => {
     setLocalError(null)
     try {
       const response = await loginWithPasskey()
@@ -30,83 +40,99 @@ export default function PlatformAuthLogin() {
         setUser(response.data.user)
       }
       if (response?.data?.token) {
-        if (setToken) setToken(response.data.token)
         secureTokenManager.setTokens({
           accessToken: response.data.token,
           expiresAt: Date.now() + (response.data.expires_in || 3600) * 1000,
         })
       }
-      navigate(AuthPath.account.overview || '/dashboard')
-    } catch (err: any) {
+      navigate(AuthPath.account.overview)
+    } catch (err: unknown) {
       setLocalError(
-        err?.message ||
+        errorMessage(err) ||
           t('passkey.biometric_cancelled', 'Biometric authentication was cancelled or failed.'),
       )
     }
-  }
+  }, [loginWithPasskey, navigate, setUser, t])
+
+  useEffect(() => {
+    if (!autoTriggeredRef.current && typeof window !== 'undefined' && window.PublicKeyCredential) {
+      autoTriggeredRef.current = true
+      handleBiometricAuth()
+    }
+  }, [handleBiometricAuth])
 
   const isScanning = isLoading
   const displayError = localError || passkeyError
 
   return (
-    <AuthPageLayout maxWidth={480}>
-      <AuthCard padding='comfortable'>
+    <AuthPageLayout maxWidth={400} logo={false} backdrop={false}>
+      <AuthCard surface='adaptive' padding='comfortable'>
         <Box sx={{ textAlign: 'center' }}>
-          {/* Animated Scanner */}
+          {/* Anchored Brand Logo inside card container */}
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+            <AdaptiveLogo height={28} />
+          </Box>
+
+          {/* Biometric Badge with Pulsing Polling Ring */}
           <Box
             sx={{
-              width: 110,
-              height: 110,
-              borderRadius: '50%',
-              bgcolor: (theme) =>
-                isScanning
-                  ? alpha(theme.palette.primary.main, 0.12)
-                  : alpha(theme.palette.primary.main, 0.06),
-              border: (theme) => `2px solid ${alpha(theme.palette.primary.main, isScanning ? 0.6 : 0.2)}`,
+              width: 64,
+              height: 64,
+              borderRadius: 'var(--sf-radius-full, 9999px)',
+              bgcolor: 'var(--sf-bio-primary-subtle, #E0F2FE)',
+              border: '1px solid #BAE6FD',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               mx: 'auto',
-              mb: 3,
+              mb: 2.5,
               position: 'relative',
               transition: 'all 0.3s ease',
-              ...(isScanning && {
-                animation: 'pulse 1.5s ease-in-out infinite',
-                '@keyframes pulse': {
-                  '0%': {
-                    boxShadow: (theme: any) => `0 0 0 0 ${alpha(theme.palette.primary.main, 0.3)}`,
-                  },
-                  '70%': {
-                    boxShadow: (theme: any) => `0 0 0 18px ${alpha(theme.palette.primary.main, 0)}`,
-                  },
-                  '100%': {
-                    boxShadow: (theme: any) => `0 0 0 0 ${alpha(theme.palette.primary.main, 0)}`,
-                  },
-                },
-              }),
+              '@keyframes pulseGlow': {
+                '0%': { boxShadow: '0 0 0 0 rgba(2, 132, 199, 0.45)' },
+                '70%': { boxShadow: '0 0 0 14px rgba(2, 132, 199, 0)' },
+                '100%': { boxShadow: '0 0 0 0 rgba(2, 132, 199, 0)' },
+              },
+              animation: isScanning ? 'pulseGlow 1.8s infinite' : 'none',
             }}
           >
             {isScanning ? (
-              <CircularProgress size={44} thickness={3} />
+              <CircularProgress size={32} thickness={3.5} sx={{ color: 'var(--sf-bio-primary, #0284C7)' }} />
             ) : (
-              <Fingerprint sx={{ fontSize: 52, color: 'primary.main' }} />
+              <Fingerprint sx={{ fontSize: 36, color: 'var(--sf-bio-primary, #0284C7)' }} />
             )}
           </Box>
 
-          <Typography variant='h5' fontWeight={800} letterSpacing='-0.02em' sx={{ mb: 1 }}>
+          <Typography
+            component='h1'
+            variant='h6'
+            sx={{
+              fontWeight: 800,
+              letterSpacing: '-0.02em',
+              mb: 1,
+              color: 'var(--sf-bio-text-primary, #0F172A)',
+            }}
+          >
             {isScanning
               ? t('passkey.verifying', 'Verifying your identity...')
               : t('passkey.use_biometric', 'Use Biometric to Sign In')}
           </Typography>
+
           <Typography
             variant='body2'
-            color='text.secondary'
-            sx={{ mb: 3.5, maxWidth: 360, mx: 'auto', lineHeight: 1.6 }}
+            sx={{
+              mb: 3,
+              maxWidth: 340,
+              mx: 'auto',
+              lineHeight: 1.5,
+              fontSize: '0.875rem',
+              color: 'var(--sf-bio-text-secondary, #475569)',
+            }}
           >
             {isScanning
               ? t(
-                  'passkey.follow_prompt',
-                  'Follow the prompt on your device to complete authentication.',
+                  'passkey.verifying_touch_sensor',
+                  'Touch your fingerprint sensor or verify with camera…',
                 )
               : t(
                   'passkey.biometric_description',
@@ -119,6 +145,17 @@ export default function PlatformAuthLogin() {
               severity='error'
               role='alert'
               aria-live='polite'
+              action={
+                <Button
+                  color='inherit'
+                  size='small'
+                  startIcon={<Refresh />}
+                  onClick={handleBiometricAuth}
+                  sx={{ textTransform: 'none', fontWeight: 700 }}
+                >
+                  {t('common.retry', 'Retry')}
+                </Button>
+              }
               sx={{
                 mb: 3,
                 textAlign: 'start',
@@ -130,58 +167,87 @@ export default function PlatformAuthLogin() {
             </Alert>
           )}
 
-          <Button
-            fullWidth
-            variant='contained'
-            size='large'
-            onClick={handleStart}
-            disabled={isScanning}
-            startIcon={!isScanning && <Fingerprint />}
-            endIcon={!isScanning && <ArrowForward />}
-            sx={{
-              minHeight: 48,
-              borderRadius: 'var(--sf-radius-lg, 12px)',
-              fontWeight: 800,
-              textTransform: 'none',
-              fontSize: '1rem',
-              mb: 1.5,
-              boxShadow: 'var(--sf-shadow-glow, none)',
-            }}
-          >
-            {isScanning
-              ? t('passkey.authenticating', 'Authenticating...')
-              : t('passkey.sign_in_biometric', 'Sign In with Biometrics')}
-          </Button>
+          <Stack spacing={1.5}>
+            {/* Primary Action Button — Single Leading Biometric Icon, Zero Trailing Arrows */}
+            <Button
+              fullWidth
+              variant='contained'
+              size='large'
+              onClick={handleBiometricAuth}
+              disabled={isScanning}
+              startIcon={
+                isScanning ? (
+                  <CircularProgress size={18} color='inherit' />
+                ) : (
+                  <Fingerprint sx={{ fontSize: 20 }} />
+                )
+              }
+              sx={{
+                minHeight: { xs: 48, sm: 44 },
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                fontWeight: 600,
+                textTransform: 'none',
+                fontSize: '0.875rem',
+                bgcolor: 'var(--sf-bio-primary, #0284C7)',
+                color: '#FFFFFF',
+                '&:hover': {
+                  bgcolor: 'var(--sf-bio-primary-hover, #0369A1)',
+                },
+                '&.Mui-disabled': {
+                  bgcolor: 'var(--sf-bio-surface-subtle, #F1F5F9)',
+                  color: 'var(--sf-bio-text-disabled, #94A3B8)',
+                },
+              }}
+            >
+              {isScanning
+                ? t('passkey.authenticating', 'Authenticating...')
+                : t('passkey.sign_in_biometric', 'Sign In with Biometrics')}
+            </Button>
 
-          <Button
-            fullWidth
-            variant='text'
-            onClick={() => navigate('/auth/login')}
-            sx={{
-              minHeight: 44,
-              textTransform: 'none',
-              color: 'text.secondary',
-              fontWeight: 600,
-              '&:hover': { color: 'text.primary' },
-            }}
-          >
-            {t('passkey.use_password_instead', 'Use password instead')}
-          </Button>
+            {/* Fallback Action — Full-width Tertiary Button with 44px Hit Target */}
+            <Button
+              fullWidth
+              variant='text'
+              onClick={() => navigate(AppPaths.auth.signin)}
+              sx={{
+                minHeight: 44,
+                py: '10px',
+                px: '16px',
+                textTransform: 'none',
+                color: 'var(--sf-bio-text-secondary, #475569)',
+                fontWeight: 500,
+                fontSize: '0.875rem',
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                '&:hover': {
+                  bgcolor: 'var(--sf-bio-surface-subtle, #F1F5F9)',
+                  color: 'var(--sf-bio-text-primary, #0F172A)',
+                },
+              }}
+            >
+              {t('passkey.use_password_instead', 'Use password instead')}
+            </Button>
+          </Stack>
 
-          <Box
-            sx={{
-              mt: 4,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 0.5,
-            }}
+          {/* Technical Protocol Footer replacing Consumer Trust Badge */}
+          <Stack
+            direction='row'
+            spacing={0.75}
+            alignItems='center'
+            justifyContent='center'
+            sx={{ mt: 3 }}
           >
-            <Lock sx={{ fontSize: 13, color: 'text.disabled' }} />
-            <Typography variant='caption' color='text.disabled'>
-              {t('passkey.fido2_secure', 'FIDO2 / WebAuthn Certified')}
+            <Lock sx={{ fontSize: 13, color: 'var(--sf-bio-text-muted, #64748B)' }} />
+            <Typography
+              variant='caption'
+              sx={{
+                fontSize: '0.6875rem',
+                color: 'var(--sf-bio-text-muted, #64748B)',
+                fontWeight: 400,
+              }}
+            >
+              {t('passkey.fido2_secure_meta', 'Secured by FIDO2 / WebAuthn standard')}
             </Typography>
-          </Box>
+          </Stack>
         </Box>
       </AuthCard>
     </AuthPageLayout>

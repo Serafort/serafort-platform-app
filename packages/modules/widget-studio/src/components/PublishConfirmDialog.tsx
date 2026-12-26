@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import PublishRounded from "@mui/icons-material/PublishRounded";
 import GridViewRounded from "@mui/icons-material/GridViewRounded";
-import type { WidgetDefinition } from "@cap/shared-types";
+import type { WidgetDefinition } from "@serafort/shared-types";
 import {
   RADIUS,
   hairline,

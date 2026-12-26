@@ -21,7 +21,7 @@
  * `revision`, never a mutation of the old one: the version you had a moment
  * ago stays inspectable in History, which is the whole point of iterating.
  */
-import type { WidgetDefinition } from "@cap/shared-types";
+import type { WidgetDefinition } from "@serafort/shared-types";
 import { resolveGeneratedDsl } from "./ValidationAgent";
 
 /** Column spans the grid offers, in order. */

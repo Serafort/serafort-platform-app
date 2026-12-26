@@ -1,4 +1,4 @@
-import { apiClient, FetchResponse, ENDPOINTS } from '@cap/platform-core'
+import { apiClient, FetchResponse, ENDPOINTS } from '@serafort/platform-core'
 import type {
   AuditChainStatus,
   AuditChainCheckpointPage,
@@ -18,60 +18,6 @@ import type {
  * render, not an error to retry — see `isPlatformScopeError`.
  */
 const auditChainService = {
-  /**
-   * The live chain head plus the last checkpoint. Cheap enough to poll.
-   */
-  getStatus: (): Promise<FetchResponse<AuditChainStatus>> => {
-    return apiClient.get<AuditChainStatus>(ENDPOINTS.admin.auditChain.status)
-  },
-
-  /**
-   * The checkpoint history — the artefact that evidences integrity monitoring
-   * over time, rather than at one moment.
-   */
-  getCheckpoints: (params?: {
-    page?: number
-    limit?: number
-  }): Promise<FetchResponse<AuditChainCheckpointPage>> => {
-    const query = buildQuery(params)
-    return apiClient.get<AuditChainCheckpointPage>(
-      `${ENDPOINTS.admin.auditChain.checkpoints}${query}`,
-    )
-  },
-
-  /**
-   * Run a verification walk. This is the UI equivalent of `node ace
-   * audit:verify` and it reads every audit row on a full walk, so the backend
-   * throttles it to 5 per 5 minutes. Never call it on an interval.
-   *
-   * The request is snake_cased here because the backend reads the flags with
-   * `request.input()` under the same names the ace command uses.
-   */
-  verify: (
-    payload: AuditChainVerifyRequest = {},
-  ): Promise<FetchResponse<AuditChainVerifyResult>> => {
-    return apiClient.post<AuditChainVerifyResult>(ENDPOINTS.admin.auditChain.verify, {
-      from: payload.from,
-      limit: payload.limit,
-      allow_unhashed_before: payload.allowUnhashedBefore,
-      record_checkpoint: payload.recordCheckpoint ?? false,
-    })
-  },
-
-  /**
-   * The blockchain anchor ledger, with the network descriptor the UI needs to
-   * build explorer links and to tell "anchoring is off" apart from "nothing
-   * anchored yet".
-   */
-  getAnchors: (params?: {
-    page?: number
-    limit?: number
-    status?: BlockchainAnchorState
-    type?: BlockchainAnchorType
-  }): Promise<FetchResponse<BlockchainAnchorPage>> => {
-    const query = buildQuery(params)
-    return apiClient.get<BlockchainAnchorPage>(`${ENDPOINTS.admin.auditChain.anchors}${query}`)
-  },
 }
 
 function buildQuery(params?: Record<string, unknown>): string {

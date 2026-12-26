@@ -29,9 +29,9 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['@cap/*'],
+              group: ['@serafort/*'],
               message:
-                'domain-kernel must not import from @cap/* packages. Use only zero-dependency code or peer dependencies.',
+                'domain-kernel must not import from @serafort/* packages. Use only zero-dependency code or peer dependencies.',
             },
           ],
         },

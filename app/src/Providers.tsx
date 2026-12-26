@@ -8,15 +8,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 type DevtoolsProps = { initialIsOpen?: boolean }
 const ReactQueryDevtools: React.ComponentType<DevtoolsProps> = import.meta.env.DEV
   ? React.lazy(() =>
-      import('@tanstack/react-query-devtools')
-        .then((m) => ({
-          default: m.ReactQueryDevtools,
-        }))
-        .catch((err) => {
-          console.warn('[ReactQueryDevtools] Failed to load devtools bundle:', err)
-          return { default: () => null }
-        }),
-    )
+    import('@tanstack/react-query-devtools')
+      .then((m) => ({
+        default: m.ReactQueryDevtools,
+      }))
+      .catch((err) => {
+        console.warn('[ReactQueryDevtools] Failed to load devtools bundle:', err)
+        return { default: () => null }
+      }),
+  )
   : () => null
 import { I18nextProvider } from 'react-i18next'
 import i18next from 'i18next'
@@ -31,23 +31,39 @@ import {
   getModules,
   useTenant,
   LayoutEngineProvider,
-} from '@cap/platform-core'
-import type { ChildrenType } from '@cap/platform-core'
+  useSerafortPlatformShellAdapter,
+} from '@serafort/platform-core'
+import type { ChildrenType } from '@serafort/platform-core'
 import { TourProvider } from '@reactour/tour'
 import { toast } from 'react-toastify'
 import common_us from './data/dictionaries/en.json'
 import common_fr from './data/dictionaries/fr.json'
 import common_ar from './data/dictionaries/ar.json'
-import { ThemeBridge, AppReactToastify } from '@cap/layout'
-import { GlobalZIndexStyles, WidgetMarketplaceDrawer, WidgetInspectorDrawer } from '@cap/theme'
+import {
+  ThemeBridge,
+  AppReactToastify,
+  ShellAdapterProvider,
+  WidgetMarketplaceDrawer,
+  WidgetInspectorDrawer,
+} from '@serafort/layout'
+import { GlobalZIndexStyles } from '@serafort/theme'
 
-import { ThemeEditor } from '@cap/module-theme'
+import { ThemeEditor } from '@serafort/module-theme'
+import EntitlementListener from './EntitlementListener'
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60 * 1000,
       refetchOnWindowFocus: false,
+      // A 4xx is the server's final answer (not signed in, not allowed, plan does not include it): asking again
+      // returns the same thing, and the default three retries with backoff kept a screen on its loading skeleton
+      // for about seven seconds before it could say so. Only failures that can pass on their own are retried.
+      retry: (failureCount, error) => {
+        const status = (error as { status?: number } | null)?.status
+        if (typeof status === 'number' && status >= 400 && status < 500) return false
+        return failureCount < 2
+      },
     },
   },
 })
@@ -194,30 +210,38 @@ const GlobalThemeEditor = () => {
   return <ThemeEditor asDrawer onSave={handleSave} />
 }
 
+const SerafortPlatformShellBridge: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const adapter = useSerafortPlatformShellAdapter()
+  return <ShellAdapterProvider adapter={adapter}>{children}</ShellAdapterProvider>
+}
+
 const Providers: React.FC<ChildrenType> = ({ children }) => {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18next}>
         <TenantProvider>
-          <ThemeBridge>
-            <GlobalZIndexStyles />
-            <BrowserRouter>
-              <ForbiddenListener />
-              <NetworkSync />
-              <ThemedTourProvider>
-                <LayoutEngineProvider>{children}</LayoutEngineProvider>
-              </ThemedTourProvider>
-              <GlobalThemeEditor />
-              <WidgetMarketplaceDrawer />
-              <WidgetInspectorDrawer />
-            </BrowserRouter>
-            <AppReactToastify position={themeConfig.toastPosition} hideProgressBar />
-            {import.meta.env.DEV && (
-              <React.Suspense fallback={null}>
-                <ReactQueryDevtools initialIsOpen={false} />
-              </React.Suspense>
-            )}
-          </ThemeBridge>
+          <BrowserRouter>
+            <SerafortPlatformShellBridge>
+              <ThemeBridge>
+                <GlobalZIndexStyles />
+                <ForbiddenListener />
+                <EntitlementListener />
+                <NetworkSync />
+                <ThemedTourProvider>
+                  <LayoutEngineProvider>{children}</LayoutEngineProvider>
+                </ThemedTourProvider>
+                <GlobalThemeEditor />
+                <WidgetMarketplaceDrawer />
+                <WidgetInspectorDrawer />
+                <AppReactToastify position={themeConfig.toastPosition} hideProgressBar />
+                {import.meta.env.DEV && (
+                  <React.Suspense fallback={null}>
+                    <ReactQueryDevtools initialIsOpen={false} />
+                  </React.Suspense>
+                )}
+              </ThemeBridge>
+            </SerafortPlatformShellBridge>
+          </BrowserRouter>
         </TenantProvider>
       </I18nextProvider>
     </QueryClientProvider>

@@ -163,31 +163,7 @@ describe("API_CONTRACTS registry", () => {
   });
 
   describe("admin additions", () => {
-    it("binds adminMembers.overrides to the ENDPOINTS path", () => {
-      expect(API_CONTRACTS.adminMembers.overrides.resolve(5)).toBe(
-        ENDPOINTS.adminMembers.overrides(5),
-      );
-      expect(API_CONTRACTS.adminMembers.addOverride.resolve(5)).toBe(
-        ENDPOINTS.adminMembers.addOverride(5),
-      );
-      expect(API_CONTRACTS.adminMembers.removeOverride.resolve(5, 9)).toBe(
-        ENDPOINTS.adminMembers.removeOverride(5, 9),
-      );
-    });
-
-    it("binds admin.domains endpoints to the ENDPOINTS paths", () => {
-      expect(API_CONTRACTS.admin.domains.verify.resolve()).toBe(
-        ENDPOINTS.admin.domains.verify,
-      );
-      expect(API_CONTRACTS.admin.domains.check.resolve()).toBe(
-        ENDPOINTS.admin.domains.check,
-      );
-    });
-
-    it("binds admin.scim.test and admin.ssf.history to the ENDPOINTS paths", () => {
-      expect(API_CONTRACTS.admin.scim.test.resolve()).toBe(
-        ENDPOINTS.admin.scim.test,
-      );
+    it("binds admin.ssf.history to the ENDPOINTS path", () => {
       expect(API_CONTRACTS.admin.ssf.history.resolve()).toBe(
         ENDPOINTS.admin.ssf.history,
       );

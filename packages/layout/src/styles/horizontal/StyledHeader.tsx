@@ -1,11 +1,11 @@
 import { styled } from '@mui/material/styles'
-import { getTenantThemeEffects } from '@cap/theme'
+import { getTenantThemeEffects } from '@serafort/theme'
 import {
   headerTokens,
   getHeaderElevationShadow,
   getHeaderBorderBlockEnd,
   getHeaderBlurStyles,
-} from '@cap/theme'
+} from '@serafort/theme'
 import type { CSSObject } from '@emotion/styled'
 import { horizontalLayoutClasses } from '../../utils/layoutClasses'
 import { SurfaceEffectFactory } from '../../utils/buildLayoutSurfaceEffect'

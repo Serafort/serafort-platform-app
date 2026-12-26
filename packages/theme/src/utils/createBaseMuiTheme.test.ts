@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { createBaseMuiTheme } from "./createBaseMuiTheme";
-import type { Settings, SystemMode, Direction } from "@cap/shared-types";
+import type { Settings, SystemMode, Direction } from "@serafort/shared-types";
 
 const defaultSettings: Settings = {
   mode: "light",

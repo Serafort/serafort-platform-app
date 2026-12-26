@@ -194,8 +194,33 @@ export const CaepEventConsole: React.FC = () => {
       </Box>
 
       {config && !config.enabled && (
-        <Alert severity='warning' sx={{ mb: 3, borderRadius: 'var(--sf-radius-md, 10px)' }}>
-          <AlertTitle>{t('auth.caep.stream_off_title', 'Stream is disabled')}</AlertTitle>
+        <Alert
+          severity='warning'
+          action={
+            <Button
+              component={RouterLink}
+              to={Path.ssfConfiguration}
+              color='inherit'
+              size='small'
+              sx={{
+                fontWeight: 800,
+                whiteSpace: 'nowrap',
+                textTransform: 'none',
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                bgcolor: (t) => alpha(t.palette.warning.main, 0.15),
+                '&:hover': {
+                  bgcolor: (t) => alpha(t.palette.warning.main, 0.25),
+                },
+                px: 2,
+                py: 0.5,
+              }}
+            >
+              {t('auth.caep.configure_ssf_stream', 'Configure SSF Stream →')}
+            </Button>
+          }
+          sx={{ mb: 3, borderRadius: 'var(--sf-radius-md, 10px)', alignItems: 'center' }}
+        >
+          <AlertTitle sx={{ fontWeight: 800 }}>{t('auth.caep.stream_off_title', 'Stream is disabled')}</AlertTitle>
           {t(
             'auth.caep.stream_off_body',
             'The shared signals stream is switched off in the SSF configuration. Broadcasts are still recorded in the audit trail but no receiver is configured to act on them.',
@@ -218,12 +243,47 @@ export const CaepEventConsole: React.FC = () => {
               <Typography variant='h6' sx={{ fontWeight: 800, mb: 0.5 }}>
                 {t('auth.caep.broadcast_title', 'Broadcast a signal')}
               </Typography>
-              <Typography variant='body2' color='text.secondary' sx={{ mb: 3, fontWeight: 500 }}>
+              <Typography variant='body2' color='text.secondary' sx={{ mb: 2, fontWeight: 500 }}>
                 {t(
                   'auth.caep.broadcast_help',
                   'Sent to every active OIDC client. Recorded in the audit trail with the reason you give.',
                 )}
               </Typography>
+
+              {/* Quick Template Presets */}
+              <Box sx={{ mb: 2.5 }}>
+                <Typography variant='caption' sx={{ fontWeight: 700, color: 'text.secondary', display: 'block', mb: 1, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  {t('auth.caep.quick_presets', 'Quick Event Templates')}:
+                </Typography>
+                <Stack direction='row' spacing={1} flexWrap='wrap' useFlexGap>
+                  {[
+                    { label: 'Revoke Session', event: 'session-revoked' as SSFEventType, defaultReason: 'Security incident: forced session revocation.' },
+                    { label: 'Credential Reset', event: 'credential-change' as SSFEventType, defaultReason: 'Password changed by administrator.' },
+                    { label: 'Disable Account', event: 'account-disabled' as SSFEventType, defaultReason: 'Account suspended following administrative review.' },
+                    { label: 'Risky Sign-In', event: 'risky-login' as SSFEventType, defaultReason: 'Adaptive threat evaluation flagged anomalous login.' },
+                  ].map((preset) => (
+                    <Chip
+                      key={preset.label}
+                      label={preset.label}
+                      size='small'
+                      variant='outlined'
+                      clickable
+                      onClick={() => {
+                        setEventType(preset.event)
+                        if (!subject.trim()) setSubject('user@example.com')
+                        setReason(preset.defaultReason)
+                      }}
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: '0.75rem',
+                        borderRadius: 'var(--sf-radius-sm, 6px)',
+                        bgcolor: eventType === preset.event ? alpha(theme.palette.primary.main, 0.08) : 'transparent',
+                        borderColor: eventType === preset.event ? 'primary.main' : 'divider',
+                      }}
+                    />
+                  ))}
+                </Stack>
+              </Box>
 
               <Stack spacing={2.5}>
                 <Box>
@@ -303,6 +363,23 @@ export const CaepEventConsole: React.FC = () => {
                       borderRadius: 'var(--sf-radius-md, 8px)',
                       fontWeight: 800,
                       textTransform: 'none',
+                      bgcolor: 'primary.main',
+                      color: '#FFFFFF',
+                      '&.Mui-disabled': {
+                        bgcolor: (t) =>
+                          t.palette.mode === 'dark'
+                            ? alpha(t.palette.action.disabledBackground, 0.4)
+                            : '#F1F5F9',
+                        color: (t) =>
+                          t.palette.mode === 'dark'
+                            ? alpha(t.palette.text.disabled, 0.6)
+                            : '#94A3B8',
+                        border: '1px solid',
+                        borderColor: (t) =>
+                          t.palette.mode === 'dark'
+                            ? alpha(t.palette.divider, 0.5)
+                            : '#E2E8F0',
+                      },
                     }}
                   >
                     {t('auth.caep.broadcast', 'Broadcast')}

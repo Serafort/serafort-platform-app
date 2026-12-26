@@ -69,7 +69,7 @@ export interface SearchItemConfig {
   subtitle?: string;
 }
 
-export interface CAPModule {
+export interface PlatformModule {
   id: string;
   version: string;
   name?: string;
@@ -85,3 +85,6 @@ export interface CAPModule {
   navItems?: NavItemConfig[];
   searchItems?: SearchItemConfig[];
 }
+
+/** @deprecated Use PlatformModule */
+export type CAPModule = PlatformModule;

@@ -31,6 +31,7 @@ import {
 } from '@mui/material'
 import Add from '@mui/icons-material/Add'
 import Delete from '@mui/icons-material/Delete'
+import Edit from '@mui/icons-material/Edit'
 import Search from '@mui/icons-material/Search'
 import VpnKey from '@mui/icons-material/VpnKey'
 import ContentCopy from '@mui/icons-material/ContentCopy'
@@ -42,9 +43,12 @@ import { motion } from 'framer-motion'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import CircularProgress from '@mui/material/CircularProgress'
-import { useOIDCClients, useDeleteOIDCClient, Path } from '@auth'
-import { buildLayoutSurfaceEffect } from '@cap/layout'
-import { getTenantThemeEffects } from '@cap/theme'
+import { useOIDCClients, useDeleteOIDCClient } from '../../hooks/useOidcCompliance'
+import { Path } from '../../../../routes/path'
+import type { OIDCClient } from '../../types/oidc.types'
+import { errorMessage } from '../../utils/errorMessage'
+import { buildLayoutSurfaceEffect } from '@serafort/layout'
+import { getTenantThemeEffects } from '@serafort/theme'
 import {
   AdminTableCard,
   AdminTableHead,
@@ -54,6 +58,25 @@ import {
   AdminRowActionButton,
 } from '@auth/modules/authentication-core/components/shared/admin'
 
+/** The list endpoint marks activity with `status`; older rows carried an `is_active` flag. */
+const isClientActive = (client: { status?: string; is_active?: boolean }): boolean =>
+  client.is_active ?? client.status === 'active'
+
+const formatRelativeTime = (timestamp?: string | null): string => {
+  if (!timestamp) return 'Never authenticated'
+  const time = new Date(timestamp).getTime()
+  if (Number.isNaN(time)) return 'Never authenticated'
+  const diffSec = Math.floor((Date.now() - time) / 1000)
+  if (diffSec < 60) return 'Just now'
+  const diffMin = Math.floor(diffSec / 60)
+  if (diffMin < 60) return `${diffMin} min${diffMin > 1 ? 's' : ''} ago`
+  const diffHours = Math.floor(diffMin / 60)
+  if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`
+  const diffDays = Math.floor(diffHours / 24)
+  if (diffDays < 30) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`
+  return new Date(timestamp).toLocaleDateString()
+}
+
 export default function OIDCConfigBrowser() {
   const { t } = useTranslation()
   const theme = useTheme()
@@ -61,6 +84,7 @@ export default function OIDCConfigBrowser() {
   const [search, setSearch] = useState('')
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [clientToDelete, setClientToDelete] = useState<string | number | null>(null)
+  const [deleteConfirmInput, setDeleteConfirmInput] = useState('')
 
   const { data: clientsData, isLoading } = useOIDCClients()
   const deleteMutation = useDeleteOIDCClient()
@@ -68,13 +92,16 @@ export default function OIDCConfigBrowser() {
   const clientsList = clientsData?.data || []
 
   const filteredClients = clientsList.filter(
-    (client: any) =>
-      (client.client_name || client.name || '').toLowerCase().includes(search.toLowerCase()) ||
-      (client.client_id || client.clientId || '').toLowerCase().includes(search.toLowerCase()),
+    (client) =>
+      (client.client_name || '').toLowerCase().includes(search.toLowerCase()) ||
+      (client.client_id || '').toLowerCase().includes(search.toLowerCase()),
   )
+
+  const clientToDeleteObj = clientsList.find((c) => String(c.id) === String(clientToDelete))
 
   const handleDelete = (id: string | number) => {
     setClientToDelete(id)
+    setDeleteConfirmInput('')
     setDeleteDialogOpen(true)
   }
 
@@ -86,8 +113,10 @@ export default function OIDCConfigBrowser() {
           setDeleteDialogOpen(false)
           setClientToDelete(null)
         },
-        onError: (err: any) => {
-          toast.error(err.message || t('auth.common.error_deleting', 'Error deleting client'))
+        onError: (err: unknown) => {
+          toast.error(
+            errorMessage(err, t('auth.common.error_deleting', 'Error deleting client')),
+          )
           setDeleteDialogOpen(false)
           setClientToDelete(null)
         },
@@ -183,7 +212,7 @@ export default function OIDCConfigBrowser() {
         </Box>
         <Button
           component={RouterLink}
-          to={(Path.auth as any).oidcClientCreate}
+          to={Path.identity.oidcClientCreate}
           variant='contained'
           startIcon={<Add />}
           sx={{
@@ -243,14 +272,22 @@ export default function OIDCConfigBrowser() {
           <Table sx={{ minWidth: 800 }}>
             <AdminTableHead>
               <TableRow>
-                <AdminTableHeadCell sx={{ py: 2.5 }}>
+                <AdminTableHeadCell sx={{ py: 2, fontSize: '0.6875rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
                   {t('auth.sso.client_name', 'Client Name')}
                 </AdminTableHeadCell>
-                <AdminTableHeadCell>{t('auth.sso.client_id', 'Client ID')}</AdminTableHeadCell>
-                <AdminTableHeadCell>{t('auth.sso.client_type', 'Type')}</AdminTableHeadCell>
-                <AdminTableHeadCell>{t('auth.common.status', 'Status')}</AdminTableHeadCell>
-                <AdminTableHeadCell>{t('auth.sso.last_active', 'Last Active')}</AdminTableHeadCell>
-                <AdminTableHeadCell align='right'>
+                <AdminTableHeadCell sx={{ fontSize: '0.6875rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                  {t('auth.sso.client_id', 'Client ID')}
+                </AdminTableHeadCell>
+                <AdminTableHeadCell sx={{ fontSize: '0.6875rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                  {t('auth.sso.client_type', 'Type')}
+                </AdminTableHeadCell>
+                <AdminTableHeadCell sx={{ fontSize: '0.6875rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                  {t('auth.common.status', 'Status')}
+                </AdminTableHeadCell>
+                <AdminTableHeadCell sx={{ fontSize: '0.6875rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                  {t('auth.sso.last_active', 'Last Active')}
+                </AdminTableHeadCell>
+                <AdminTableHeadCell align='right' sx={{ fontSize: '0.6875rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
                   {t('auth.common.actions', 'Actions')}
                 </AdminTableHeadCell>
               </TableRow>
@@ -271,12 +308,12 @@ export default function OIDCConfigBrowser() {
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredClients.map((client: any) => (
+                filteredClients.map((client) => (
                   <AdminTableRow
                     key={client.id}
                     clickable
                     onClick={() =>
-                      navigate(Path.identity.oidcClientEdit.replace(':id', client.id))
+                      navigate(Path.identity.oidcClientEdit.replace(':id', String(client.id)))
                     }
                     aria-label={t('auth.common.edit', 'Edit Client')}
                   >
@@ -294,7 +331,7 @@ export default function OIDCConfigBrowser() {
                           <VpnKey sx={{ fontSize: 18 }} />
                         </Avatar>
                         <Typography variant='subtitle2' sx={{ fontWeight: 700 }}>
-                          {client.client_name || client.name}
+                          {client.client_name}
                         </Typography>
                       </Box>
                     </TableCell>
@@ -312,13 +349,13 @@ export default function OIDCConfigBrowser() {
                             borderRadius: 'var(--sf-radius-xs, 4px)',
                           }}
                         >
-                          {client.client_id || client.clientId}
+                          {client.client_id}
                         </Typography>
                         <Tooltip title={t('auth.common.copy', 'Copy')}>
                           <AdminRowActionButton
                             onClick={(e) => {
                               e.stopPropagation()
-                              navigator.clipboard.writeText(client.client_id || client.clientId)
+                              navigator.clipboard.writeText(client.client_id || client.clientId || '')
                               toast.success(t('auth.common.copied', 'Copied to clipboard'))
                             }}
                             aria-label={t('auth.common.copy', 'Copy Client ID')}
@@ -331,7 +368,7 @@ export default function OIDCConfigBrowser() {
                     <TableCell>
                       <Chip
                         label={
-                          (client.grant_types || client.grantTypes || []).includes(
+                          (client.grant_types || []).includes(
                             'authorization_code',
                           )
                             ? 'CONFIDENTIAL'
@@ -344,23 +381,32 @@ export default function OIDCConfigBrowser() {
                     </TableCell>
                     <TableCell>
                       <AdminStatusBadge
-                        tone={(client.is_active ?? client.isActive) ? 'success' : 'error'}
+                        tone={isClientActive(client) ? 'success' : 'error'}
                         label={
-                          (client.is_active ?? client.isActive)
+                          isClientActive(client)
                             ? t('auth.sso.status_active', 'ACTIVE')
                             : t('auth.sso.status_inactive', 'INACTIVE')
                         }
                       />
                     </TableCell>
                     <TableCell>
-                      <Typography variant='body2' color='text.secondary' sx={{ fontWeight: 500 }}>
-                        {client.updated_at || client.updatedAt
-                          ? new Date(client.updated_at || client.updatedAt).toLocaleDateString()
-                          : '-'}
+                      <Typography variant='body2' color='text.secondary' sx={{ fontWeight: 500, fontSize: '0.8125rem' }}>
+                        {formatRelativeTime(client.updated_at || client.created_at)}
                       </Typography>
                     </TableCell>
                     <TableCell align='right'>
-                      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }} onClick={(e) => e.stopPropagation()}>
+                        <Tooltip title={t('auth.common.edit', 'Edit Details')}>
+                          <AdminRowActionButton
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              navigate(Path.identity.oidcClientEdit.replace(':id', String(client.id)))
+                            }}
+                            aria-label={t('auth.common.edit', 'Edit Client')}
+                          >
+                            <Edit fontSize='small' />
+                          </AdminRowActionButton>
+                        </Tooltip>
                         <Tooltip title={t('auth.common.delete', 'Delete')}>
                           <AdminRowActionButton
                             color='error'
@@ -419,18 +465,55 @@ export default function OIDCConfigBrowser() {
         </Box>
       </Box>
 
-      {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
+      {/* Delete Confirmation Dialog with double verification */}
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={() => setDeleteDialogOpen(false)}
+        maxWidth='xs'
+        fullWidth
+        slotProps={{ paper: { sx: { borderRadius: 'var(--sf-radius-lg, 16px)' } } }}
+      >
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'error.main' }}>
           <Warning /> {t('auth.common.confirm_delete_title', 'Delete Client?')}
         </DialogTitle>
         <DialogContent>
-          <DialogContentText>
+          <DialogContentText sx={{ mb: 2 }}>
             {t(
               'auth.common.confirm_delete_desc',
               'Are you sure you want to delete this OIDC client? This action cannot be undone and any applications depending on it will lose access immediately.',
             )}
           </DialogContentText>
+          {clientToDeleteObj && (
+            <Box
+              sx={{
+                mb: 2,
+                p: 2,
+                bgcolor: alpha(theme.palette.error.main, 0.04),
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                border: '1px solid',
+                borderColor: alpha(theme.palette.error.main, 0.15),
+              }}
+            >
+              <Typography
+                variant='caption'
+                sx={{ display: 'block', mb: 1, color: 'text.secondary', fontWeight: 600 }}
+              >
+                To confirm deletion, please type the client name{' '}
+                <strong>{clientToDeleteObj.client_name}</strong> below:
+              </Typography>
+              <TextField
+                fullWidth
+                size='small'
+                autoFocus
+                placeholder={clientToDeleteObj.client_name}
+                value={deleteConfirmInput}
+                onChange={(e) => setDeleteConfirmInput(e.target.value)}
+                slotProps={{
+                  input: { sx: { borderRadius: 'var(--sf-radius-sm, 6px)', fontWeight: 600 } },
+                }}
+              />
+            </Box>
+          )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
           <Button
@@ -444,13 +527,17 @@ export default function OIDCConfigBrowser() {
             onClick={confirmDelete}
             color='error'
             variant='contained'
-            disabled={deleteMutation.isPending}
-            sx={{ minHeight: 44, borderRadius: 'var(--sf-radius-md, 8px)' }}
-            autoFocus
+            disabled={
+              deleteMutation.isPending ||
+              (clientToDeleteObj
+                ? deleteConfirmInput.trim() !== (clientToDeleteObj.client_name || clientToDeleteObj.clientName || '').trim()
+                : false)
+            }
+            sx={{ minHeight: 44, borderRadius: 'var(--sf-radius-md, 8px)', px: 3 }}
           >
             {deleteMutation.isPending
               ? t('auth.common.deleting', 'Deleting...')
-              : t('auth.common.delete', 'Delete')}
+              : t('auth.common.delete', 'Delete Client')}
           </Button>
         </DialogActions>
       </Dialog>

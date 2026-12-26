@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useRef } from 'react'
-import { Box, TextField, Typography, alpha, useTheme } from '@mui/material'
+import { Box, TextField, Typography, useTheme } from '@mui/material'
 
 export interface AuthCodeInputProps {
   /** Current value, without separators. Shorter than `length` is fine. */
@@ -89,7 +89,13 @@ const AuthCodeInput: React.FC<AuthCodeInputProps> = ({
   )
 
   const handleChange = (index: number, raw: string) => {
-    const cleaned = sanitize(raw, mode)
+    let charToAdd = raw
+    if (raw.length > 1 && chars[index] && raw.includes(chars[index])) {
+      const idx = raw.indexOf(chars[index])
+      charToAdd = raw.slice(0, idx) + raw.slice(idx + chars[index].length)
+      if (!charToAdd) charToAdd = raw.slice(-1)
+    }
+    const cleaned = sanitize(charToAdd, mode)
     const nextChars = [...chars]
 
     if (!cleaned) {
@@ -107,13 +113,22 @@ const AuthCodeInput: React.FC<AuthCodeInputProps> = ({
   }
 
   const handleKeyDown = (index: number, event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Backspace' && !chars[index] && index > 0) {
-      event.preventDefault()
-      const nextChars = [...chars]
-      nextChars[index - 1] = ''
-      commit(nextChars)
-      focusBox(index - 1)
-      return
+    if (event.key === 'Backspace' || event.key === 'Delete') {
+      if (!chars[index] && index > 0) {
+        event.preventDefault()
+        const nextChars = [...chars]
+        nextChars[index - 1] = ''
+        commit(nextChars)
+        focusBox(index - 1)
+        return
+      }
+      if (chars[index]) {
+        event.preventDefault()
+        const nextChars = [...chars]
+        nextChars[index] = ''
+        commit(nextChars)
+        return
+      }
     }
     if (event.key === 'ArrowLeft' && index > 0) {
       event.preventDefault()
@@ -131,11 +146,13 @@ const AuthCodeInput: React.FC<AuthCodeInputProps> = ({
     const cleaned = sanitize(event.clipboardData.getData('text'), mode)
     if (!cleaned) return
     const nextChars = [...chars]
-    for (let offset = 0; offset < cleaned.length && index + offset < length; offset += 1) {
-      nextChars[index + offset] = cleaned[offset]
+    // If the pasted string contains the full code or more, populate from box 0
+    const startIdx = cleaned.length >= length ? 0 : index
+    for (let offset = 0; offset < cleaned.length && startIdx + offset < length; offset += 1) {
+      nextChars[startIdx + offset] = cleaned[offset]
     }
     commit(nextChars)
-    focusBox(Math.min(index + cleaned.length, length - 1))
+    focusBox(Math.min(startIdx + cleaned.length, length - 1))
   }
 
   let cursor = 0
@@ -154,7 +171,12 @@ const AuthCodeInput: React.FC<AuthCodeInputProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 1,
+        gap: { xs: '6px', sm: '10px' },
+        '@keyframes shake': {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '20%, 60%': { transform: 'translateX(-4px)' },
+          '40%, 80%': { transform: 'translateX(4px)' },
+        },
       }}
     >
       {resolvedGroups.map((size, groupIndex) => {
@@ -164,12 +186,19 @@ const AuthCodeInput: React.FC<AuthCodeInputProps> = ({
             {groupIndex > 0 && (
               <Typography
                 aria-hidden
-                sx={{ color: 'text.disabled', fontWeight: 800, px: 0.5, userSelect: 'none' }}
+                sx={{
+                  color: 'text.disabled',
+                  fontWeight: 600,
+                  fontSize: { xs: '1.25rem', sm: '1.5rem' },
+                  px: { xs: 0.25, sm: 0.75 },
+                  userSelect: 'none',
+                  lineHeight: 1,
+                }}
               >
-                {separator}
+                {separator === '-' ? '—' : separator}
               </Typography>
             )}
-            <Box sx={{ display: 'flex', gap: 1 }}>
+            <Box sx={{ display: 'flex', gap: { xs: '6px', sm: '10px' } }}>
               {boxes.map((boxIndex) => (
                 <TextField
                   key={boxIndex}
@@ -184,9 +213,10 @@ const AuthCodeInput: React.FC<AuthCodeInputProps> = ({
                   disabled={disabled}
                   error={error}
                   autoFocus={autoFocus && boxIndex === 0}
-                  autoComplete={boxIndex === 0 ? 'one-time-code' : 'off'}
+                  autoComplete='one-time-code'
                   slotProps={{
                     htmlInput: {
+                      type: 'text',
                       inputMode: mode === 'numeric' ? 'numeric' : 'text',
                       pattern: mode === 'numeric' ? '[0-9]*' : '[a-zA-Z0-9]*',
                       maxLength: length,
@@ -195,22 +225,42 @@ const AuthCodeInput: React.FC<AuthCodeInputProps> = ({
                         : `${label} ${boxIndex + 1}/${length}`,
                       style: {
                         textAlign: 'center',
-                        fontSize: '1.5rem',
-                        fontWeight: 800,
+                        fontFamily: 'var(--sf-font-mono, "JetBrains Mono", ui-monospace, monospace)',
+                        fontSize: 'clamp(1.125rem, 3.5vw, 1.375rem)',
+                        fontWeight: 700,
                         padding: 0,
                       },
                     },
                     input: {
                       sx: {
-                        width: { xs: 44, sm: 52 },
-                        height: 56,
-                        // Matches AuthTextField's 12px so a code box and a
-                        // text field read as the same control family.
-                        borderRadius: 'var(--sf-radius-lg, 12px)',
-                        bgcolor: alpha(theme.palette.background.paper, 0.6),
-                        '& fieldset': { borderWidth: 2 },
+                        // Desktop: 48px x 56px (radius 8px). Mobile: clamp(36px, 12vw, 48px) x 48px (radius 6px).
+                        width: { xs: 'clamp(36px, 12vw, 44px)', sm: 48 },
+                        height: { xs: 48, sm: 56 },
+                        borderRadius: { xs: 'var(--sf-radius-sm, 6px)', sm: 'var(--sf-radius-md, 8px)' },
+                        bgcolor: error
+                          ? 'var(--sf-mfa-danger-bg, #FEF2F2)'
+                          : `var(--sf-field-bg, ${theme.palette.background.paper})`,
+                        animation: error ? 'shake 300ms ease' : 'none',
+                        '& fieldset': {
+                          borderWidth: error ? 2 : 1,
+                          borderColor: error
+                            ? 'var(--sf-mfa-danger, #DC2626)'
+                            : 'var(--sf-mfa-border-default, #CBD5E1)',
+                        },
+                        '&:hover fieldset': {
+                          borderColor: error ? 'var(--sf-mfa-danger, #DC2626)' : 'text.secondary',
+                        },
                         '&.Mui-focused': {
-                          bgcolor: alpha(theme.palette.primary.main, 0.06),
+                          boxShadow: '0 0 0 3px rgba(2, 132, 199, 0.15)',
+                          '& fieldset': {
+                            borderWidth: 2,
+                            borderColor: error
+                              ? 'var(--sf-mfa-danger, #DC2626)'
+                              : 'var(--sf-mfa-border-focus, #0284C7)',
+                          },
+                        },
+                        '&.Mui-error fieldset': {
+                          borderColor: 'var(--sf-mfa-danger, #DC2626)',
                         },
                       },
                     },

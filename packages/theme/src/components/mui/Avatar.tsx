@@ -2,7 +2,7 @@ import React from "react";
 import MuiAvatar from "@mui/material/Avatar";
 import { alpha, lighten, styled } from "@mui/material/styles";
 import type { AvatarProps } from "@mui/material/Avatar";
-import type { ThemeColor } from "@cap/shared-types";
+import type { ThemeColor } from "@serafort/shared-types";
 
 export type CustomAvatarProps = AvatarProps & {
   color?: ThemeColor;

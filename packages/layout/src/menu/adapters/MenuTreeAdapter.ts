@@ -1,4 +1,4 @@
-import type { NavItemConfig, Dictionary } from '@cap/shared-types'
+import type { NavItemConfig, Dictionary } from '@serafort/shared-types'
 
 export interface ProcessedNavItem {
   id: string

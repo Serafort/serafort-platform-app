@@ -53,12 +53,12 @@ jobs:
         run: pnpm -r run lint
 
   build:
-    name: build (@cap/app)
+    name: build (@serafort/app)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-node-pnpm
-      - run: pnpm --filter @cap/app run build
+      - run: pnpm --filter @serafort/app run build
 
   unit:
     name: unit tests (all packages)
@@ -162,11 +162,11 @@ jobs:
 
       - name: Install Playwright browsers
         continue-on-error: true
-        run: pnpm --filter @cap/app exec playwright install --with-deps chromium
+        run: pnpm --filter @serafort/app exec playwright install --with-deps chromium
 
       - name: Run E2E suite
         continue-on-error: true # PROMOTE: plan B2
-        run: pnpm --filter @cap/app run test:e2e
+        run: pnpm --filter @serafort/app run test:e2e
 
       - name: Upload Playwright report
         if: always()

@@ -1,9 +1,9 @@
 import React from 'react'
 import { Box } from '@mui/material'
-import { zIndexScale } from '@cap/theme'
+import { zIndexScale } from '@serafort/theme'
 import LayoutContent from '../components/horizontal/LayoutContent'
 import AmbientBackdrop, { type AmbientBackdropIntensity } from '../components/AmbientBackdrop'
-import type { ChildrenType } from '@cap/shared-types'
+import type { ChildrenType } from '@serafort/shared-types'
 
 const PublicLayout: React.FC<
   ChildrenType & {

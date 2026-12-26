@@ -2,15 +2,17 @@ import { useCallback, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Box,
-  Button,
   Alert,
+  Typography,
+  Link as MuiLink,
 } from '@mui/material'
 import History from '@mui/icons-material/History'
-import Send from '@mui/icons-material/Send'
+import ArrowForward from '@mui/icons-material/ArrowForward'
 import { useTranslation } from 'react-i18next'
 import { Path } from '../../../../../routes/path'
 import authService from '../../../services/auth.service'
 import { AuthOutcomeScreen, AuthActionButton, AuthBackLink } from '../../../components/shared/auth'
+import { AppPaths } from '@serafort/shared-types'
 
 export default function VerificationLinkExpired() {
   const { t } = useTranslation('auth')
@@ -93,12 +95,32 @@ export default function VerificationLinkExpired() {
                 ? t('email.sending', 'Sending...')
                 : t('email.requestNewLink', 'Request a new link')
             }
-            startIcon={<Send />}
+            endIcon={<ArrowForward />}
           />
+
+          <Typography variant='body2' color='text.secondary' sx={{ textAlign: 'center', mt: 1.5 }}>
+            {t('common.needHelp', 'Need help?')}{' '}
+            <MuiLink
+              component='button'
+              type='button'
+              onClick={() => navigate(AppPaths.landing.contact)}
+              sx={{
+                fontWeight: 600,
+                color: 'primary.main',
+                textDecoration: 'none',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                fontSize: 'inherit',
+                '&:hover': { textDecoration: 'underline' },
+              }}
+            >
+              {t('common.contactSupport', 'Contact support')}
+            </MuiLink>
+          </Typography>
 
           <Box sx={{ mt: 1 }}>
             <AuthBackLink
-              label={t('common.backToLogin', 'Back to log in')}
+              label={t('common.returnToSignIn', 'Return to Sign In')}
               onClick={() => navigate(Path.auth.signin)}
             />
           </Box>

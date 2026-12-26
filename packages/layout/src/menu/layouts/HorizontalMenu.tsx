@@ -1,12 +1,12 @@
 import { useTheme } from '@mui/material/styles'
-import type { Dictionary } from '@cap/shared-types'
-import { useSettings } from '@cap/platform-store'
+import type { Dictionary } from '@serafort/shared-types'
+import { useSettings } from '@serafort/platform-store'
 import {
   layoutMenuTokens,
   getHorizontalMenuPopoutOffset,
   getHorizontalMenuButtonHoverBg,
   getLayoutMenuButtonActiveBg,
-} from '@cap/theme'
+} from '@serafort/theme'
 import { HorizontalNav, Menu } from '../horizontal-menu'
 import { useVerticalNav } from '../contexts/verticalNavContext'
 import NavbarContent from './HorizontalNavbarContent'

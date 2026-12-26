@@ -4,7 +4,7 @@ import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline'
 import Logout from '@mui/icons-material/Logout'
 import ArrowForward from '@mui/icons-material/ArrowForward'
 import { useTranslation } from 'react-i18next'
-import { Path } from '@cap/module-auth/routes/path'
+import { Path } from '@auth/routes/path'
 import { AuthOutcomeScreen, AuthStatusBadge } from '../../components/shared/auth'
 
 export default function EmailChangeSuccess() {
@@ -32,7 +32,7 @@ export default function EmailChangeSuccess() {
             sx={{
               minHeight: 48,
               borderRadius: 'var(--sf-radius-lg, 12px)',
-              fontWeight: 800,
+              fontWeight: 700,
               fontSize: '1rem',
               textTransform: 'none',
             }}

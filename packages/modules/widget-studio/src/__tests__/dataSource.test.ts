@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const get = vi.fn();
 
-vi.mock("@cap/platform-core", () => ({
+vi.mock("@serafort/platform-core", () => ({
   apiClient: { get: (...args: unknown[]) => get(...args) },
   globalWidgetRegistry: { getAll: () => [], get: () => undefined },
 }));

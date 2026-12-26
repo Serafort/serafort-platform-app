@@ -2,7 +2,7 @@
 /**
  * Shared Contract Synchronization Script
  * Synchronizes DTOs from AdonisJS backend (`Authentication/app/contracts/dtos`)
- * to `@cap/api-contracts/src/dtos` and updates barrel exports.
+ * to `@serafort/api-contracts/src/dtos` and updates barrel exports.
  */
 
 import fs from 'node:fs'
@@ -48,7 +48,7 @@ for (const file of files) {
 }
 
 // Generate dtos/index.ts
-const indexContent = `/**\n * Centralized DTO Exports for @cap/api-contracts\n */\n\n` +
+const indexContent = `/**\n * Centralized DTO Exports for @serafort/api-contracts\n */\n\n` +
   exportedModules.map(mod => `export * from './${mod}'`).join('\n') + '\n'
 
 fs.writeFileSync(path.join(FRONTEND_DTO_DIR, 'index.ts'), indexContent, 'utf8')

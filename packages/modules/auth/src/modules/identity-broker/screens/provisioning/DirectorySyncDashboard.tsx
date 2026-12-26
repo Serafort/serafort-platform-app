@@ -52,11 +52,12 @@ import {
   useSyncProvisioningConnector,
   useCreateProvisioningConnector,
   useProvisioningConnectorLogs,
-} from '@auth/authorization-engine/hooks/useAdminQuery'
+} from '../../hooks/useProvisioningQuery'
 import type { Connector, ConnectorLog } from '@auth/authorization-engine/services/adminService'
 import { AdminStatusBadge } from '@auth/authentication-core/components/shared/admin'
 import logger from '@idaas/authentication-core/utils/logger'
 import Path from '../path'
+import { unwrapList } from '../../utils/unwrapList'
 
 // ─── Skeleton Loader ──────────────────────────────────────────────────
 function ConnectorSkeleton() {
@@ -142,8 +143,8 @@ function SyncLogsDialog({
   connectorName: string
 }) {
   const { t } = useTranslation('auth')
-  const { data, isLoading } = useProvisioningConnectorLogs(connectorId, { limit: 50 })
-  const logs: ConnectorLog[] = (data?.data as any)?.data ?? data?.data ?? []
+  const { data, isLoading } = useProvisioningConnectorLogs(connectorId)
+  const logs: ConnectorLog[] = unwrapList<ConnectorLog>(data?.data)
 
   return (
     <Dialog
@@ -441,7 +442,7 @@ export default function DirectorySyncDashboard() {
   })
 
   const connectors = useMemo<Connector[]>(
-    () => (connectorsData?.data as any) ?? [],
+    () => unwrapList<Connector>(connectorsData?.data),
     [connectorsData],
   )
 
@@ -457,12 +458,16 @@ export default function DirectorySyncDashboard() {
       (sum: number, c: Connector) => sum + (c.sync_count ?? 0),
       0,
     )
+    // With no connectors there is nothing to rate: "0%" reads as a failure,
+    // so show an em dash until at least one connector exists.
     const successRate =
-      connectors.length > 0 ? Math.round((activeCount / connectors.length) * 100) : 0
+      connectors.length > 0
+        ? `${Math.round((activeCount / connectors.length) * 100)}%`
+        : '—'
     return {
       totalSynced: totalSynced.toLocaleString(),
       activeRatio: `${activeCount}/${connectors.length}`,
-      successRate: `${successRate}%`,
+      successRate,
     }
   }, [connectors])
 
@@ -908,12 +913,12 @@ export default function DirectorySyncDashboard() {
             <Box sx={{ display: 'flex', gap: 3.5, alignItems: 'center' }}>
               <Avatar
                 sx={{
-                  bgcolor: (theme) => alpha(theme.palette.secondary.main, 0.12),
-                  color: 'secondary.main',
+                  bgcolor: (theme) => alpha(theme.palette.primary.main, 0.12),
+                  color: 'primary.main',
                   width: 64,
                   height: 64,
                   borderRadius: 'var(--sf-radius-md, 14px)',
-                  boxShadow: (theme) => `0 8px 20px ${alpha(theme.palette.secondary.main, 0.15)}`,
+                  boxShadow: (theme) => `0 8px 20px ${alpha(theme.palette.primary.main, 0.15)}`,
                 }}
               >
                 <Settings sx={{ fontSize: 32 }} />
@@ -936,7 +941,7 @@ export default function DirectorySyncDashboard() {
             </Box>
             <Button
               variant='contained'
-              color='secondary'
+              color='primary'
               onClick={() => navigate(Path.scim)}
               sx={{
                 height: 48,
@@ -945,9 +950,14 @@ export default function DirectorySyncDashboard() {
                 borderRadius: 'var(--sf-radius-md, 8px)',
                 fontWeight: 800,
                 textTransform: 'none',
-                boxShadow: (theme) => `0 8px 24px ${alpha(theme.palette.secondary.main, 0.25)}`,
+                bgcolor: 'primary.main',
+                color: '#FFFFFF',
+                boxShadow: (theme) => `0 8px 24px ${alpha(theme.palette.primary.main, 0.25)}`,
                 whiteSpace: 'nowrap',
                 minWidth: 180,
+                '&:hover': {
+                  bgcolor: 'primary.dark',
+                },
               }}
             >
               {t('auth.admin.provisioning.dashboard.scim_promo.configure')}

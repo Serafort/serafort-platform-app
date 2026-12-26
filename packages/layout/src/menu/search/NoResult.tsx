@@ -3,9 +3,10 @@ import { Link, useParams } from 'react-router-dom'
 import { Box, Typography, List, ListItem } from '@mui/material'
 import { useKBar } from 'kbar'
 import { useTranslation } from 'react-i18next'
-import { i18n as i18nConfig } from '@cap/shared-types'
-import { getSearchItems } from '@cap/platform-core'
-import { searchTokens } from '@cap/theme'
+import { i18n as i18nConfig } from '@serafort/shared-types'
+import { useShellSearchItems } from '../../contexts/ShellAdapterContext'
+import { searchTokens } from '@serafort/theme'
+import { resolveMenuIcon } from '../utils/resolveMenuIcon'
 
 const getLocalizedUrl = (url: string, locale: string): string => {
   if (!locale) return url
@@ -22,8 +23,9 @@ const NoResult = (props: NoResultProps) => {
   const { query: kbarQuery } = useKBar()
   const { lang: locale } = useParams<{ lang?: string }>()
 
+  const allSearchItems = useShellSearchItems()
   const suggestions = React.useMemo(() => {
-    const items = getSearchItems().slice(0, 3)
+    const items = allSearchItems.slice(0, 3)
     return items.map((item) => {
       const rawName = item.name || ''
       const cleanNameKey = rawName.replace(/^navigation\./, '')
@@ -37,7 +39,7 @@ const NoResult = (props: NoResultProps) => {
         icon: item.icon,
       }
     })
-  }, [t])
+  }, [allSearchItems, t])
 
   return (
     <Box
@@ -115,15 +117,7 @@ const NoResult = (props: NoResultProps) => {
                       alignItems: 'center',
                     }}
                   >
-                    {React.isValidElement(item.icon) ? (
-                      item.icon
-                    ) : typeof item.icon === 'string' ? (
-                      <Box
-                        component='i'
-                        className={item.icon}
-                        sx={{ fontSize: searchTokens.defaultSuggestions.iconFontSize }}
-                      />
-                    ) : null}
+                    {resolveMenuIcon(item.icon)}
                   </Box>
                 )}
                 <Typography

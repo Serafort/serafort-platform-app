@@ -1,4 +1,4 @@
-import type { Skin } from "@cap/shared-types";
+import type { Skin } from "@serafort/shared-types";
 import Accordion from "./accordion";
 import Alerts from "./alert";
 import Autocomplete from "./autocomplete";

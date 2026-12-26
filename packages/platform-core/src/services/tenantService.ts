@@ -1,4 +1,4 @@
-import { apiClient, ENDPOINTS } from '@cap/platform-store'
+import { apiClient } from '@serafort/platform-store'
 import type { TenantConfig, UserPreferences } from '../types/tenant'
 import { DEFAULT_TENANT_CONFIG, DEFAULT_TENANT_THEME } from '../types/tenant'
 
@@ -362,23 +362,14 @@ export class TenantService {
       return cached
     }
 
-    // 2. Try Backend API (Primary Source of truth for per-tenant branding)
-    try {
-      const response = await apiClient.get<TenantConfig>(ENDPOINTS.guest.tenantConfig, {
-        params: { domain },
-      })
-
-      if (response.data) {
-        const config = response.data
-        console.log('[TenantService] Successfully fetched tenant config from backend:', domain)
-        this.setCache(domain, config)
-        return config
-      }
-
-      console.warn(`[TenantService] Backend returned null data for ${domain}, checking mocks...`)
-    } catch (error) {
-      console.error('[TenantService] Network error fetching tenant config:', error)
-    }
+    // 2. No backend call. This used to GET `ENDPOINTS.guest.tenantConfig`, which is `/api/v1/themes/tenant`: a
+    //    route that needs a session and answers with a theme (`{ isCustom, themeConfig }`), not a TenantConfig.
+    //    Run before sign-in it could only fail, so every cold load logged a 401 and a refresh that cannot
+    //    succeed, then fell through to the default below; run after sign-in it cached a config with no id.
+    //    The backend has a guest handler for this (`GuestController.getTenantConfig`) but no route mounts it,
+    //    and it is not safe to mount as written (for dev hostnames it returns the first active organisation).
+    //    Per-host branding before sign-in needs a purpose-built public endpoint; until then the built-in
+    //    default is what a visitor gets, and the signed-in theme is read by the theme module.
 
     // 3. Fallback to Mocks (Development only)
     if (this.isDevelopment() && mockTenants[domain]) {

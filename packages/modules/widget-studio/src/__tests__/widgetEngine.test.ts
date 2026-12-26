@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeAll, vi } from "vitest";
-import { globalWidgetRegistry } from "@cap/platform-core";
+import { globalWidgetRegistry } from "@serafort/platform-core";
 import {
   getApprovedWidgetIds,
   resolveGeneratedDsl,
@@ -9,7 +9,7 @@ import {
   APPROVED_WIDGETS,
 } from "../agents/ValidationAgent";
 import { buildGeneratePayload } from "../agents/pipeline";
-import type { WidgetDefinition } from "@cap/shared-types";
+import type { WidgetDefinition } from "@serafort/shared-types";
 
 /**
  * The real store persists through an encrypted storage adapter, so writing to
@@ -23,7 +23,7 @@ const storeState: Record<string, unknown> = {
   selectedModel: "openai/gpt-4o-mini",
 };
 
-vi.mock("@cap/platform-store", () => ({
+vi.mock("@serafort/platform-store", () => ({
   useAppStore: Object.assign(() => storeState, {
     getState: () => storeState,
     setState: (patch: Record<string, unknown>) =>

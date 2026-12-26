@@ -10,7 +10,7 @@ import {
 } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { AppPaths } from "@cap/shared-types";
+import { AppPaths } from "@serafort/shared-types";
 import { useDashboardStats } from "../hooks/useDashboardData";
 import { WidgetError } from "../components/WidgetError";
 

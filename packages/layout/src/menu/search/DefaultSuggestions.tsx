@@ -3,9 +3,10 @@ import { Link, useParams } from 'react-router-dom'
 import { Box, Typography, List, ListItem } from '@mui/material'
 import { useKBar } from 'kbar'
 import { useTranslation } from 'react-i18next'
-import { i18n as i18nConfig } from '@cap/shared-types'
-import { getSearchItems } from '@cap/platform-core'
+import { i18n as i18nConfig } from '@serafort/shared-types'
+import { useShellSearchItems } from '../../contexts/ShellAdapterContext'
 import { useTheme } from '@mui/material/styles'
+import { resolveMenuIcon } from '../utils/resolveMenuIcon'
 
 const getLocalizedUrl = (url: string, locale: string): string => {
   if (!locale) return url
@@ -19,7 +20,7 @@ const DefaultSuggestions = () => {
   const theme = useTheme()
   const searchTokens = theme.cap.searchTokens
 
-  const searchItems = getSearchItems()
+  const searchItems = useShellSearchItems()
 
   // Dynamic grouping by section with i18n translation
   const groupedSections = React.useMemo(() => {
@@ -132,15 +133,7 @@ const DefaultSuggestions = () => {
                         alignItems: 'center',
                       }}
                     >
-                      {React.isValidElement(item.icon) ? (
-                        item.icon
-                      ) : typeof item.icon === 'string' ? (
-                        <Box
-                          component='i'
-                          className={item.icon}
-                          sx={{ fontSize: searchTokens.defaultSuggestions.iconFontSize }}
-                        />
-                      ) : null}
+                      {resolveMenuIcon(item.icon)}
                     </Box>
                   )}
                   <Typography

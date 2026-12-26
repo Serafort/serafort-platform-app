@@ -1,41 +1,48 @@
 # Rule 01: Architecture & Monorepo Governance
 
-This rule governs monorepo package boundaries, dependency flow, module contribution contracts, and dynamic routing in the **Serafort CAP Multi-Tenant Framework**.
+This rule governs monorepo package boundaries, dependency flow, module contribution contracts, and dynamic routing in the **Serafort Multi-Tenant Framework**.
 
 ---
 
-## 1. Monorepo 6-Tier Hierarchy
+## 1. Monorepo 7-Tier Hierarchy (Tiers 0–6)
 
 Dependencies must flow strictly downward. **Lower tiers MUST NEVER import from higher tiers.**
 
 ```
-Tier 5: Shell App             [@cap/app]
+Tier 6: Shell App             [@cap/app]
                                   │
-Tier 4: Feature Modules       [@cap/module-auth, @cap/module-landing, @cap/module-theme, @cap/module-dashboard, @cap/module-widget-studio]
+Tier 5: Feature Modules       [@cap/module-auth, @cap/module-landing, @cap/module-theme,
+                               @cap/module-dashboard, @cap/module-widget-studio]
+                                  │
+Tier 4: Layout & Nav Shell    [@cap/layout]
                                   │
 Tier 3: Platform Façade       [@cap/platform-core]
                                   │
-Tier 2: Platform Services     [@cap/layout, @cap/authorization, @cap/auth-contracts]
+Tier 2: Platform Services     [@cap/authorization, @cap/auth-contracts]
                                   │
-Tier 1: Core Domain           [@cap/platform-store, @cap/theme, @cap/api-contracts]
+Tier 1: Core Domain           [@cap/theme] -> [@cap/platform-store] -> [@cap/api-contracts]
                                   │
 Tier 0: Foundation            [@cap/shared-types]
 ```
+
+### Architectural Design Invariants
+1. **Tier 4 Layout Placement**: `@cap/layout` sits at **Tier 4** (above Tier 3 `@cap/platform-core`). This is deliberate: the layout engine renders module-contributed navigation items and command-palette results from whatever modules the app assembled, so it must read the module navigation registry (`getSearchItems`, `useNavigationMenu`) and the session/tenant context (`useAuth`, `useTenant`) that the Tier 3 façade owns. Under the "zero hardcoded menus" mandate, a shell rendering module-declared nav cannot sit beneath the package that assembles modules. Nothing at or below Tier 3 imports `@cap/layout`, ensuring the dependency graph remains acyclic.
+2. **Tier 1 Internal Ordering**: `@cap/api-contracts` $\rightarrow$ `@cap/platform-store` $\rightarrow$ `@cap/theme`. Same-tier imports are legal but flagged as warnings by the boundary gate (`pnpm lint:boundaries`) because they couple siblings.
 
 ### Tier Package Boundaries
 
 | Tier | Package | Location | Allowed Dependency Imports | Prohibited Imports |
 | :--- | :--- | :--- | :--- | :--- |
 | **0** | `@cap/shared-types` | `packages/shared-types` | **None** (zero dependencies) | All other packages |
-| **1** | `@cap/api-contracts` | `packages/api-contracts` | Tier 0 | Tiers 1, 2, 3, 4, 5 |
-| **1** | `@cap/platform-store` | `packages/platform-store` | Tier 0, Tier 1 | Tiers 2, 3, 4, 5 |
-| **1** | `@cap/theme` | `packages/theme` | Tier 0 | Tiers 1 (store/api), 2, 3, 4, 5 |
-| **2** | `@cap/auth-contracts` | `packages/auth-contracts` | Tier 0, Tier 1 | Tiers 2, 3, 4, 5 |
-| **2** | `@cap/authorization` | `packages/authorization` | Tier 0, Tier 1 | Tiers 2, 3, 4, 5 |
-| **2** | `@cap/layout` | `packages/layout` | Tier 0, Tier 1 | Tiers 3, 4, 5 (Layout never imports Shell or Modules) |
-| **3** | `@cap/platform-core` | `packages/platform-core` | Tier 0, Tier 1, Tier 2 | Tiers 4, 5 |
-| **4** | `@cap/modules/*` | `packages/modules/*` | Tiers 0, 1, 2, 3 | Tier 5 (Modules never import App shell) |
-| **5** | `@cap/app` | `app` | All Tiers (0 through 4) | N/A |
+| **1** | `@cap/api-contracts` | `packages/api-contracts` | Tier 0 | Tiers 1, 2, 3, 4, 5, 6 |
+| **1** | `@cap/platform-store` | `packages/platform-store` | Tier 0, Tier 1 (`api-contracts`) | Tiers 2, 3, 4, 5, 6 |
+| **1** | `@cap/theme` | `packages/theme` | Tier 0 | Tiers 1 (`store`/`api`), 2, 3, 4, 5, 6 |
+| **2** | `@cap/auth-contracts` | `packages/auth-contracts` | Tier 0, Tier 1 | Tiers 2 (`authorization`), 3, 4, 5, 6 |
+| **2** | `@cap/authorization` | `packages/authorization` | Tier 0, Tier 1 | Tiers 2 (`auth-contracts`), 3, 4, 5, 6 |
+| **3** | `@cap/platform-core` | `packages/platform-core` | Tier 0, Tier 1, Tier 2 | Tiers 4, 5, 6 |
+| **4** | `@cap/layout` | `packages/layout` | Tier 0, Tier 1, Tier 2, Tier 3 | Tiers 5, 6 (Layout never imports Shell or Modules) |
+| **5** | `@cap/modules/*` | `packages/modules/*` | Tier 0, 1, 2, 3, 4 | Tier 6 (Modules never import App shell); sibling modules never import each other |
+| **6** | `@cap/app` | `app` | All Tiers (0 through 5) | N/A |
 
 ---
 

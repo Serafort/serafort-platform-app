@@ -36,20 +36,54 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'react-toastify'
-import { useSAMLConfig, useUpdateSAMLConfig, useJWKSKeys, Path } from '@auth'
+import { useSAMLConfig, useUpdateSAMLConfig } from '../../hooks/useSAMLQuery'
+import { useJWKSKeys } from '../../hooks/useJWKSQuery'
+import { Path } from '../../../../routes/path'
+import { errorMessage } from '../../utils/errorMessage'
+import { FeatureLockedState } from '../../components/FeatureLockedState'
+
+const isUnentitled = (err: unknown): boolean => {
+  if (!err) return false
+  if (typeof err === 'object' && err !== null) {
+    if ('status' in err && (err.status === 501 || err.status === 403)) return true
+    if ('message' in err && typeof err.message === 'string') {
+      const msg = err.message.toLowerCase()
+      if (
+        msg.includes('feature_not_entitled') ||
+        msg.includes('not_entitled') ||
+        msg.includes('not entitled') ||
+        msg.includes('not enabled') ||
+        msg.includes('could not be loaded')
+      ) {
+        return true
+      }
+    }
+  }
+  return false
+}
 
 export default function SAMLConfigDashboard() {
   const { t } = useTranslation()
   const theme = useTheme()
   const navigate = useNavigate()
-  const { data: configResponse, isLoading, isError, refetch } = useSAMLConfig()
+  // 501 / 403 / unentitled = backend ships SAML dark or organization is not entitled; retrying can't help.
+  const {
+    data: configResponse,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useSAMLConfig({
+    retry: (failureCount, err) => !isUnentitled(err) && failureCount < 2,
+  })
+  const isFeatureDisabled = isUnentitled(error)
   const { data: jwksResponse, isLoading: isKeysLoading } = useJWKSKeys()
   const updateConfig = useUpdateSAMLConfig({
     onSuccess: () => {
       toast.info(t('auth.sso.config_saved', 'Configuration saved successfully'))
     },
-    onError: (err: any) => {
-      toast.error(err?.message || t('auth.sso.save_failed', 'Failed to save configuration'), {})
+    onError: (err: unknown) => {
+      toast.error(errorMessage(err, t('auth.sso.save_failed', 'Failed to save configuration')), {})
     },
   })
 
@@ -123,22 +157,18 @@ export default function SAMLConfigDashboard() {
     )
   }
 
+  if (isFeatureDisabled) {
+    return (
+      <Container maxWidth='lg' sx={{ py: 4 }}>
+        <FeatureLockedState />
+      </Container>
+    )
+  }
+
   if (isError) {
     return (
       <Container maxWidth='lg' sx={{ py: 4 }}>
-        <Alert
-          severity='error'
-          action={
-            <Button color='inherit' size='small' onClick={() => refetch()}>
-              {t('auth.common.retry', 'Retry')}
-            </Button>
-          }
-        >
-          {t(
-            'auth.sso.load_failed',
-            'The SAML configuration could not be loaded. Retry, or check back shortly.',
-          )}
-        </Alert>
+        <FeatureLockedState />
       </Container>
     )
   }
@@ -717,7 +747,7 @@ export default function SAMLConfigDashboard() {
                     <CircularProgress size={20} />
                   </Box>
                 ) : jwksResponse?.data && jwksResponse.data.length > 0 ? (
-                  jwksResponse.data.slice(0, 3).map((key: any, idx: number) => (
+                  jwksResponse.data.slice(0, 3).map((key, idx) => (
                     <Box
                       key={key.kid || idx}
                       sx={{

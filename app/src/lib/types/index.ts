@@ -5,7 +5,7 @@
  */
 
 // Re-export core types and platform utilities
-export * from '@cap/platform-core'
+export * from '@serafort/platform-core'
 
 // Note: src/utils/types.ts has duplicate exports with src/types/types
 // Import directly from src/utils/types when needed to avoid conflicts

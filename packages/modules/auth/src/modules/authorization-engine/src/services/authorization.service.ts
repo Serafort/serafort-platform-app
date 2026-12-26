@@ -1,5 +1,5 @@
 import { adminService, Role, Permission, normalizeRole } from '../../services/adminService'
-import { useAppStore } from '@cap/platform-store'
+import { useAppStore } from '@serafort/platform-store'
 import type {
   IRoleReader,
   IRoleWriter,
@@ -37,6 +37,15 @@ const mapPermissionToDto = (permission: Permission): PermissionDto => ({
   created_at: permission.created_at ?? '',
   updated_at: permission.updated_at ?? '',
 })
+/**
+ * The /api/v1 admin API lists and creates roles and lists permissions; it has no route to read, change or
+ * delete a single role or permission, to edit a role's permissions, or to assign a role to a user. Those
+ * operations used to call legacy routes that no longer exist, so they fail here with a clear message instead
+ * of a 404 from a URL the backend does not serve. Wire them when the backend adds the routes.
+ */
+const unavailableOnV1 = (operation: string): never => {
+  throw new Error(`${operation} is not available on the v1 admin API`)
+}
 
 export class RoleService implements IRoleReader, IRoleWriter, IRolePermissionManager {
   async listRoles(params?: {
@@ -56,9 +65,8 @@ export class RoleService implements IRoleReader, IRoleWriter, IRolePermissionMan
     }
   }
 
-  async getRole(roleId: number): Promise<RoleDto> {
-    const response = await adminService.getRole(roleId)
-    return mapRoleToDto(response.data as Role)
+  async getRole(roleId: string): Promise<RoleDto> {
+    return unavailableOnV1(`Reading role ${roleId}`)
   }
 
   async createRole(data: {
@@ -71,29 +79,26 @@ export class RoleService implements IRoleReader, IRoleWriter, IRolePermissionMan
   }
 
   async updateRole(
-    roleId: number,
+    roleId: string,
     data: { name?: string; description?: string },
   ): Promise<RoleDto> {
-    const response = await adminService.updateRole(roleId, data)
-    return mapRoleToDto(response.data as Role)
+    return unavailableOnV1(`Updating role ${roleId} (${Object.keys(data).join(', ')})`)
   }
 
-  async deleteRole(roleId: number): Promise<void> {
-    await adminService.deleteRole(roleId)
+  async deleteRole(roleId: string): Promise<void> {
+    unavailableOnV1(`Deleting role ${roleId}`)
   }
 
-  async getRolePermissions(roleId: number): Promise<PermissionDto[]> {
-    const response = await adminService.getRolePermissions(roleId.toString())
-    return (response.data as Permission[]).map(mapPermissionToDto)
+  async getRolePermissions(roleId: string): Promise<PermissionDto[]> {
+    return unavailableOnV1(`Reading the permissions of role ${roleId}`)
   }
 
-  async assignPermissionToRole(data: { role_id: number; permission_id: number }): Promise<void> {
-    await adminService.assignPermissionToRole(data)
+  async assignPermissionToRole(data: { role_id: string; permission_id: string }): Promise<void> {
+    unavailableOnV1(`Assigning permission ${data.permission_id} to role ${data.role_id}`)
   }
 
-  async syncRolePermissions(roleId: number, permissionIds: number[]): Promise<RoleDto> {
-    const response = await adminService.syncRolePermissions(roleId, permissionIds)
-    return mapRoleToDto(response.data as Role)
+  async syncRolePermissions(roleId: string, permissionIds: string[]): Promise<RoleDto> {
+    return unavailableOnV1(`Syncing ${permissionIds.length} permissions of role ${roleId}`)
   }
 }
 
@@ -103,9 +108,8 @@ export class PermissionService implements IPermissionReader, IPermissionWriter {
     return (response.data as Permission[]).map(mapPermissionToDto)
   }
 
-  async getPermission(permissionId: number): Promise<PermissionDto> {
-    const response = await adminService.getPermission(permissionId)
-    return mapPermissionToDto(response.data as Permission)
+  async getPermission(permissionId: string): Promise<PermissionDto> {
+    return unavailableOnV1(`Reading permission ${permissionId}`)
   }
 
   async createPermission(data: {
@@ -114,20 +118,18 @@ export class PermissionService implements IPermissionReader, IPermissionWriter {
     resource?: string
     description?: string
   }): Promise<PermissionDto> {
-    const response = await adminService.createPermission(data)
-    return mapPermissionToDto(response.data as Permission)
+    return unavailableOnV1(`Creating permission ${data.name}`)
   }
 
   async updatePermission(
-    permissionId: number,
+    permissionId: string,
     data: { name?: string; guard_name?: string; resource?: string; description?: string },
   ): Promise<PermissionDto> {
-    const response = await adminService.updatePermission(permissionId, data)
-    return mapPermissionToDto(response.data as Permission)
+    return unavailableOnV1(`Updating permission ${permissionId} (${Object.keys(data).join(', ')})`)
   }
 
-  async deletePermission(permissionId: number): Promise<void> {
-    await adminService.deletePermission(permissionId)
+  async deletePermission(permissionId: string): Promise<void> {
+    unavailableOnV1(`Deleting permission ${permissionId}`)
   }
 }
 
@@ -287,7 +289,7 @@ export class PermissionCheckerService implements IPermissionChecker {
 
 export class UserRoleService implements IUserRoleManager {
   async assignRoleToUser(data: { user_id: number; role_id: number }): Promise<void> {
-    await adminService.assignRoleToUser(data.user_id, data.role_id)
+    unavailableOnV1(`Assigning role ${data.role_id} to user ${data.user_id}`)
   }
 
   async removeRoleFromUser(userId: number, _roleId: number): Promise<void> {

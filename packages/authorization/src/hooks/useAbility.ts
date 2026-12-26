@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { useAppStore } from "@cap/platform-store";
+import { useAppStore } from "@serafort/platform-store";
 import { PolicyAction, PolicyResource } from "../types/policy.types";
 import { policyEngine } from "../engine/engine";
 import { buildSubject } from "../subject/buildSubject";

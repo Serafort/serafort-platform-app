@@ -1,7 +1,7 @@
 import React from 'react'
 import { Box } from '@mui/material'
 import { motion } from 'framer-motion'
-import { BlankLayout } from '@cap/layout'
+import { BlankLayout } from '@serafort/layout'
 import type { AuthBackdropIntensity } from './AuthBackdrop'
 
 interface AuthPageLayoutProps {
@@ -27,7 +27,7 @@ interface AuthPageLayoutProps {
 }
 
 /**
- * Thin wrapper over `@cap/layout`'s centred `BlankLayout` shell.
+ * Thin wrapper over `@serafort/layout`'s centred `BlankLayout` shell.
  *
  * The centring, the ambient gradient (`AmbientBackdrop`) and the
  * `<AdaptiveLogo/>` all live at the layout tier now — this component only

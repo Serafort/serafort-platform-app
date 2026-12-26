@@ -9,7 +9,6 @@ import Fade from "@mui/material/Fade";
 import Paper from "@mui/material/Paper";
 import IconButton from "@mui/material/IconButton";
 import Divider from "@mui/material/Divider";
-import { Link } from "react-router-dom";
 import classnames from "classnames";
 import type { OptionsMenuType, OptionType } from "./types";
 import { useThemeSettings } from "../../../context/ThemeSettingsContext";
@@ -20,6 +19,7 @@ const OptionMenu = ({
   options,
   leftAlignMenu,
   iconButtonProps,
+  LinkComponent,
 }: OptionsMenuType) => {
   // States
   const [open, setOpen] = React.useState(false);
@@ -87,11 +87,11 @@ const OptionMenu = ({
                         <MenuItem
                           key={index}
                           {...(option.menuItemProps as any)}
-                          component={option.href ? (Link as any) : "li"}
-                          {...(option.href && {
-                            to: option.href as any,
-                            ...option.linkProps,
-                          })}
+                          component={option.href ? ((LinkComponent ?? "a") as any) : "li"}
+                          {...(option.href &&
+                            (LinkComponent
+                              ? { to: option.href as any, ...option.linkProps }
+                              : { href: option.href, ...option.linkProps }))}
                           onClick={(e: any) => {
                             handleClose(e);
                             option.menuItemProps?.onClick?.(e as any);

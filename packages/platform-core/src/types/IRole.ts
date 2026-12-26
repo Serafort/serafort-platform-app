@@ -1,1 +1,1 @@
-export type { IRole as default } from '@cap/shared-types'
+export type { IRole as default } from '@serafort/shared-types'

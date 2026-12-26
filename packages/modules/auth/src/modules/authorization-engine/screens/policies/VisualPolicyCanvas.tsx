@@ -58,7 +58,7 @@ import {
   type PolicyCanvasEdge,
   type PolicyNodeType,
   type PolicySimulationResult,
-} from '@cap/authorization'
+} from '@serafort/authorization'
 import { toast } from 'react-toastify'
 import { useTranslation } from 'react-i18next'
 
@@ -366,6 +366,13 @@ export default function VisualPolicyCanvas() {
               <Typography variant='h6' sx={{ fontWeight: 800, lineHeight: 1.1 }}>
                 {t('auth.admin.policy.canvas_title', 'Policy canvas')}
               </Typography>
+              <Chip
+                label={t('auth.admin.policy.status_active', 'Active Policy')}
+                size='small'
+                variant='outlined'
+                color='success'
+                sx={{ fontWeight: 800, height: 22, fontSize: '0.7rem', borderRadius: 'var(--sf-radius-sm, 6px)' }}
+              />
             </Box>
             <Typography variant='caption' color='text.secondary'>
               {t('auth.admin.policy.canvas_summary', {
@@ -512,11 +519,21 @@ export default function VisualPolicyCanvas() {
           {/* Deploy to Engine */}
           <Button
             variant='contained'
-            color='success'
+            color='primary'
             size='small'
             startIcon={<CloudDoneIcon />}
             onClick={handleDeployToEngine}
-            sx={{ minHeight: 44, fontWeight: 800, px: 2, borderRadius: 'var(--sf-radius-md, 8px)' }}
+            sx={{
+              minHeight: 44,
+              fontWeight: 800,
+              px: 2.5,
+              borderRadius: 'var(--sf-radius-md, 8px)',
+              boxShadow: `0 4px 14px 0 ${alpha(theme.palette.primary.main, 0.39)}`,
+              '&:hover': {
+                bgcolor: 'primary.dark',
+                boxShadow: `0 6px 20px 0 ${alpha(theme.palette.primary.main, 0.5)}`,
+              },
+            }}
           >
             {t('auth.admin.policy.deploy', 'Deploy policy')}
           </Button>
@@ -524,7 +541,18 @@ export default function VisualPolicyCanvas() {
       </Paper>
 
       {/* Main Flow Canvas Area */}
-      <Box sx={{ flex: 1, position: 'relative', width: '100%', height: '100%', display: 'flex' }}>
+      <Box
+        sx={{
+          flex: 1,
+          position: 'relative',
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          '& .react-flow__attribution': {
+            display: 'none !important',
+          },
+        }}
+      >
         <Box sx={{ flex: 1, height: '100%', position: 'relative' }}>
           <ReactFlow
             nodes={nodes}
@@ -533,6 +561,8 @@ export default function VisualPolicyCanvas() {
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
             nodeTypes={policyCanvasNodeTypes}
+            proOptions={{ hideAttribution: true }}
+            deleteKeyCode={['Backspace', 'Delete']}
             fitView
             snapToGrid
             snapGrid={[15, 15]}
@@ -544,7 +574,7 @@ export default function VisualPolicyCanvas() {
               style={{
                 borderRadius: 'var(--sf-radius-md, 8px)',
                 overflow: 'hidden',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                boxShadow: `0 4px 12px ${alpha(theme.palette.common.black, 0.15)}`,
               }}
             />
             <MiniMap

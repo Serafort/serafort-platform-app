@@ -5,7 +5,7 @@ export type OrganizationId = string & { readonly _brand: 'OrganizationId' }
 export type RoleId = string & { readonly _brand: 'RoleId' }
 export type PermissionId = string & { readonly _brand: 'PermissionId' }
 
-export type ModuleId = `@idaas/${string}` | `@cap/${string}`
+export type ModuleId = `@idaas/${string}` | `@serafort/${string}`
 
 export function createUserId(value: string): UserId {
   return value as UserId

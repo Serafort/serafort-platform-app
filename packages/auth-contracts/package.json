@@ -1,35 +1,47 @@
 {
-  "name": "@cap/auth-contracts",
+  "name": "@serafort/auth-contracts",
   "version": "1.0.0",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts",
-      "default": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.js"
     }
   },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "restricted"
+  },
   "scripts": {
+    "build": "tsup",
+    "clean": "rimraf dist",
+    "dev": "tsup --watch",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
-    "build": "tsc",
     "test": "vitest run --passWithNoTests",
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@cap/api-contracts": "workspace:*",
-    "@cap/platform-store": "workspace:*",
-    "@cap/shared-types": "workspace:*"
+    "@serafort/api-contracts": "workspace:*",
+    "@serafort/platform-store": "workspace:*",
+    "@serafort/shared-types": "workspace:*",
+    "@serafort/theme": "workspace:*"
   },
   "peerDependencies": {
     "react": ">=19",
     "react-dom": ">=19",
     "react-router-dom": ">=7.18.3",
-    "typescript": "~5.9.3"
+    "typescript": "^6.0.0 || ^7.0.0"
   },
   "devDependencies": {
+    "typescript7": "npm:typescript@^7.0.2",
     "vitest": "^4.0.16"
   }
 }

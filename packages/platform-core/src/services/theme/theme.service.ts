@@ -1,5 +1,5 @@
-import { apiClient } from '@cap/platform-store'
-import type { TenantThemeConfig } from '@cap/theme'
+import { apiClient } from '@serafort/platform-store'
+import type { TenantThemeConfig } from '@serafort/theme'
 
 const pendingRequests = new Map<string, Promise<TenantThemeConfig | null>>()
 
@@ -33,14 +33,10 @@ export const themeService = {
             return response.data.themeConfig || response.data
           }
         } catch {
-          // Fallback to legacy organization styles endpoint
-          const response = await apiClient.get<TenantThemeConfig>(
-            `/api/admin/organizations/${orgId}/styles`,
-            requestOptions,
-          )
-          if (response.status === 304) return null
-          if (!response.data) throw new Error('Failed to fetch tenant theme')
-          return response.data
+          // The old fallback asked /api/admin/organizations/:id/styles, which belonged to the removed legacy
+          // tree and answers 404 on every deployment. When the tenant theme cannot be read (a visitor with
+          // no session cannot: the route needs one) keep the built-in theme rather than fail the page.
+          return null
         }
         return null
       } catch (err: any) {
@@ -65,21 +61,14 @@ export const themeService = {
       theme.organizationId !== 'current'
         ? `?orgId=${theme.organizationId}`
         : ''
-    try {
-      const response = await apiClient.put(`/api/v1/themes/tenant${orgQuery}`, {
-        themeConfig: theme,
-        isDark: theme.metadata?.mode === 'dark',
-      })
-      if (response.status < 300) return
-    } catch {
-      // Fallback to legacy organization styles endpoint
-      const response = await apiClient.post(
-        `/api/admin/organizations/${theme.organizationId || 'default'}/styles`,
-        theme,
-      )
-      if (response.status >= 300) {
-        throw new Error('Failed to save tenant theme')
-      }
+    // The legacy fallback (`POST /api/admin/organizations/:id/styles`) belonged to the removed legacy tree and
+    // answered 404 everywhere, so a failed save reported the wrong error. The v1 route is the only one.
+    const response = await apiClient.put(`/api/v1/themes/tenant${orgQuery}`, {
+      themeConfig: theme,
+      isDark: theme.metadata?.mode === 'dark',
+    })
+    if (response.status >= 300) {
+      throw new Error('Failed to save tenant theme')
     }
   },
 }

@@ -18,7 +18,7 @@ import {
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import AccountTreeIcon from '@mui/icons-material/AccountTree'
 import { useTranslation } from 'react-i18next'
-import { POLICY_CANVAS_TEMPLATES, type VisualPolicyGraph } from '@cap/authorization'
+import { POLICY_CANVAS_TEMPLATES, type VisualPolicyGraph } from '@serafort/authorization'
 
 interface PolicyTemplatePickerProps {
   open: boolean

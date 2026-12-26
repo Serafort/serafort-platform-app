@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Typography, Paper } from "@mui/material";
 import styled from "@emotion/styled";
-import type { EffectType } from "@cap/theme";
+import type { EffectType } from "@serafort/theme";
 
 interface PreviewCardProps {
   /** `standard` for the unstyled baseline, `effect` for the live effect. */

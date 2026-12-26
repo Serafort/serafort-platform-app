@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useForm, Controller, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -18,8 +18,12 @@ import LinkOff from '@mui/icons-material/LinkOff'
 import Visibility from '@mui/icons-material/Visibility'
 import VisibilityOff from '@mui/icons-material/VisibilityOff'
 import { useTranslation } from 'react-i18next'
-import { FetchResponse, useAppStore } from '@cap/platform-core'
-import type { ResetPasswordRequest } from '../../types/api.types'
+import { FetchResponse, useAppStore } from '@serafort/platform-core'
+import type {
+  ResetPasswordRequest,
+  PasswordResetVerifyResponse,
+  PasswordResetResponse,
+} from '../../types/api.types'
 import { useResetPassword } from '../../hooks/useAuthQuery'
 import authService from '../../services/auth.service'
 import {
@@ -33,6 +37,7 @@ import {
 } from '../../components/shared/auth'
 import { ResetPasswordSchema, ResetPasswordSchemaType } from '../../utils/schema'
 import { useActionLock } from '../../hooks/useActionLock'
+import { useOneTimeLinkParams } from '../../hooks/useOneTimeLinkParams'
 import Path from '../path'
 
 const SUPPORT_EMAIL = 'support@serafort.com'
@@ -41,8 +46,14 @@ export default function ResetPassword() {
   const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const params = useParams<{ email?: string }>()
-  const [searchParams] = useSearchParams()
+  // The link's query string (token, signature) is captured once and removed
+  // from the address bar; everything below reads the captured copy.
+  const { params: searchParams } = useOneTimeLinkParams()
 
+  // Deprecated: links mailed before the token-only format carry the address in
+  // the path (`/auth/reset-password/:email`). Current links are
+  // `/auth/reset-password?token=...` and carry no address at all: the opaque
+  // token alone identifies the account, so `decodedEmail` is simply empty.
   const decodedEmail = useMemo(() => {
     const raw = params.email || searchParams.get('email') || ''
     if (!raw) return ''
@@ -80,7 +91,7 @@ export default function ResetPassword() {
     let isMounted = true
 
     async function verifySignature() {
-      if (!decodedEmail || (!signature && !tokenParam)) {
+      if (!tokenParam && (!decodedEmail || !signature)) {
         if (isMounted) {
           setLoading(false)
           setSignatureError(t('resetPassword.invalidLink', 'Invalid password reset link.'))
@@ -97,8 +108,8 @@ export default function ResetPassword() {
         // `signature` value here (as opposed to the full query string) used to
         // build a URL missing `token`, which the backend rejects as
         // 'Invalid password reset parameters.' every time this branch ran.
-        const response: FetchResponse<any> = tokenParam
-          ? await authService.verifyResetToken(decodedEmail, tokenParam)
+        const response: FetchResponse<PasswordResetVerifyResponse> = tokenParam
+          ? await authService.verifyResetToken(decodedEmail || undefined, tokenParam)
           : await authService.verifyResetPassword(decodedEmail, searchParams.toString())
 
         if (!isMounted) return
@@ -131,13 +142,13 @@ export default function ResetPassword() {
   }, [decodedEmail, signature, tokenParam, t])
 
   const resetPasswordMutation = useResetPassword({
-    onSuccess: async (response: FetchResponse<any>) => {
+    onSuccess: async (response: FetchResponse<PasswordResetResponse>) => {
       const { user, token: authToken } = response.data || {}
       if (authToken || user) {
         await authService.handleLoginSuccess({ user, accessToken: authToken })
       }
       if (user) {
-        useAppStore.getState().setUser(user)
+        useAppStore.getState().setUser(user as any)
       }
       navigate(Path.passwordResetSuccess, { replace: true })
     },
@@ -157,7 +168,8 @@ export default function ResetPassword() {
         setError(null)
         const payload: ResetPasswordRequest = {
           token: token || tokenParam || '',
-          email: decodedEmail,
+          // Only for a deprecated link that carried the address in its path.
+          ...(decodedEmail ? { email: decodedEmail } : {}),
           password: data.password,
           confirmPassword: data.confirmPassword,
         }
@@ -220,7 +232,7 @@ export default function ResetPassword() {
               sx={{
                 minHeight: 48,
                 borderRadius: 'var(--sf-radius-lg, 12px)',
-                fontWeight: 800,
+                fontWeight: 700,
                 fontSize: '1rem',
                 textTransform: 'none',
               }}
@@ -270,7 +282,7 @@ export default function ResetPassword() {
           <Stack spacing={3}>
             <Box>
               <AuthInputLabel htmlFor='reset-password'>
-                {t('resetPassword.newPasswordLabel', 'NEW PASSWORD')}
+                {t('resetPassword.newPasswordLabel', 'New password')}
               </AuthInputLabel>
               <Controller
                 name='password'
@@ -319,7 +331,7 @@ export default function ResetPassword() {
 
             <Box>
               <AuthInputLabel htmlFor='reset-confirm-password'>
-                {t('resetPassword.confirmPasswordLabel', 'CONFIRM PASSWORD')}
+                {t('resetPassword.confirmPasswordLabel', 'Confirm password')}
               </AuthInputLabel>
               <Controller
                 name='confirmPassword'

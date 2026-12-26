@@ -19,8 +19,8 @@ import type {
   WidgetAuditEntry,
   WidgetDefinition,
   WidgetLifecycle,
-} from "@cap/shared-types";
-import { useAppStore } from "@cap/platform-store";
+} from "@serafort/shared-types";
+import { useAppStore } from "@serafort/platform-store";
 
 /** The signed-in user's id, or "unknown" - never a placeholder that reads real. */
 export function resolveActor(): string {

@@ -28,16 +28,16 @@ import Drafts from '@mui/icons-material/Drafts'
 import Close from '@mui/icons-material/Close'
 import BarChart from '@mui/icons-material/BarChart'
 import Email from '@mui/icons-material/Email'
-import { useSettings } from '@cap/platform-store'
+import { useSettings } from '@serafort/platform-store'
 import {
   themeConfig,
   zIndexScale,
   dropdownTokens,
   getNotificationBadgeShadow,
   getTenantThemeEffects,
-} from '@cap/theme'
+} from '@serafort/theme'
 import { buildLayoutSurfaceEffect } from '../../utils/buildLayoutSurfaceEffect'
-import type { ThemeColor } from '@cap/shared-types'
+import type { ThemeColor } from '@serafort/shared-types'
 import { useTranslation } from 'react-i18next'
 
 // Util Imports

@@ -7,7 +7,7 @@ export * from './types/saml'
 export * from './types/jwks'
 export * from './types/ssf'
 
-export { registerDictionary, getMergedDictionary } from '@cap/platform-core'
+export { registerDictionary, getMergedDictionary } from '@serafort/platform-core'
 
 export * from './events/event-bus'
 export * from './events/event-factory'

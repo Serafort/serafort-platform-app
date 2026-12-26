@@ -3,7 +3,7 @@ import type {
   CSSVariableMap,
   AppliedThemeVariables,
 } from "../types";
-import type { UIEffect } from "@cap/shared-types";
+import type { UIEffect } from "@serafort/shared-types";
 import {
   computeNeumorphismBoxShadow,
   computeOrganicRadius,

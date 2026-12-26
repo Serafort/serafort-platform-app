@@ -7,8 +7,8 @@
  * 3. Component validation (widgetId in approved registry)
  * 4. Tenant validation (theme-compatible, no dangerous overrides)
  */
-import type { WidgetDefinition, ValidationOutput } from "@cap/shared-types";
-import { globalWidgetRegistry } from "@cap/platform-core";
+import type { WidgetDefinition, ValidationOutput } from "@serafort/shared-types";
+import { globalWidgetRegistry } from "@serafort/platform-core";
 import { sanitizeWidgetDsl } from "./sanitizer";
 import { DSL_SCHEMA_VERSION } from "./dslSchema";
 

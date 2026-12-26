@@ -1,5 +1,5 @@
 import React from 'react'
-import { useAuth, useHasHydrated } from '@cap/platform-core'
+import { useAuth, useHasHydrated } from '@serafort/platform-core'
 
 export const useSessionGuard = () => {
   const hasHydrated = useHasHydrated()

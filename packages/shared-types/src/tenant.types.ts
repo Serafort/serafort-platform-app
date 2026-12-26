@@ -5,7 +5,7 @@
  * These types are shared across packages without requiring runtime dependencies.
  *
  * For complete theme configuration with design tokens and effects,
- * use TenantThemeConfig from @cap/theme.
+ * use TenantThemeConfig from @serafort/theme.
  */
 
 // ============================================
@@ -16,7 +16,7 @@
  * Base tenant theme configuration (minimal contract).
  *
  * For complete theme configuration with design tokens and effects,
- * use TenantThemeConfig from @cap/theme.
+ * use TenantThemeConfig from @serafort/theme.
  */
 export interface TenantThemeBase {
   mode: "light" | "dark" | "system";
@@ -27,7 +27,7 @@ export interface TenantThemeBase {
 }
 
 /**
- * @deprecated Use TenantThemeBase for minimal config, or TenantThemeConfig from @cap/theme for full config.
+ * @deprecated Use TenantThemeBase for minimal config, or TenantThemeConfig from @serafort/theme for full config.
  * This type is kept for backward compatibility.
  */
 export type TenantTheme = TenantThemeBase;

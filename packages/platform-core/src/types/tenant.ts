@@ -1,8 +1,8 @@
 /**
- * Tenant Types - Re-exported from @cap/shared-types
+ * Tenant Types - Re-exported from @serafort/shared-types
  *
  * This file maintains backward compatibility while centralizing types in shared-types.
- * For new code, import directly from @cap/shared-types.
+ * For new code, import directly from @serafort/shared-types.
  */
 
 // Re-export all types from shared-types
@@ -35,25 +35,25 @@ export type {
   isTenantConfig,
   isTenantTheme,
   isTenantLayout,
-} from '@cap/shared-types'
+} from '@serafort/shared-types'
 
-import type { TenantConfig, TenantLayout } from '@cap/shared-types'
-import { CURRENT_TENANT_CONFIG_VERSION } from '@cap/shared-types'
-import type { TenantThemeConfig } from '@cap/theme'
-import { DEFAULT_THEME_CONFIG } from '@cap/theme'
+import type { TenantConfig, TenantLayout } from '@serafort/shared-types'
+import { CURRENT_TENANT_CONFIG_VERSION } from '@serafort/shared-types'
+import type { TenantThemeConfig } from '@serafort/theme'
+import { DEFAULT_THEME_CONFIG } from '@serafort/theme'
 
 /**
- * Re-export TenantThemeConfig from @cap/theme for convenience.
+ * Re-export TenantThemeConfig from @serafort/theme for convenience.
  * Use this when you need the full theme configuration.
  */
-export type { TenantThemeConfig } from '@cap/theme'
+export type { TenantThemeConfig } from '@serafort/theme'
 
 /**
  * Extended tenant theme that combines TenantThemeBase with TenantThemeConfig.
  */
 export type ExtendedTenantTheme = TenantThemeConfig
 
-// Default values (require @cap/theme)
+// Default values (require @serafort/theme)
 export const DEFAULT_TENANT_THEME: ExtendedTenantTheme = {
   ...DEFAULT_THEME_CONFIG,
 } as ExtendedTenantTheme

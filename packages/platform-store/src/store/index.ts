@@ -61,6 +61,13 @@ export type {
 };
 export { DEFAULT_SLOT_SIZE };
 export {
+  createBasePlatformStore,
+  createSecureStorage,
+  type BasePlatformStore,
+  type BasePlatformStoreConfig,
+  type SecureStorageOptions,
+} from "./createBasePlatformStore";
+export {
   SETTINGS_COOKIE_NAME,
   readSettingsCookie,
   writeSettingsCookie,
@@ -410,7 +417,7 @@ export const useSettings = () =>
     })),
   );
 
-/** @deprecated Use useVerticalNav from @cap/layout */
+/** @deprecated Use useVerticalNav from @serafort/layout */
 export const useVerticalNavStore = () =>
   useAppStore(
     useShallow((state: AppStore) => ({
@@ -422,7 +429,7 @@ export const useVerticalNavStore = () =>
     })),
   );
 
-/** @deprecated Use useHorizontalNav from @cap/layout */
+/** @deprecated Use useHorizontalNav from @serafort/layout */
 export const useHorizontalNavStore = () =>
   useAppStore(
     useShallow((state: AppStore) => ({

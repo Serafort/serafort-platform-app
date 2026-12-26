@@ -5,7 +5,7 @@ import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
 import ErrorRounded from "@mui/icons-material/ErrorRounded";
 import ProgressActivityRounded from "@mui/icons-material/RotateRightRounded";
 import RadioButtonUncheckedRounded from "@mui/icons-material/RadioButtonUncheckedRounded";
-import type { AgentState, AgentId } from "@cap/shared-types";
+import type { AgentState, AgentId } from "@serafort/shared-types";
 import {
   RADIUS,
   codeBlock,

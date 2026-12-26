@@ -15,7 +15,7 @@ import {
   Paper,
 } from '@mui/material'
 import Grid from '@mui/material/Grid'
-import { themeConfig } from '@cap/platform-core'
+import { themeConfig } from '@serafort/platform-core'
 import EmailOutlined from '@mui/icons-material/EmailOutlined'
 import PeopleOutline from '@mui/icons-material/PeopleOutline'
 import HelpOutline from '@mui/icons-material/HelpOutline'
@@ -23,7 +23,7 @@ import LinkedIn from '@mui/icons-material/LinkedIn'
 import Twitter from '@mui/icons-material/Twitter'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import SendIcon from '@mui/icons-material/Send'
-import { contactService } from '@cap/auth-contracts'
+import { contactService } from '@serafort/auth-contracts'
 
 const ContactUs: React.FC = () => {
   const [fullName, setFullName] = useState('')
@@ -247,10 +247,10 @@ const ContactUs: React.FC = () => {
                       Follow our engineering updates.
                     </Typography>
                     <Box sx={{ mt: 0.5 }}>
-                      <IconButton color='primary' size='small'>
+                      <IconButton color='primary' size='small' aria-label="LinkedIn">
                         <LinkedIn />
                       </IconButton>
-                      <IconButton color='primary' size='small'>
+                      <IconButton color='primary' size='small' aria-label="Twitter">
                         <Twitter />
                       </IconButton>
                     </Box>
@@ -268,9 +268,7 @@ const ContactUs: React.FC = () => {
                     <Typography variant='body2' color='text.secondary'>
                       SDK references, API endpoints, and guides.
                     </Typography>
-                    <Link href='/developer/docs' color='primary' fontWeight={500}>
-                      Browse API Reference & Guides
-                    </Link>
+                    Browse API Reference & Guides
                   </Box>
                 </CardContent>
               </Card>
