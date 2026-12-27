@@ -239,6 +239,12 @@ export const API_ENDPOINTS = {
     presets: "/api/v1/themes/presets",
   },
 
+  dashboard: {
+    stats: "/api/v1/dashboard/stats",
+    tenantOverview: "/api/v1/dashboard/tenant-overview",
+    platformOverview: "/api/v1/dashboard/platform-overview",
+  },
+
   dashboards: {
     layouts: (pageId: string) => `/api/v1/dashboards/layouts/${pageId}`,
     updateLayout: (pageId: string) => `/api/v1/dashboards/layouts/${pageId}`,

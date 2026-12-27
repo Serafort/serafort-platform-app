@@ -55,6 +55,7 @@ ENV NODE_ENV=production \
     VITE_SENTRY_ENVIRONMENT=${VITE_SENTRY_ENVIRONMENT} \
     VITE_SENTRY_TRACES_SAMPLE_RATE=${VITE_SENTRY_TRACES_SAMPLE_RATE}
 
+RUN pnpm -r --filter "./packages/**" run build
 RUN pnpm --filter @serafort/app run build
 
 

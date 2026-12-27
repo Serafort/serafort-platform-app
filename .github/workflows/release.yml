@@ -93,6 +93,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-node-pnpm
+      - name: Build workspace packages
+        run: pnpm -r --filter "./packages/**" run build
       - name: Type-check
         run: pnpm -r run type-check
       - name: Unit tests
@@ -199,6 +201,9 @@ jobs:
           } > .env.production
 
           echo "Wrote .env.production for '${TARGET_ENV}' ($(wc -l < .env.production) keys)."
+
+      - name: Build workspace packages
+        run: pnpm -r --filter "./packages/**" run build
 
       - name: Build production bundle
         run: pnpm --filter @serafort/app run build

@@ -87,6 +87,31 @@ export interface PlatformOverview {
 }
 
 export class DashboardService {
+  /** The signed-in user's own security posture, organization and role. */
+  async getStats(signal?: AbortSignal): Promise<DashboardStats> {
+    const res = await apiClient.get<DashboardStats>(ENDPOINTS.dashboard.stats, {
+      signal,
+    });
+    return res.data;
+  }
+
+  /** Cross-tenant numbers for the platform owner (super admins only). */
+  async getPlatformOverview(signal?: AbortSignal): Promise<PlatformOverview> {
+    const res = await apiClient.get<PlatformOverview>(
+      ENDPOINTS.dashboard.platformOverview,
+      { signal },
+    );
+    return res.data;
+  }
+
+  /** Headline numbers for the caller's organization (organization admins only). */
+  async getTenantOverview(signal?: AbortSignal): Promise<TenantOverview> {
+    const res = await apiClient.get<TenantOverview>(
+      ENDPOINTS.dashboard.tenantOverview,
+      { signal },
+    );
+    return res.data;
+  }
 
   /**
    * Get the layout for a given dashboard page (user override -> org default -> system default)

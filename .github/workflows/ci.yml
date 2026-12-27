@@ -40,6 +40,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-node-pnpm
+      - name: Build workspace packages
+        run: pnpm -r --filter "./packages/**" run build
       - run: pnpm -r run type-check
 
   lint:
@@ -58,6 +60,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-node-pnpm
+      - name: Build workspace packages
+        run: pnpm -r --filter "./packages/**" run build
       - run: pnpm --filter @serafort/app run build
 
   unit:
@@ -66,6 +70,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-node-pnpm
+      - name: Build workspace packages
+        run: pnpm -r --filter "./packages/**" run build
       - run: pnpm -r run test
 
   circular:
