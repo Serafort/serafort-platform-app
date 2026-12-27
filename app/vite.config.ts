@@ -46,11 +46,66 @@ if (!authExists) {
   )
 }
 
+// Fail the build immediately if manualChunks or Rollup introduces any static
+// import cycle between emitted chunks (which causes TDZ ReferenceErrors at boot).
+function enforceAcyclicChunks(): Plugin {
+  return {
+    name: 'enforce-acyclic-chunks',
+    generateBundle(_options, bundle) {
+      const graph = new Map<string, string[]>()
+      for (const [fileName, output] of Object.entries(bundle)) {
+        if (output.type === 'chunk') {
+          graph.set(fileName, [...new Set(output.imports)])
+        }
+      }
+
+      const WHITE = 0
+      const GRAY = 1
+      const BLACK = 2
+      const color = new Map<string, number>()
+      const stack: string[] = []
+      const cycles = new Set<string>()
+
+      const dfs = (node: string) => {
+        color.set(node, GRAY)
+        stack.push(node)
+
+        for (const dep of graph.get(node) ?? []) {
+          if (!graph.has(dep)) continue
+          const depColor = color.get(dep) ?? WHITE
+          if (depColor === GRAY) {
+            const start = stack.indexOf(dep)
+            cycles.add([...stack.slice(start), dep].join(' -> '))
+          } else if (depColor === WHITE) {
+            dfs(dep)
+          }
+        }
+
+        stack.pop()
+        color.set(node, BLACK)
+      }
+
+      for (const fileName of graph.keys()) {
+        if ((color.get(fileName) ?? WHITE) === WHITE) {
+          dfs(fileName)
+        }
+      }
+
+      if (cycles.size > 0) {
+        this.error(
+          `Circular static chunk dependency detected:\n${[...cycles].map((c) => `  - ${c}`).join('\n')}`,
+        )
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   envDir: workspaceRoot,
   plugins: [
     react(),
+    enforceAcyclicChunks(),
     ...(process.env.HTTPS === 'true'
       ? [
           mkcert({
@@ -316,51 +371,87 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: (id) => {
+        manualChunks: (id, { getModuleInfo }) => {
+          const normalizedId = id.replace(/\\/g, '/')
+
+          // Keep Vite's preload helper in a zero-dependency leaf chunk so vendor
+          // chunks never pull it from a feature chunk (e.g. module-theme).
+          if (normalizedId.includes('vite/preload-helper')) return 'vendor-preload'
+
           // ── Vendor splits — keeps the main entry chunk slim ───────────────────────
-          if (id.includes('recharts') || id.includes('d3-')) return 'vendor-charts'
-          if (id.includes('framer-motion')) return 'vendor-motion'
-          if (
-            id.includes('@mui/material') ||
-            id.includes('@mui/system') ||
-            id.includes('@mui/base')
-          )
-            return 'vendor-mui'
-          if (id.includes('@floating-ui')) return 'vendor-floating-ui'
-          if (id.includes('react-router') || id.includes('react-router-dom')) return 'vendor-router'
-          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/'))
-            return 'vendor-react'
-          if (id.includes('@tanstack/')) return 'vendor-tanstack'
-          if (id.includes('zustand')) return 'vendor-zustand'
-          if (id.includes('comlink')) return 'vendor-comlink'
-          if (id.includes('i18next') || id.includes('react-i18next')) return 'vendor-i18n'
+          if (normalizedId.includes('/node_modules/')) {
+            if (normalizedId.includes('recharts') || normalizedId.includes('d3-'))
+              return 'vendor-charts'
+            if (normalizedId.includes('framer-motion')) return 'vendor-motion'
+            if (
+              normalizedId.includes('@mui/material') ||
+              normalizedId.includes('@mui/system') ||
+              normalizedId.includes('@mui/base')
+            )
+              return 'vendor-mui'
+            if (normalizedId.includes('@floating-ui')) return 'vendor-floating-ui'
+            if (normalizedId.includes('react-router')) return 'vendor-router'
+            if (
+              normalizedId.includes('/node_modules/react/') ||
+              normalizedId.includes('/node_modules/react-dom/') ||
+              normalizedId.includes('/node_modules/scheduler/')
+            )
+              return 'vendor-react'
+            if (normalizedId.includes('@tanstack/')) return 'vendor-tanstack'
+            if (normalizedId.includes('zustand')) return 'vendor-zustand'
+            if (normalizedId.includes('comlink')) return 'vendor-comlink'
+            if (normalizedId.includes('i18next') || normalizedId.includes('react-i18next'))
+              return 'vendor-i18n'
+            return undefined
+          }
+
+          // Preserve React.lazy() code-splitting for dynamically-only-imported modules.
+          const info = getModuleInfo(id)
+          if (info && info.importers.length === 0 && info.dynamicImporters.length > 0) {
+            return undefined
+          }
 
           // ── Feature Module splits ────────────────────────────────────────────────
-          if (id.includes('packages/modules/auth') || id.includes('@serafort/module-auth')) {
-            if (id.includes('user-directory')) return 'module-auth-user-directory'
-            if (id.includes('identity-broker')) return 'module-auth-identity-broker'
-            if (id.includes('platform-cluster')) return 'module-auth-platform-cluster'
-            if (id.includes('mfa-orchestrator') || id.includes('passwordless-service'))
-              return 'module-auth-mfa'
-            return 'module-auth-core'
+          // Keep the auth module in a single chunk: its sub-modules statically import
+          // route helpers from routes/routeHelpers.tsx while routes/routes.tsx aggregates
+          // them, so sub-splitting creates circular chunk TDZ ReferenceErrors.
+          if (
+            normalizedId.includes('packages/modules/auth') ||
+            normalizedId.includes('@serafort/module-auth')
+          ) {
+            return 'module-auth'
           }
-          if (id.includes('packages/modules/dashboard') || id.includes('@serafort/module-dashboard'))
+          if (
+            normalizedId.includes('packages/modules/dashboard') ||
+            normalizedId.includes('@serafort/module-dashboard')
+          )
             return 'module-dashboard'
-          if (id.includes('packages/modules/landing') || id.includes('@serafort/module-landing'))
+          if (
+            normalizedId.includes('packages/modules/landing') ||
+            normalizedId.includes('@serafort/module-landing')
+          )
             return 'module-landing'
           if (
-            id.includes('packages/modules/widget-studio') ||
-            id.includes('@serafort/module-widget-studio')
+            normalizedId.includes('packages/modules/widget-studio') ||
+            normalizedId.includes('@serafort/module-widget-studio')
           )
             return 'module-widget-studio'
           if (
-            id.includes('packages/modules/sandbox') ||
-            id.includes('@serafort/module-sandbox')
+            normalizedId.includes('packages/modules/sandbox') ||
+            normalizedId.includes('@serafort/module-sandbox')
           )
             return 'module-sandbox'
-          if (id.includes('packages/modules/theme') || id.includes('@serafort/module-theme'))
+          if (
+            normalizedId.includes('packages/modules/theme') ||
+            normalizedId.includes('@serafort/module-theme')
+          )
             return 'module-theme'
-          if (id.includes('packages/layout') || id.includes('@serafort/layout')) return 'module-layout'
+          if (
+            normalizedId.includes('packages/layout') ||
+            normalizedId.includes('@serafort/layout')
+          )
+            return 'module-layout'
+          return undefined
         },
       },
     },
