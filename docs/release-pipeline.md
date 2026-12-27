@@ -34,18 +34,20 @@ provisioned (`analysis/production-readiness-runbook.md`).
 
 | Trigger | Environment | Strict | Result |
 | --- | --- | --- | --- |
-| `git push origin v1.4.0` (tag `v*`) | `production` | always | Package attached to a GitHub Release, `v1.4.0` |
-| Actions → Release → *Run workflow* | your choice | your choice | Package kept as a 90-day workflow artifact |
-| `workflow_call` from another workflow | caller's choice | on tags | Package + `package-name` / `sha256` outputs |
+| Merge/push to `staging` | `staging` | always | Package + GHCR (`staging-<sha>`, `staging-latest`) + auto-deploy staging |
+| Merge/push to `main` | `production` | always | Package + GHCR (`prod-<sha>`, `prod-latest`) + auto-deploy production |
+| `git push origin v1.4.0` (tag `v*`) | `production` | always | Package + GitHub Release `v1.4.0` + GHCR (`1.4.0`, `prod-latest`) + auto-deploy production |
+| Actions → Release → *Run workflow* | your choice | your choice | Package kept as a 90-day artifact (set `deploy: true` to also push image & deploy) |
+| `workflow_call` from another workflow | caller's choice | always | Package only + `package-name` / `sha256` outputs |
 
 A version with a pre-release suffix (`v1.4.0-rc.1`) is published as a GitHub
 pre-release, so it never becomes "Latest".
 
 ## Required configuration
 
-Set these under **Settings → Secrets and variables → Actions**, either
-repository-wide or on the `production` / `staging` environment (environment
-values win, which is how staging gets a different API origin).
+Set these under **Settings → Environments** (`production` and `staging`), or
+repository-wide under **Settings → Secrets and variables → Actions** (environment
+values win, which is how staging gets a different API origin and deploy host).
 
 **Variables**
 
@@ -56,10 +58,16 @@ values win, which is how staging gets a different API origin).
 | `VITE_API_VERSION` | no | `v1` |
 | `VITE_API_TIMEOUT` | no | `15000` |
 | `VITE_APP_NAME` | no | `Serafort` |
-| `VITE_APP_DESCRIPTION` | no | `Serafort Platform` |
+| `VITE_APP_DESCRIPTION` | no | `TrustKey Platform` |
 | `VITE_TENANT_ID` | no | `default` |
-| `VITE_SENTRY_ENVIRONMENT` | no | the job's environment name |
+| `VITE_SENTRY_ENVIRONMENT` | no | the resolved environment name |
 | `VITE_SENTRY_TRACES_SAMPLE_RATE` | no | `0.1` |
+| `OCI_HOST` | yes for `staging` | `147.5.207.42` (`production` only; `staging` fails fast if unset) |
+| `OCI_USER` | no | `opc` |
+| `DEPLOY_ENV_FILE` | no | `/opt/serafort/release.env` (`production`) / `/opt/serafort-staging/release.env` (`staging`) |
+| `DEPLOY_COMPOSE_FILE` | no | `/opt/serafort/docker-compose.release.yml` (`production`) / `/opt/serafort-staging/docker-compose.release.yml` (`staging`) |
+| `DEPLOY_SERVICE` | no | `serafort-auth-ui` |
+| `DEPLOY_HEALTH_URL` | no | `http://127.0.0.1:5173/health` |
 
 **Secrets**
 
@@ -67,6 +75,7 @@ values win, which is how staging gets a different API origin).
 | --- | --- | --- |
 | `VITE_SENTRY_DSN` | yes for production | Empty ships a build with no error monitoring; the run logs a warning |
 | `VITE_STORAGE_ENCRYPTION_KEY` | yes | 32-byte hex: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+| `OCI_SSH_PRIVATE_KEY` | yes for deploy | SSH private key authorized for `OCI_USER@OCI_HOST` |
 
 `VITE_APP_VERSION` is not configured — the pipeline sets it from the release
 version so the running app reports the version it was packaged as.
