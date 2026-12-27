@@ -548,7 +548,13 @@ export default function ApplicationDetailView() {
                             input: {
                               endAdornment: (
                                 <InputAdornment position='end'>
-                                  <IconButton size='small'>
+                                  <IconButton
+                                    size='small'
+                                    aria-label={t('auth.admin.refreshRedirectUri', {
+                                      uri,
+                                      defaultValue: 'Refresh redirect URI {{uri}}',
+                                    })}
+                                  >
                                     <Refresh fontSize='inherit' />
                                   </IconButton>
                                 </InputAdornment>
@@ -685,6 +691,7 @@ export default function ApplicationDetailView() {
                       <TextField fullWidth value={appData.client_id} disabled />
                       <IconButton
                         onClick={() => handleCopy(appData.client_id, t('auth.admin.clientId'))}
+                        aria-label={t('auth.admin.copyClientId', 'Copy Client ID')}
                       >
                         <ContentCopy />
                       </IconButton>
@@ -717,6 +724,7 @@ export default function ApplicationDetailView() {
                           handleCopy(appData.client_secret || '', t('auth.admin.clientSecret'))
                         }
                         disabled={!appData.client_secret}
+                        aria-label={t('auth.admin.copyClientSecret', 'Copy Client Secret')}
                       >
                         <ContentCopy />
                       </IconButton>
@@ -724,6 +732,7 @@ export default function ApplicationDetailView() {
                         onClick={handleRotateSecret}
                         disabled={rotateSecretMutation.isPending}
                         color='primary'
+                        aria-label={t('auth.admin.rotateSecretTitle', 'Rotate Client Secret')}
                       >
                         {rotateSecretMutation.isPending ? (
                           <CircularProgress size={24} />

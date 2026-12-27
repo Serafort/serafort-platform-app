@@ -544,6 +544,9 @@
       "oidcConfig": "إعدادات OIDC",
       "quickReference": "مرجع سريع",
       "redirectUris": "عناوين إعادة التوجيه",
+      "refreshRedirectUri": "تحديث عنوان إعادة التوجيه {{uri}}",
+      "copyClientId": "نسخ معرّف العميل",
+      "copyClientSecret": "نسخ سر العميل",
       "requestedScopes": "النطاقات المطلوبة",
       "rotateSecret": "تدوير السر",
       "rotateSecretTip": "دوّر السر إذا كان من المحتمل أنه انكشف. طبّقه على التطبيق قبل إلغاء القديم لتفادي التوقف.",
@@ -750,7 +753,8 @@
           "secret": {
             "title": "سر العميل",
             "desc": "انسخ هذا السر الآن — يُعرض مرة واحدة فقط ولا يمكن استرجاعه لاحقًا.",
-            "submit": "لقد حفظته"
+            "submit": "لقد حفظته",
+            "copy_aria": "نسخ سر العميل إلى الحافظة"
           }
         },
         "audit_unavailable": "سجلات التدقيق غير مفعلة لهذا التطبيق.",
@@ -759,7 +763,8 @@
         "grant_password": "كلمة مرور مالك المورد",
         "grant_client_credentials": "بيانات اعتماد العميل",
         "grant_refresh_token": "رمز التحديث",
-        "back": "العودة إلى التطبيقات"
+        "back": "العودة إلى التطبيقات",
+        "actions_for": "إجراءات {{name}}"
       },
       "webhooks": {
         "messages": {
@@ -795,9 +800,12 @@
           "success": "نجاح",
           "actions": "الإجراءات",
           "copy_url": "نسخ الرابط",
+          "copy_url_for": "نسخ الرابط لـ {{url}}",
           "never": "أبدًا",
           "test_connection": "اختبار الاتصال",
-          "delete_webhook": "حذف الويب هوك"
+          "test_connection_for": "اختبار الاتصال لـ {{url}}",
+          "delete_webhook": "حذف الويب هوك",
+          "delete_webhook_for": "حذف الويب هوك {{url}}"
         },
         "dialogs": {
           "create": {
@@ -814,6 +822,9 @@
             "title": "تم إنشاء الويب هوك",
             "alert": "انسخ سر التوقيع هذا الآن — لن يتم عرضه مرة أخرى.",
             "copy_label": "سر التوقيع",
+            "show_secret": "إظهار سر التوقيع",
+            "hide_secret": "إخفاء سر التوقيع",
+            "copy_secret": "نسخ سر التوقيع",
             "submit": "تم"
           },
           "delete": {

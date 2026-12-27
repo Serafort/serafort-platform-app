@@ -21,7 +21,9 @@
     "span12": "Pleine largeur (12 col)",
     "heightCompact": "Compact (200px)",
     "heightStandard": "Standard (280px)",
-    "heightTall": "Grand (400px)"
+    "heightTall": "Grand (400px)",
+    "removeEmptyPanelSlot": "Supprimer l'emplacement vide",
+    "removeEmptySlot": "Supprimer l'emplacement vide {{slotId}}"
   },
   "widgets": {
     "revenueChart": {

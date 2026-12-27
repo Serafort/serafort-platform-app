@@ -507,6 +507,10 @@ export default function ApplicationDashboard() {
                           size='small'
                           onClick={(e) => handleOpenMenu(e, Number(app.id))}
                           sx={{ alignSelf: 'flex-start' }}
+                          aria-label={t('admin.developer.applications.actions_for', {
+                            name: displayName,
+                            defaultValue: 'Actions for {{name}}',
+                          })}
                         >
                           <MoreVert />
                         </IconButton>
@@ -924,7 +928,14 @@ export default function ApplicationDashboard() {
               >
                 {newSecret}
               </Typography>
-              <IconButton color='primary' onClick={() => copyToClipboard(newSecret)}>
+              <IconButton
+                color='primary'
+                onClick={() => copyToClipboard(newSecret)}
+                aria-label={t(
+                  'admin.developer.applications.dialogs.secret.copy_aria',
+                  'Copy client secret to clipboard',
+                )}
+              >
                 <ContentCopy />
               </IconButton>
             </Paper>

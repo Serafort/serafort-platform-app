@@ -17,6 +17,7 @@ import {
 } from "@serafort/shared-types";
 import { SortableContext, rectSortingStrategy } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
+import { useTranslation } from "react-i18next";
 
 export interface WidgetCanvasProps {
   pageId?: string;
@@ -34,6 +35,7 @@ const EmptySlotDroppableInner: React.FC<{
   sizeConfig?: SlotSizeConfig;
   effectiveMode: DashboardMode;
 }> = ({ slotId, layoutId, sizeConfig, effectiveMode }) => {
+  const { t } = useTranslation();
   const removePanel = useAppStore((state) => state.removePanel);
   const transferWidget = useAppStore((state) => state.transferWidget);
   const [isDragOverNative, setIsDragOverNative] = React.useState(false);
@@ -139,10 +141,14 @@ const EmptySlotDroppableInner: React.FC<{
           {isHighlighted ? "Drop Widget Here" : `Empty Slot (${slotId})`}
         </Typography>
         {effectiveMode === "custom" && (
-          <Tooltip title="Remove Empty Panel Slot">
+          <Tooltip title={t("dashboard.removeEmptyPanelSlot", "Remove Empty Panel Slot")}>
             <IconButton
               size="small"
               color="error"
+              aria-label={t("dashboard.removeEmptySlot", {
+                slotId,
+                defaultValue: "Remove empty slot {{slotId}}",
+              })}
               onClick={() => {
                 if (import.meta.env.DEV)
                   console.log("[WidgetCanvas] Empty slot remove clicked:", {
