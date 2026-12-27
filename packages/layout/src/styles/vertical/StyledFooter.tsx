@@ -5,7 +5,7 @@ import {
   getFooterBorderBlockStart,
   getFooterDetachedBorderedStyles,
   getFooterZIndex,
-} from '@cap/theme'
+} from '@serafort/theme'
 import type { CSSObject } from '@emotion/styled'
 import { verticalLayoutClasses } from '../../utils/layoutClasses'
 

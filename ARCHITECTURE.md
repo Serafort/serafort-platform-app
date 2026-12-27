@@ -1,12 +1,12 @@
-# CAP Multi-Tenant SaaS Framework — Master Architecture Reference
+# Serafort Multi-Tenant SaaS Framework — Master Architecture Reference
 
-This document provides complete architectural context, framework design principles, package hierarchy rules, module contribution contracts, and design system specifications for developers and AI agents working on the **CAP Platform Framework**.
+This document provides complete architectural context, framework design principles, package hierarchy rules, module contribution contracts, and design system specifications for developers and AI agents working on the **Serafort Platform Framework**.
 
 ---
 
 ## 1. Framework Identity & Multi-Tenant Core Principles
 
-The CAP Monorepo is **not just a single web application**; it is an **enterprise multi-tenant SaaS framework**.
+The Serafort Monorepo is **not just a single web application**; it is an **enterprise multi-tenant SaaS framework**.
 
 ### Core Architectural Mandates
 
@@ -14,29 +14,34 @@ The CAP Monorepo is **not just a single web application**; it is an **enterprise
 2. **Self-Declaring Feature Modules**: Feature modules (`packages/modules/*`) encapsulate their own routes (`ModuleRouteConfig`), navigation items (`NavItemConfig`), search items (`SearchItemConfig`), i18n dictionaries, and plugins (`CAPPlugin`).
 3. **Dynamic Discovery & Runtime Plugability**: Modules are discovered via static Vite `import.meta.glob` scans and runtime `registerDynamicModule()` API calls.
 4. **Three-Layer Token-Driven Design System**: Branding and visual identities are governed by a token hierarchy (Primitives → Semantics → Component Overrides) paired with visual effect generators (Glassmorphism, Neumorphism, Bento, Brutalism, Organic, Immersive 3D).
-5. **Strict 6-Tier Monorepo Layering**: High-tier packages depend on low-tier packages. **Low-tier packages MUST NEVER import from higher-tier packages.**
+5. **Strict 7-Tier Monorepo Layering (Tiers 0–6)**: High-tier packages depend on low-tier packages. **Low-tier packages MUST NEVER import from higher-tier packages.**
 
-> **Current status on enforcement:** the 6 tiers below are the **conceptual** model. `eslint.config.js` defines a _different, more granular_ `Layers` grouping (`FOUNDATION`/`LAYER_1`…`LAYER_6` — e.g. `@cap/layout` is `LAYER_4` there vs. Tier 2 here) plus `layerConfigs` with per-layer `import/no-restricted-imports` rules. As of this writing those `layerConfigs` are **defined but not wired into any active ESLint config** (the root config's default export is only `baseConfig`; no package-level config imports them), so the boundaries are aspirational, not enforced. See §2 below.
+> **Tier Boundary Enforcement:** Boundaries are enforced by two complementary gates: `pnpm lint:boundaries` (a standalone specifier scan in `scripts/check-tier-boundaries.mjs`) and `pnpm lint:boundaries:eslint` (`eslint-plugin-boundaries`, which resolves imports to real files to catch relative-path escapes across package boundaries). `eslint.config.js` imports `TIERS` directly from `scripts/check-tier-boundaries.mjs`, ensuring both gates stay in 100% agreement.
 
 ---
 
 ## 2. Monorepo Layer Architecture
 
 ```
-Tier 5: Shell App             [@cap/app]
+Tier 6: Shell App             [@cap/app]
                                   │
-Tier 4: Feature Modules       [@cap/module-auth, @cap/module-landing, @cap/module-theme]
+Tier 5: Feature Modules       [@cap/module-auth, @cap/module-landing, @cap/module-theme,
+                               @cap/module-dashboard, @cap/module-widget-studio]
+                                  │
+Tier 4: Layout & Nav Shell    [@cap/layout]
                                   │
 Tier 3: Platform Façade       [@cap/platform-core]
                                   │
-Tier 2: Platform Services     [@cap/layout, @cap/auth-contracts]
+Tier 2: Platform Services     [@cap/authorization, @cap/auth-contracts]
                                   │
-Tier 1: Core Domain           [@cap/platform-store, @cap/theme, @cap/api-contracts]
+Tier 1: Core Domain           [@cap/theme] -> [@cap/platform-store] -> [@cap/api-contracts]
                                   │
 Tier 0: Foundation            [@cap/shared-types]
 ```
 
-> **Enforcement reality (verified 2026-08):** this table is the _conceptual_ model. ESLint's actual grouping in `eslint.config.js` is `FOUNDATION` (`@cap/shared-types`, `@cap/api-contracts`), `LAYER_1` (`@cap/auth-contracts`, `@cap/theme`), `LAYER_2` (`@cap/platform-store`), `LAYER_3` (`@cap/platform-core`), `LAYER_4` (`@cap/layout`, `@cap/civil-registry`), `LAYER_5` (`@cap/module-*`), `LAYER_6` (`@cap/app`). The per-layer `layerConfigs` restrictions are currently **not applied** by any active config, so package boundaries are not lint-enforced today. The committed coupling report (`docs/MODULE_COUPLING_REPORT.md`, 2026-08-04) is the authoritative source for real dependencies; note it shows `@cap/layout → @cap/platform-core` (20 edges) and `@cap/layout → @cap/module-auth` (2), both legal under the ESLint model (LAYER_4 may import LAYER_3 and below).
+**@cap/layout sits at Tier 4 (above @cap/platform-core).** This is deliberate: the layout engine renders navigation and command-palette results from whatever modules the app assembled, so it must read the module navigation registry (`getSearchItems`, `useNavigationMenu`) and the session/tenant context (`useAuth`, `useTenant`) that the Tier 3 façade owns. Under the "zero hardcoded menus" mandate, a shell rendering module-declared nav cannot sit beneath the package that assembles modules. Nothing at or below Tier 3 imports `@cap/layout`, ensuring an acyclic dependency graph.
+
+**Tier 1 is internally ordered:** `@cap/api-contracts` $\rightarrow$ `@cap/platform-store` $\rightarrow$ `@cap/theme`. Same-tier imports are legal but flagged as warnings by `pnpm lint:boundaries` because they couple siblings.
 
 ### Tier Inventory & Rules
 
@@ -44,13 +49,14 @@ Tier 0: Foundation            [@cap/shared-types]
 | ----- | --------------------- | ------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | **0** | `@cap/shared-types`   | `packages/shared-types`   | _None_               | Zero-dependency TypeScript interfaces, API schemas, `CAPModule` contract, domain entities.                                       |
 | **1** | `@cap/api-contracts`  | `packages/api-contracts`  | Tier 0               | API query keys, endpoint schema registries, request/response models.                                                             |
-| **1** | `@cap/platform-store` | `packages/platform-store` | Tier 0, Tier 1       | Main Zustand state store (`useAppStore`), encrypted storage (`secureStorage`), sliced by domain.                                 |
+| **1** | `@cap/platform-store` | `packages/platform-store` | Tier 0, Tier 1 (`api-contracts`) | Main Zustand state store (`useAppStore`), encrypted storage (`secureStorage`), sliced by domain.                                 |
 | **1** | `@cap/theme`          | `packages/theme`          | Tier 0               | Design tokens (`PrimitiveTokens`), token composition (`composeMuiTheme`), theme context (`TenantThemeProvider`), visual effects. |
 | **2** | `@cap/auth-contracts` | `packages/auth-contracts` | Tier 0, Tier 1       | Contracts and administrative services specific to identity and access management.                                                |
-| **2** | `@cap/layout`         | `packages/layout`         | Tier 0, Tier 1       | Structural layouts (`VerticalLayout`, `HorizontalLayout`, `PublicLayout`, `BlankLayout`), `ThemeBridge`, `ModuleMenuRenderer`.   |
-| **3** | `@cap/platform-core`  | `packages/platform-core`  | Tier 0, Tier 1       | Orchestration façade: runtime module assembly (`assembleApp`), routing, i18n, `TenantProvider`, `globalPluginRegistry`.          |
-| **4** | `@cap/modules/*`      | `packages/modules/*`      | Tier 0, 1, 2, 3      | Self-contained feature modules (`@cap/module-auth`, `@cap/module-landing`, `@cap/module-theme`).                                 |
-| **5** | `@cap/app`            | `app`                     | All Tiers            | Shell application entry point (`main.tsx`), provider assembly (`Providers.tsx`), top-level layout selector.                      |
+| **2** | `@cap/authorization`  | `packages/authorization`  | Tier 0, Tier 1       | High-performance permission checker and ABAC/RBAC evaluation engine.                                                             |
+| **3** | `@cap/platform-core`  | `packages/platform-core`  | Tier 0, 1, 2          | Orchestration façade: runtime module assembly (`assembleApp`), routing, i18n, `TenantProvider`, `globalPluginRegistry`.          |
+| **4** | `@cap/layout`         | `packages/layout`         | Tier 0, 1, 2, 3      | Structural layouts (`VerticalLayout`, `HorizontalLayout`, `PublicLayout`, `BlankLayout`), `ThemeBridge`, `ModuleMenuRenderer`.   |
+| **5** | `@cap/modules/*`      | `packages/modules/*`      | Tier 0, 1, 2, 3, 4   | Self-contained feature modules (`@cap/module-auth`, `@cap/module-landing`, `@cap/module-theme`, etc.). Decoupled siblings.       |
+| **6** | `@cap/app`            | `app`                     | All Tiers (0 through 5) | Shell application entry point (`main.tsx`), provider assembly (`Providers.tsx`), top-level layout selector.                      |
 
 ---
 

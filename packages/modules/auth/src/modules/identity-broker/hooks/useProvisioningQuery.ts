@@ -5,14 +5,14 @@ import {
   type UseQueryOptions,
   type UseMutationOptions,
 } from '@tanstack/react-query'
-import type { FetchResponse, HttpError } from '@cap/platform-core'
+import type { FetchResponse, HttpError } from '@serafort/platform-core'
 import provisioningService from '../services/provisioning.service'
 import type {
   DirectoryConnector,
   CreateConnectorDTO,
   UpdateConnectorDTO,
-  SyncLog,
   ConnectorSyncResult,
+  PaginatedSyncLogs,
 } from '../types/provisioning.types'
 
 export const provisioningKeys = {
@@ -145,7 +145,10 @@ export function useSyncProvisioningConnector(
 
 export function useProvisioningConnectorLogs(
   id: string | number | null | undefined,
-  options?: Omit<UseQueryOptions<FetchResponse<SyncLog[]>, HttpError>, 'queryKey' | 'queryFn'>,
+  options?: Omit<
+    UseQueryOptions<FetchResponse<PaginatedSyncLogs>, HttpError>,
+    'queryKey' | 'queryFn'
+  >,
 ) {
   return useQuery({
     queryKey: provisioningKeys.logs(id || ''),

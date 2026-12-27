@@ -1,4 +1,5 @@
-import { apiClient, FetchResponse, ENDPOINTS } from '@cap/platform-core'
+import { apiClient, FetchResponse, ENDPOINTS } from '@serafort/platform-core'
+import type { Anomaly, AnomalyPage, AnomalyStats, SecurityScore } from '../types/securityIntel.types'
 
 export interface AdminOverviewStats {
   totalUsers: number
@@ -30,14 +31,29 @@ export interface TrendDataPoint {
   newUsers: number
 }
 
+/**
+ * `GET /api/admin/statistics/mfa`, in the shape the controller really returns.
+ *
+ * This interface used to declare camelCase fields (`totpCount`,
+ * `adoptionRatePercentage`, plus `enforcedUsersCount`/`voluntaryUsersCount`
+ * that no query ever produced). Nothing failed loudly: every read came back
+ * `undefined`, and the analytics screen quietly substituted its placeholder
+ * literals, so the page reported 142,893 TOTP authentications against a
+ * database holding one enrolled account.
+ */
 export interface MfaAnalyticsData {
-  totpCount: number
-  smsCount: number
-  passkeyCount: number
-  recoveryCodesUsed: number
-  adoptionRatePercentage: number
-  enforcedUsersCount: number
-  voluntaryUsersCount: number
+  /** Accounts in total, so an adoption rate can be shown as "8 of 10". */
+  total_users: number
+  /** Accounts with at least one second factor enrolled. */
+  total_enabled: number
+  totp_count: number
+  passkey_count: number
+  sms_count: number
+  recovery_codes_used: number
+  /** Percentage, 0–100. */
+  adoption_rate: number
+  /** MFA challenges per day over the last 30 days. */
+  daily_challenges: Array<{ date: string; count: number }>
 }
 
 export interface AuditLogItem {
@@ -49,9 +65,13 @@ export interface AuditLogItem {
   status: 'success' | 'failure' | 'warning' | string
   severity?: 'info' | 'low' | 'medium' | 'high' | 'critical'
   timestamp: string
-  metadata?: Record<string, any>
+  metadata?: Record<string, unknown>
   city?: string
   country?: string
+  /** ISO 3166-1 alpha-2, used to place the event on the events map. */
+  countryCode?: string
+  latitude?: number
+  longitude?: number
 }
 
 export interface AlertItem {
@@ -64,7 +84,7 @@ export interface AlertItem {
   acknowledgedAt?: string
   resolvedAt?: string
   actor?: string
-  metadata?: Record<string, any>
+  metadata?: Record<string, unknown>
 }
 
 export interface EmailTemplate {
@@ -85,69 +105,61 @@ export interface EmailPreviewResult {
 export interface SendTestEmailPayload {
   templateId: string
   recipientEmail: string
-  variables?: Record<string, any>
+  variables?: Record<string, unknown>
 }
 
 export interface AuditLogExportRequest {
-  format: 'csv' | 'json'
+  format?: 'csv' | 'json'
   startDate?: string
   endDate?: string
-  actor?: string
-  severity?: string
+  /** 'security' (default) or 'iam' — the only two categories the backend's
+   *  `AuditLogsController.export` whitelists. */
+  type?: 'security' | 'iam'
 }
 
-export interface AuditLogExportResponse {
-  jobId?: string
-  downloadUrl?: string
-  status: 'completed' | 'processing' | 'ready'
-  rowCount?: number
+/** Real shape of AdonisJS Lucid's `.paginate()` meta, camelCased because the
+ *  models it's called against (AuditLog, Alert) extend AppBaseModel's
+ *  CamelCaseNamingStrategy. */
+export interface PaginationMeta {
+  total: number
+  perPage: number
+  currentPage: number
+  lastPage: number
+  firstPage: number
+  firstPageUrl: string
+  lastPageUrl: string
+  nextPageUrl: string | null
+  previousPageUrl: string | null
 }
 
 export const adminMonitoringService = {
-  getOverview: (): Promise<FetchResponse<AdminOverviewStats>> => {
-    return apiClient.get<AdminOverviewStats>(ENDPOINTS.admin.statistics.overview)
-  },
 
-  getSessionStatistics: (): Promise<FetchResponse<SessionStatistics>> => {
-    return apiClient.get<SessionStatistics>(ENDPOINTS.admin.statistics.sessionStatistics)
-  },
-
-  getTrends: (params?: { range?: string }): Promise<FetchResponse<TrendDataPoint[]>> => {
-    const query = params?.range ? `?range=${encodeURIComponent(params.range)}` : ''
-    return apiClient.get<TrendDataPoint[]>(`${ENDPOINTS.admin.statistics.trends}${query}`)
-  },
-
-  getMfaStats: (): Promise<FetchResponse<MfaAnalyticsData>> => {
-    return apiClient.get<MfaAnalyticsData>(ENDPOINTS.admin.statistics.mfa)
-  },
-
+  // AdminAuditLogsController.index reads request.input() with these literal,
+  // snake_case names (page/limit/action stay single-word so casing does not
+  // matter for them) and has no `actor`/`severity` filter at all — those two
+  // were aspirational and silently ignored server-side. The result is a
+  // Lucid `.paginate()` call on `AuditLog`, which extends AppBaseModel's
+  // CamelCaseNamingStrategy, so the real shape is
+  // `{ data: AuditLogItem[], meta: { total, perPage, currentPage, lastPage, ... } }`
+  // (camelCase meta keys), never the flat `{ data, total, page, limit }` this
+  // used to assume.
   getAuditLogs: (params?: {
     page?: number
     limit?: number
-    actor?: string
     action?: string
-    severity?: string
+    userId?: string | number
     startDate?: string
     endDate?: string
-  }): Promise<
-    FetchResponse<
-      { data: AuditLogItem[]; total: number; page: number; limit: number } | AuditLogItem[]
-    >
-  > => {
+  }): Promise<FetchResponse<{ data: AuditLogItem[]; meta: PaginationMeta } | AuditLogItem[]>> => {
     const searchParams = new URLSearchParams()
-    if (params) {
-      Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) searchParams.append(key, String(value))
-      })
-    }
+    if (params?.page !== undefined) searchParams.append('page', String(params.page))
+    if (params?.limit !== undefined) searchParams.append('limit', String(params.limit))
+    if (params?.action) searchParams.append('action', params.action)
+    if (params?.userId !== undefined) searchParams.append('user_id', String(params.userId))
+    if (params?.startDate) searchParams.append('start_date', params.startDate)
+    if (params?.endDate) searchParams.append('end_date', params.endDate)
     const query = searchParams.toString() ? `?${searchParams.toString()}` : ''
     return apiClient.get(`${ENDPOINTS.admin.auditLogs.index}${query}`)
-  },
-
-  exportAuditLogs: (
-    payload: AuditLogExportRequest,
-  ): Promise<FetchResponse<AuditLogExportResponse>> => {
-    return apiClient.post<AuditLogExportResponse>(ENDPOINTS.admin.auditLogs.export, payload)
   },
 
   getAlerts: (params?: {
@@ -165,37 +177,73 @@ export const adminMonitoringService = {
     return apiClient.get(`${ENDPOINTS.admin.security.alerts}${query}`)
   },
 
-  acknowledgeAlert: (id: string | number): Promise<FetchResponse<{ message: string }>> => {
-    return apiClient.post<{ message: string }>(`/api/admin/alerts/${id}/acknowledge`)
+  dismissAlert: (id: string | number): Promise<FetchResponse<{ message: string }>> => {
+    return apiClient.patch<{ message: string }>(ENDPOINTS.admin.security.dismissAlert(id))
   },
 
-  resolveAlert: (id: string | number): Promise<FetchResponse<{ message: string }>> => {
-    return apiClient.post<{ message: string }>(`/api/admin/alerts/${id}/resolve`)
+  /** `GET /api/v1/admin/security/anomalies`: a Lucid paginator, `{ data, meta }`. */
+  getAnomalies: (params?: {
+    status?: string
+    type?: string
+    page?: number
+    limit?: number
+  }): Promise<FetchResponse<AnomalyPage>> => {
+    const searchParams = new URLSearchParams()
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+          searchParams.append(key, String(value))
+        }
+      })
+    }
+    const query = searchParams.toString() ? `?${searchParams.toString()}` : ''
+    return apiClient.get<AnomalyPage>(`${ENDPOINTS.admin.security.anomalies}${query}`)
   },
 
-  getEmailTemplates: (): Promise<FetchResponse<EmailTemplate[]>> => {
-    return apiClient.get<EmailTemplate[]>(ENDPOINTS.admin.email.templates)
+  /** `PATCH /api/v1/admin/security/anomalies/:id/resolve`. */
+  resolveAnomaly: (id: string | number): Promise<FetchResponse<Anomaly>> => {
+    return apiClient.patch<Anomaly>(ENDPOINTS.admin.security.resolveAnomaly(id))
   },
 
-  getEmailTemplateById: (id: string): Promise<FetchResponse<EmailTemplate>> => {
-    return apiClient.get<EmailTemplate>(ENDPOINTS.admin.email.templateById(id))
+  /** `GET /api/v1/admin/sessions`: every user's sessions in the caller's tenant, newest first. */
+  getAdminSessions: (params?: {
+    page?: number
+    limit?: number
+  }): Promise<FetchResponse<{ data: AdminSessionRow[]; meta?: Record<string, unknown> }>> => {
+    const searchParams = new URLSearchParams()
+    if (params?.page !== undefined) searchParams.append('page', String(params.page))
+    if (params?.limit !== undefined) searchParams.append('limit', String(params.limit))
+    const query = searchParams.toString() ? `?${searchParams.toString()}` : ''
+    return apiClient.get(`${ENDPOINTS.admin.sessions.index}${query}`)
   },
 
-  previewEmailTemplate: (payload: {
-    templateId: string
-    variables?: Record<string, any>
-  }): Promise<FetchResponse<EmailPreviewResult>> => {
-    return apiClient.post<EmailPreviewResult>(ENDPOINTS.admin.email.preview, payload)
-  },
-
-  sendTestEmail: (
-    payload: SendTestEmailPayload,
-  ): Promise<FetchResponse<{ message: string; messageId?: string }>> => {
-    return apiClient.post<{ message: string; messageId?: string }>(
-      ENDPOINTS.admin.email.test,
-      payload,
+  /**
+   * `DELETE /api/v1/admin/sessions/:id`: end one session. A mutating admin request: without a fresh TOTP
+   * step-up the backend answers `403 MFA_REQUIRED` (or `MFA_ENROLLMENT_REQUIRED` for an admin with no second
+   * factor), which the caller answers by prompting; see `stepUpChallengeOf`.
+   */
+  revokeAdminSession: (id: string): Promise<FetchResponse<{ success: boolean; message: string }>> => {
+    return apiClient.delete<{ success: boolean; message: string }>(
+      ENDPOINTS.admin.sessions.revoke(id),
     )
   },
+}
+
+/** One row of `GET /api/v1/admin/sessions`. */
+export interface AdminSessionRow {
+  id: string
+  userId: string
+  ipAddress: string | null
+  userAgent: string | null
+  city: string | null
+  country: string | null
+  loginAt: string
+  loginSuccessful: boolean
+  logoutAt: string | null
+  forceLogout: boolean
+  lastTouchedAt: string | null
+  isRememberSession: boolean
+  user?: { id: string; email: string; name?: string } | null
 }
 
 export default adminMonitoringService

@@ -1,5 +1,9 @@
 import type { Theme } from '@mui/material/styles'
-import { menuTokens, getVerticalNavBackdropColor, getVerticalNavContainerShadow } from '@cap/theme'
+import {
+  menuTokens,
+  getVerticalNavBackdropColor,
+  getVerticalNavContainerShadow,
+} from '@serafort/theme'
 import type { VerticalNavState } from '../../../menu/contexts/verticalNavContext'
 import { menuClasses, verticalNavClasses } from '../../../menu/utils/menuClasses'
 
@@ -10,7 +14,7 @@ const navigationCustomStyles = (verticalNavOptions: VerticalNavState, theme: The
 
   return {
     color: theme.palette.text.primary,
-    zIndex: `${theme.zIndex.drawer} !important`,
+    zIndex: theme.zIndex.drawer,
     [`& .${verticalNavClasses.header}`]: {
       paddingBlock: theme.spacing(menuTokens.vertical.header.paddingBlockSpacing),
       paddingInline: theme.spacing(
@@ -19,9 +23,13 @@ const navigationCustomStyles = (verticalNavOptions: VerticalNavState, theme: The
       ),
 
       ...(collapsedNotHovered && {
-        paddingInline: theme.spacing(((collapsedWidth as number) - 35) / 8),
+        // Only the brand mark is shown, so centre it in the rail: the menu
+        // buttons below are centred in the same width, which puts every icon
+        // on the logo's vertical axis.
+        paddingInline: 0,
+        justifyContent: 'center',
         '& a': {
-          transform: `translateX(-${22 - ((collapsedWidth as number) - 29) / 2}px)`,
+          transform: 'none',
         },
       }),
       '& a': {
@@ -34,7 +42,13 @@ const navigationCustomStyles = (verticalNavOptions: VerticalNavState, theme: The
         easing: 'ease-in-out',
       }),
       borderInlineEnd: `1px solid ${theme.palette.divider}`,
-      backgroundColor: theme.palette.background.paper,
+      // The sidebar is the largest chrome surface in the shell, and it painted
+      // the paper colour flat, so no style preset could touch it. It now drops
+      // to transparent whenever an effect is active (--effect-underlay) and
+      // lets the inner StyledVerticalNavBgColorContainer carry the effect: the
+      // translucent layer has to be the innermost one, or its backdrop-filter
+      // would only ever blur this container sitting directly behind it.
+      backgroundColor: `var(--effect-underlay, ${theme.palette.background.paper})`,
       ...getVerticalNavContainerShadow(theme, (theme as any).settings?.skin),
       '[data-skin="bordered"] &': {
         boxShadow: 'none',

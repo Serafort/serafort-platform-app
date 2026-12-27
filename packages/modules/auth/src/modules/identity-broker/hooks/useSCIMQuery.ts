@@ -5,7 +5,7 @@ import {
   type UseQueryOptions,
   type UseMutationOptions,
 } from '@tanstack/react-query'
-import type { FetchResponse, HttpError } from '@cap/platform-core'
+import type { FetchResponse, HttpError } from '@serafort/platform-core'
 import scimService from '../services/scim.service'
 import type {
   SCIMConfig,
@@ -21,40 +21,6 @@ export const scimKeys = {
   config: () => [...scimKeys.all, 'config'] as const,
   tokens: () => [...scimKeys.all, 'tokens'] as const,
 }
-
-export function useSCIMConfig(
-  options?: Omit<UseQueryOptions<FetchResponse<SCIMConfig>, HttpError>, 'queryKey' | 'queryFn'>,
-) {
-  return useQuery({
-    queryKey: scimKeys.config(),
-    queryFn: () => scimService.getConfig(),
-    ...options,
-  })
-}
-
-export function useUpdateSCIMConfig(
-  options?: UseMutationOptions<
-    FetchResponse<{ message: string; config?: SCIMConfig }>,
-    HttpError,
-    UpdateSCIMConfigDTO,
-    unknown
-  >,
-) {
-  const queryClient = useQueryClient()
-  const { onSuccess: customOnSuccess, ...restOptions } = options || {}
-  return useMutation({
-    mutationFn: (data: UpdateSCIMConfigDTO) => scimService.updateConfig(data),
-    ...restOptions,
-    onSuccess: (...args) => {
-      queryClient.invalidateQueries({ queryKey: scimKeys.config() })
-      customOnSuccess?.(...args)
-    },
-  })
-}
-
-// Backward compatibility alias for existing screens
-export const useOrganizationScimConfig = useSCIMConfig
-export const useUpdateOrganizationScimConfig = useUpdateSCIMConfig
 
 export function useSCIMTokens(
   options?: Omit<UseQueryOptions<FetchResponse<SCIMToken[]>, HttpError>, 'queryKey' | 'queryFn'>,
@@ -103,14 +69,5 @@ export function useRevokeSCIMToken(
       queryClient.invalidateQueries({ queryKey: scimKeys.tokens() })
       customOnSuccess?.(...args)
     },
-  })
-}
-
-export function useTestSCIMConnection(
-  options?: UseMutationOptions<FetchResponse<SCIMConnectionTestResponse>, HttpError, void, unknown>,
-) {
-  return useMutation({
-    mutationFn: () => scimService.testConnection(),
-    ...options,
   })
 }

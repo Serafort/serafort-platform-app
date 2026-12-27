@@ -1,52 +1,15 @@
-const Path = {
-  //device paths
-  deviceCode: '/auth/device/code',
+// ---------------------------------------------------------------------------
+// Path projection for the authentication-core sub-module.
+//
+// This file intentionally contains NO URL literals. The sign-in, sign-up, recovery and verification paths
+// live in the Tier 0 registry (`AppPaths` in @serafort/shared-types) so that editing
+// a path there changes it everywhere -- router, links, navigation and tests.
+//
+// To add or change a route, edit `AppPaths.auth` in
+// packages/shared-types/src/routes.ts, not this file.
+// ---------------------------------------------------------------------------
+import { AppPaths } from '@serafort/shared-types'
 
-  // email change paths
-  initiateEmailChange: '/auth/email/initiate-change',
-  emailChangeStatus: '/auth/email/change-status',
-  emailChangeVerificationPending: '/auth/email/change-verification-pending',
-  emailChangeVerification: '/auth/email/verify-change/:token',
-  emailChangeSuccess: '/auth/email/change-success',
-  emailChangeFailed: '/auth/email/change-failed',
-  exportVerification: '/auth/export/verification',
-  resendEmailVerification: '/auth/email/resend-verification',
-  VerificationEmail: '/auth/email/verification',
+const Path = AppPaths.auth
 
-  //organization paths
-  joinOrganization: '/auth/join-organization',
-
-  // recovery paths
-  forgotPassword: '/auth/recovery/forgot-password',
-  forgotPasswordAlias: '/auth/forgot-password',
-  forgotPasswordDirect: '/forgot-password',
-  resetPassword: '/auth/reset-password/:email',
-  resetPasswordRecovery: '/auth/recovery/reset-password/:email',
-  resetPasswordDirect: '/reset-password/:email',
-  setNewPassword: '/auth/recovery/set-new-password/:email',
-  passwordResetSuccess: '/auth/recovery/password-reset-success',
-  passwordResetSuccessAlias: '/auth/password-reset-success',
-
-  // sign in
-  signin: '/auth/sign-in',
-  login: '/auth/sign-in',
-
-  // sign up
-  signup: '/auth/sign-up',
-  signupV2: '/auth/sign-up-v2',
-  registration: '/auth/register',
-  checkEmail: '/auth/verify-email-confirmation',
-  emailVerification: '/auth/verification/email-sent',
-  verifyEmail: '/auth/verify-email/:email',
-  verifyEmailAlias: '/auth/verify/:email',
-  verifyEmailDirect: '/verify/:email',
-  verificationLinkExpired: '/auth/verification-link-expired',
-  registrationSuccess: '/auth/registration-success',
-  signupSuccess: '/auth/sign-up/success',
-  emailVerifiedSuccess: '/auth/verify-email/success',
-  validate: '/auth/validate/:id?/:token?',
-  validateDirect: '/validate',
-
-  requestEmailChange: '/auth/email/initiate-change',
-}
 export default Path

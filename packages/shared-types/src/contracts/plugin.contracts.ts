@@ -202,12 +202,15 @@ export interface HybridPlugin extends BasePlugin {
 /**
  * Union type of all plugin types
  */
-export type CAPPlugin =
+export type PlatformPlugin =
   | ComponentPlugin
   | RoutePlugin
   | ServicePlugin
   | I18nPlugin
   | HybridPlugin;
+
+/** @deprecated Use PlatformPlugin */
+export type CAPPlugin = PlatformPlugin;
 
 /**
  * Plugin registry interface for managing plugins

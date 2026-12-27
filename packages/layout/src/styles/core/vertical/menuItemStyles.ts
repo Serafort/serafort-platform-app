@@ -5,11 +5,11 @@ import {
   menuTokens,
   getVerticalMenuItemActiveGradient,
   getVerticalMenuItemActiveShadow,
-} from '@cap/theme'
+} from '@serafort/theme'
 
 // Type Imports
 import type { MenuItemStyles, MenuItemStylesParams } from '../../../menu/types'
-import type { Settings } from '@cap/platform-core'
+import type { Settings } from '@serafort/shared-types'
 import type { VerticalNavState } from '../../../menu/contexts/verticalNavContext'
 
 // Util Imports

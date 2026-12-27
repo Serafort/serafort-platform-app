@@ -1,37 +1,48 @@
-import { useEffect, useState, useMemo } from 'react'
-import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
+import { useCallback, useEffect, useState, useMemo } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   Box,
   Button,
   Typography,
   Alert,
-  Avatar,
   CircularProgress,
-  Link as MuiLink,
-  alpha,
-  useTheme,
   Stack,
 } from '@mui/material'
-import Verified from '@mui/icons-material/Verified'
 import ErrorOutline from '@mui/icons-material/ErrorOutline'
-import CheckCircle from '@mui/icons-material/CheckCircle'
-import ArrowForward from '@mui/icons-material/ArrowForward'
-import { motion } from 'framer-motion'
+import History from '@mui/icons-material/History'
 import { useTranslation } from 'react-i18next'
-import { FetchResponse } from '@cap/platform-core'
+import { FetchResponse } from '@serafort/platform-core'
+import type { EmailVerificationResult } from '../../../types/api.types'
 import authService from '../../../services/auth.service'
 import { Path } from '../../../../../routes/path'
-import { AuthPageLayout } from '../../../components/shared/auth'
-import { LiquidGlassCard } from '@cap/theme'
+import {
+  AuthPageLayout,
+  AuthCard,
+  AuthCardHeader,
+  AuthBackLink,
+  AuthActionButton,
+  AuthResendButton,
+} from '../../../components/shared/auth'
 
+import { useOneTimeLinkParams } from '../../../hooks/useOneTimeLinkParams'
+import { useResendCooldown } from '../../../hooks/useResendCooldown'
 import RegistrationSuccess from './RegistrationSuccess'
+import { AppPaths } from '@serafort/shared-types'
+
+/**
+ * Machine code the verify endpoints answer (legacy 403 / v1 400) for a genuine link that was mailed
+ * before `purpose` was bound into the token. Every other failure keeps the uniform refusal.
+ */
+const OUTDATED_LINK_CODE = 'VERIFICATION_LINK_OUTDATED'
+const RESEND_COOLDOWN_SECONDS = 60
 
 export default function EmailVerificationScreen() {
   const { t } = useTranslation('auth')
-  const theme = useTheme()
   const navigate = useNavigate()
   const params = useParams<{ email?: string }>()
-  const [searchParams] = useSearchParams()
+  // The link's query string (token, signature) is captured once and removed
+  // from the address bar; everything below reads the captured copy.
+  const { params: searchParams, search: linkSearch } = useOneTimeLinkParams()
 
   const targetEmail = useMemo(() => {
     const raw = params.email || searchParams.get('email') || ''
@@ -43,21 +54,54 @@ export default function EmailVerificationScreen() {
     }
   }, [params.email, searchParams])
 
-  const signature = useMemo(() => {
-    return searchParams.get('signature') || searchParams.get('token') || ''
-  }, [searchParams])
+  // Current links are token-only: `/auth/verify-email?token=...`. The opaque
+  // token alone identifies the account, so no address is in the URL. A link
+  // mailed before that change carries `signature` (and the address in the
+  // path and signed query) instead.
+  const signature = useMemo(() => searchParams.get('signature') || '', [searchParams])
+  const token = useMemo(() => searchParams.get('token') || '', [searchParams])
+  const isTokenLink = Boolean(token) && !signature
 
   const [verifying, setVerifying] = useState(true)
   const [success, setSuccess] = useState<boolean | null>(null)
   const [verifiedUserName, setVerifiedUserName] = useState<string>('')
   const [alreadyVerified, setAlreadyVerified] = useState<boolean>(false)
   const [errorMsg, setErrorMsg] = useState('')
+  // The link is a real one that predates a token-format change: it can never verify, so the only
+  // useful next step is a fresh link.
+  const [outdated, setOutdated] = useState(false)
+  const [resending, setResending] = useState(false)
+  const [resent, setResent] = useState(false)
+  const [resendFailed, setResendFailed] = useState(false)
+  const { secondsRemaining, isCoolingDown, start: startCooldown } = useResendCooldown(
+    RESEND_COOLDOWN_SECONDS,
+  )
+
+  // Resend WITHOUT the address. The screen never knows it (the link carries none, by design): the
+  // outdated token, which only lives in this component's memory, goes in the POST body and the server
+  // resolves the account from it and answers the same generic success whatever the account's state.
+  // Nothing about the address is typed, put in a URL, a storage key or a log (Zero-PII rule).
+  const handleResend = useCallback(async () => {
+    if (!token || resending || isCoolingDown) return
+    setResending(true)
+    setResendFailed(false)
+    setResent(false)
+    try {
+      await authService.resendVerificationByToken(token)
+      setResent(true)
+      startCooldown()
+    } catch {
+      setResendFailed(true)
+    } finally {
+      setResending(false)
+    }
+  }, [token, resending, isCoolingDown, startCooldown])
 
   useEffect(() => {
     let isMounted = true
 
     async function executeEmailVerification() {
-      if (!targetEmail || !signature) {
+      if (!isTokenLink && (!targetEmail || !signature)) {
         if (isMounted) {
           setVerifying(false)
           setSuccess(false)
@@ -68,14 +112,21 @@ export default function EmailVerificationScreen() {
 
       try {
         if (isMounted) setVerifying(true)
-        const res = await authService.verifyEmail(targetEmail, signature)
+        // Token-only link: post the opaque token in the body. Deprecated
+        // signed link: forward its query string exactly as it arrived. The
+        // backend signature covers it verbatim, so re-serialising it here — via
+        // searchParams.toString(), say — could reorder or re-encode a
+        // parameter and read as a tampered link.
+        const res = isTokenLink
+          ? await authService.verifyEmailToken(token)
+          : await authService.verifyEmail(linkSearch)
 
         if (!isMounted) return
         setVerifying(false)
 
         if (res.status === 200 || res.status === 204) {
           setSuccess(true)
-          const data = (res as FetchResponse<any>).data
+          const data = (res as FetchResponse<EmailVerificationResult>).data
           setVerifiedUserName(data?.user?.name || data?.name || '')
           setAlreadyVerified(data?.alreadyVerified || false)
         } else {
@@ -88,6 +139,10 @@ export default function EmailVerificationScreen() {
         if (!isMounted) return
         setVerifying(false)
         setSuccess(false)
+        if (isTokenLink && err?.response?.data?.code === OUTDATED_LINK_CODE) {
+          setOutdated(true)
+          return
+        }
         const message =
           err?.response?.data?.message ||
           err?.response?.data?.detail ||
@@ -102,26 +157,30 @@ export default function EmailVerificationScreen() {
     return () => {
       isMounted = false
     }
-  }, [targetEmail, signature, t, navigate])
+  }, [isTokenLink, token, targetEmail, signature, linkSearch, t, navigate])
 
   if (verifying) {
     return (
-      <AuthPageLayout maxWidth={480}>
-        <Box
-          sx={{
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            py: 8,
-          }}
-        >
-          <CircularProgress size={48} sx={{ mb: 3 }} />
-          <Typography variant='h6' sx={{ fontWeight: 600, color: 'text.secondary' }}>
-            {t('email.verifyingTitle', 'Verifying your email...')}
-          </Typography>
-        </Box>
+      <AuthPageLayout maxWidth={480} backdrop='subtle'>
+        <AuthCard padding='comfortable'>
+          <Box
+            role='status'
+            aria-live='polite'
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              py: 6,
+              gap: 2,
+            }}
+          >
+            <CircularProgress size={48} thickness={4} />
+            <Typography variant='h6' sx={{ fontWeight: 700, color: 'text.secondary' }}>
+              {t('email.verifyingTitle', 'Verifying your email...')}
+            </Typography>
+          </Box>
+        </AuthCard>
       </AuthPageLayout>
     )
   }
@@ -130,107 +189,120 @@ export default function EmailVerificationScreen() {
     return (
       <AuthPageLayout maxWidth={480}>
         <Box sx={{ width: '100%' }}>
-          <RegistrationSuccess userName={verifiedUserName} redirectPath='/dashboard' />
+          <RegistrationSuccess embedded userName={verifiedUserName} redirectPath={AppPaths.dashboard.dashboard} />
         </Box>
       </AuthPageLayout>
     )
   }
 
-  return (
-    <AuthPageLayout maxWidth={480}>
-      <Box sx={{ width: '100%' }}>
-        <LiquidGlassCard blur='24px' opacity={0.85} padding='0px' borderRadius='24px'>
-          <Box
-            className='animate-scale-in'
-            component={motion.div}
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-            sx={{ p: { xs: 3, sm: 4 }, textAlign: 'center' }}
-          >
-            <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-              <Avatar
-                variant='circular'
-                sx={{
-                  width: 64,
-                  height: 64,
-                  bgcolor: alpha(theme.palette.error.main, 0.12),
-                  color: 'error.main',
-                  border: '2px solid',
-                  borderColor: alpha(theme.palette.error.main, 0.3),
-                  boxShadow: `0 0 24px ${alpha(theme.palette.error.main, 0.25)}`,
-                }}
-              >
-                <ErrorOutline sx={{ fontSize: 36 }} />
-              </Avatar>
-            </Box>
-
-            <Typography variant='h4' sx={{ fontWeight: 900, mb: 1, letterSpacing: '-0.027em' }}>
-              {t('email.failedHeading', 'Verification failed')}
-            </Typography>
-            <Typography
-              variant='body1'
-              color='text.secondary'
-              sx={{ fontWeight: 500, mb: 4, lineHeight: 1.6 }}
-            >
-              {errorMsg ||
-                t(
-                  'email.failedDescription',
-                  "We couldn't verify your email. The link may be invalid or expired.",
-                )}
-            </Typography>
-
-            {errorMsg && (
-              <Alert
-                severity='error'
-                sx={{
-                  mb: 4,
-                  borderRadius: 2,
-                  textAlign: 'left',
-                  '& .MuiAlert-message': { fontWeight: 600 },
-                }}
-              >
-                {errorMsg}
-              </Alert>
+  if (outdated) {
+    return (
+      <AuthPageLayout maxWidth={480} backdrop='subtle'>
+        <AuthCard padding='comfortable'>
+          <AuthCardHeader
+            icon={<History sx={{ fontSize: 32 }} />}
+            tone='warning'
+            toneTitle
+            title={t('email.outdatedHeading', 'This link is outdated')}
+            subtitle={t(
+              'email.outdatedDescription',
+              'This verification link was sent before a security update and can no longer be used. We can send you a fresh one right away.',
             )}
+          />
 
-            <Stack spacing={2}>
-              <Button
-                variant='contained'
-                size='large'
-                fullWidth
-                component={Link}
-                to={Path.auth.forgotPassword}
-                sx={{
-                  py: 1.5,
-                  borderRadius: 3,
-                  fontWeight: 800,
-                  fontSize: '1rem',
-                  textTransform: 'none',
-                  bgcolor: 'primary.main',
-                  boxShadow: (t) => `0 4px 14px ${alpha(t.palette.primary.main, 0.4)}`,
-                  '&:hover': { bgcolor: 'primary.dark', transform: 'translateY(-1px)' },
-                }}
-              >
-                {t('email.tryAgain', 'Request a new link')}
-              </Button>
-              <MuiLink
-                component={Link}
-                to={Path.auth.signin}
-                sx={{
-                  color: 'text.secondary',
-                  fontSize: '0.9rem',
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                  '&:hover': { color: 'primary.main' },
-                }}
-              >
-                {t('common.backToLogin', 'Back to log in')}
-              </MuiLink>
-            </Stack>
-          </Box>
-        </LiquidGlassCard>
-      </Box>
+          {resent && (
+            <Alert
+              severity='success'
+              role='status'
+              sx={{
+                mb: 3,
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                textAlign: 'left',
+                '& .MuiAlert-message': { fontWeight: 600 },
+              }}
+            >
+              {t('email.newLinkSent', 'A new verification link has been sent to your email.')}
+            </Alert>
+          )}
+          {resendFailed && (
+            <Alert
+              severity='error'
+              sx={{
+                mb: 3,
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                textAlign: 'left',
+                '& .MuiAlert-message': { fontWeight: 600 },
+              }}
+            >
+              {t('email.newLinkError', 'Failed to send new link. Please try again later.')}
+            </Alert>
+          )}
+
+          <Stack spacing={2}>
+            <AuthResendButton
+              onResend={handleResend}
+              isPending={resending}
+              secondsRemaining={secondsRemaining}
+              idleLabel={t('email.resendVerification', 'Resend verification email')}
+              pendingLabel={t('email.sending', 'Sending...')}
+              cooldownLabel={t('email.resendCooldown', {
+                count: secondsRemaining,
+                defaultValue: 'Resend in {{count}}s',
+              })}
+            />
+            <AuthBackLink
+              label={t('common.backToLogin', 'Back to log in')}
+              onClick={() => navigate(Path.auth.signin)}
+            />
+          </Stack>
+        </AuthCard>
+      </AuthPageLayout>
+    )
+  }
+
+  return (
+    <AuthPageLayout maxWidth={480} backdrop='subtle'>
+      <AuthCard padding='comfortable'>
+        <AuthCardHeader
+          icon={<ErrorOutline sx={{ fontSize: 32 }} />}
+          tone='error'
+          toneTitle
+          title={t('email.failedHeading', 'Verification failed')}
+          subtitle={
+            errorMsg ||
+            t(
+              'email.failedDescription',
+              "We couldn't verify your email. The link may be invalid or expired.",
+            )
+          }
+        />
+
+        {errorMsg && (
+          <Alert
+            severity='error'
+            sx={{
+              mb: 3,
+              borderRadius: 'var(--sf-radius-md, 8px)',
+              textAlign: 'left',
+              '& .MuiAlert-message': { fontWeight: 600 },
+            }}
+          >
+            {errorMsg}
+          </Alert>
+        )}
+
+        <Stack spacing={2}>
+          <AuthActionButton
+            fullWidth
+            onClick={() => navigate(Path.auth.forgotPassword)}
+            label={t('email.tryAgain', 'Request a new link')}
+          />
+          <AuthBackLink
+            label={t('common.backToLogin', 'Back to log in')}
+            onClick={() => navigate(Path.auth.signin)}
+          />
+        </Stack>
+      </AuthCard>
     </AuthPageLayout>
   )
 }

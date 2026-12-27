@@ -3,14 +3,22 @@
   "language": "en",
   "words": [
     "autorun",
+    "Grotesk",
+    "Serafort",
     "iconify",
     "imask",
     "isbot",
     "languagedetector",
     "lhci",
+    "midstate",
+    "passwordless",
     "reactour",
+    "simplewebauthn",
+    "SQLSTATE",
     "stylis",
-    "tabler"
+    "tabler",
+    "unstub",
+    "webauthn"
   ],
   "flagWords": [],
   "ignorePaths": ["node_modules", "dist", ".git"]

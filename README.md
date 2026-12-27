@@ -1,10 +1,36 @@
-# cap-boilerplate
+<div align="center">
+  <br>
+  <img alt="SeraFort Logo" width="120px" src="https://gravatar.com/cheerfullydedbe38171">
+  <h1>Serafort SaaS 🚀</h1>
+  <strong>Serafort Multi-Tenant SaaS Framework</strong>
+</div>
+<br>
+<p align="center">
+  <a href="#">
+    <img src="https://img.shields.io/badge/React-19-blue?logo=react" alt="React 19">
+  </a>
+  <a href="#">
+    <img src="https://img.shields.io/badge/TypeScript-7-blue?logo=typescript" alt="TypeScript">
+  </a>
+  <a href="#">
+    <img src="https://img.shields.io/badge/Vite-7-646CFF?logo=vite" alt="Vite">
+  </a>
+  <a href="#">
+    <img src="https://img.shields.io/badge/MUI-v7-007FFF?logo=mui" alt="Material UI">
+  </a>
+</p>
 
-Welcome to the **cap-boilerplate** monorepo, a highly modular, domain-driven decentralized identity and digital services platform. This project serves as the definitive architecture for building secure, scalable React applications with strict module isolation and enterprise-grade Identity and Access Management (IDaaS).
+Welcome to the **Serafort SaaS** monorepo, a highly modular, domain-driven decentralized identity and digital services platform. This project serves as the definitive architecture for building secure, scalable React applications with strict module isolation and enterprise-grade Identity and Access Management (IDaaS).
 
----
+## Table of Contents
 
-## 🏛️ Project Overview
+- [Project Overview](#project-overview)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+- [Testing](#testing)
+- [Releasing](#releasing)
+
+## Project Overview
 
 This workspace uses a **Monorepo** architecture leveraging `pnpm` workspaces. It cleanly separates the host application shell from shared platform utilities and vertical domain modules.
 
@@ -26,9 +52,9 @@ This workspace uses a **Monorepo** architecture leveraging `pnpm` workspaces. It
   - `dashboard`: Modular multi-tenant widget workspace and layout engine.
   - `widget-studio`: Multi-agent AI widget generation studio with real-time SSE streaming.
 
-## 🛠️ Tech Stack
+## Tech Stack
 
-- **Core:** React 19, TypeScript 5.8
+- **Core:** React 19, TypeScript 7
 - **Build Tool:** Vite 7 with modular `manualChunks` code splitting
 - **Routing:** React Router v7
 - **Styling & UI:** Material UI (MUI) v7, Virtualized React Tables
@@ -37,9 +63,7 @@ This workspace uses a **Monorepo** architecture leveraging `pnpm` workspaces. It
 - **Testing:** Playwright for E2E testing, Vitest for unit testing
 - **Package Management:** `pnpm` workspaces
 
----
-
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -68,9 +92,7 @@ Ensure you have the following installed:
     ```
     Open your browser to `http://tenant1.localhost:5173` (plain `http://localhost:5173` works too when the tenants script hasn't been applied).
 
----
-
-## 🧪 Testing
+## Testing
 
 We rely on **Playwright** for robust End-to-End (E2E) integration tests, specifically for our critical security and authentication flows.
 
@@ -96,3 +118,21 @@ We rely on **Playwright** for robust End-to-End (E2E) integration tests, specifi
 - **Security Audits:** `pnpm run audit:ci` checks dependencies for known vulnerabilities.
 - **Circular Dependency Check:** `pnpm run lint:circular` (madge) — also wired into the pre-commit hook.
 - **Coupling Analysis:** `node scripts/analyze-coupling.cjs` writes real Ce/Ca/instability metrics to `docs/MODULE_COUPLING_REPORT.md` and verifies architectural boundaries between packages.
+
+## Releasing
+
+`@cap/app` ships as a static site. Pushing a `v*` tag runs the release pipeline
+(`.github/workflows/release.yml`): it re-runs the blocking gates, builds against
+the production environment, verifies the bundle, and attaches one checksummed
+tarball to a GitHub Release. Produce the same package locally with
+`pnpm run release:build`. See [docs/release-pipeline.md](docs/release-pipeline.md).
+
+<br>
+
+<p align="center">
+  <img alt="SeraFort Avatar" width="150px" src="https://gravatar.com/cheerfullydedbe38171.png">
+  <br>
+  <strong>Happy Coding</strong> ❤️
+</p>
+
+[⬆ Back to Top](#table-of-contents)

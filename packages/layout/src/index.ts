@@ -2,7 +2,12 @@
 export { default as VerticalLayout } from './layouts/VerticalLayout'
 export { default as HorizontalLayout } from './layouts/HorizontalLayout'
 export { default as PublicLayout } from './layouts/PublicLayout'
-export { default as BlankLayout } from './layouts/BlankLayout'
+export { default as BlankLayout, type BlankBackdropIntensity } from './layouts/BlankLayout'
+export {
+  default as AmbientBackdrop,
+  type AmbientBackdropIntensity,
+  type AmbientBackdropProps,
+} from './components/AmbientBackdrop'
 export { default as LayoutWrapper } from './layouts/LayoutWrapper'
 export { default as Footer } from './layouts/Footer'
 export { default as LayoutRouteWrapper } from './components/wrappers/LayoutRouteWrapper'
@@ -12,7 +17,7 @@ export {
   AppRecharts,
   SkipToContent,
   GuestBanner,
-} from '@cap/theme'
+} from '@serafort/theme'
 
 // ── Components ─────────────────────────────────────────────────
 export { default as VerticalNavigation } from './components/vertical/Navigation'
@@ -28,7 +33,27 @@ export { default as PublicNavbar } from './menu/layouts/Navbars/Navbar'
 export { default as GuestNavbar } from './menu/layouts/Navbars/GuestNavbar'
 export { default as HorizontalNavbarContent } from './menu/layouts/HorizontalNavbarContent'
 export { default as RoleIndicator } from './components/RoleIndicator'
+export { default as LayoutSwitcher } from './components/LayoutSwitcher'
 export { ImpersonationBanner } from './components/impersonation/ImpersonationBanner'
+export * from './components/admin'
+export * from './components/security'
+export * from './components/widgets'
+export {
+  ShellAdapterContext,
+  ShellAdapterProvider,
+  DEFAULT_SHELL_ADAPTER,
+  useShellAdapter,
+  useShellAuth,
+  useShellGuest,
+  useShellTenant,
+  useShellNav,
+  useShellSearchItems,
+  type ShellAdapter,
+  type ShellAuthState,
+  type ShellGuestState,
+  type ShellTenantState,
+  type ShellAdapterProviderProps,
+} from './contexts/ShellAdapterContext'
 
 // ── Context Types ──────────────────────────────────────────────
 export type {
@@ -108,7 +133,6 @@ export {
 } from './menu/shared'
 
 // ── Configurations ─────────────────────────────────────────────
-export { default as adminMenu } from './menu/adminMenu'
 
 // ── Auth & Status Components ───────────────────────────────────
 export * from './components/auth'

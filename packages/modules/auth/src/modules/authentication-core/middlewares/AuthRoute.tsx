@@ -1,28 +1,28 @@
 import React, { Suspense, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Backdrop, CircularProgress, Alert, Box, Button } from '@mui/material'
-import { useAppStore, type LayoutOverride } from '@cap/platform-core'
+import { Roles, type LayoutOverride } from '@serafort/platform-core'
+import type { RouteLayout } from '@serafort/shared-types'
 import { useSessionGuard } from '../../session-manager/middlewares/useSessionGuard'
 import { Path } from '@auth/routes/path'
 import { normalizeAuthUser } from '../utils/normalizeAuthUser'
-import { useCan } from '@cap/authorization'
+import { useCan } from '@serafort/authorization'
+import { AppPaths } from '@serafort/shared-types'
 
 interface AuthRouteProps {
   element: ReactNode
-  allowedRoles?: any[]
+  allowedRoles?: (Roles | string)[]
   requiresVerification?: boolean
-  layout?: LayoutOverride
+  layout?: RouteLayout | LayoutOverride
 }
 
 const AuthRoute = ({
   element,
   allowedRoles,
   requiresVerification = false,
-  layout = 'none',
 }: AuthRouteProps) => {
   const { isLoading, sessionError, isAuthenticated, user } = useSessionGuard()
   const location = useLocation()
-  const updateLayoutOverride = useAppStore((state) => state.updateLayoutOverride)
   const navigate = useNavigate()
 
   const isAdminSession = useCan('access', { type: 'admin_route' })
@@ -31,18 +31,9 @@ const AuthRoute = ({
     attributes: { allowedRoles },
   })
 
-  React.useEffect(() => {
-    if (layout !== 'none') {
-      updateLayoutOverride(layout)
-      return () => {
-        updateLayoutOverride('none')
-      }
-    }
-  }, [layout, updateLayoutOverride])
-
   if (isLoading) {
     return (
-      <Backdrop open style={{ background: '#FFF', zIndex: 1400 }}>
+      <Backdrop open sx={{ bgcolor: 'background.default', zIndex: 1400 }}>
         <CircularProgress color='inherit' />
       </Backdrop>
     )
@@ -74,7 +65,7 @@ const AuthRoute = ({
   if (!isAuthenticated) {
     return (
       <React.Fragment>
-        <Backdrop open style={{ background: '#FFF', zIndex: 1400 }} />
+        <Backdrop open sx={{ bgcolor: 'background.default', zIndex: 1400 }} />
         <Navigate to={Path.auth.signin} replace state={{ from: location }} />
       </React.Fragment>
     )
@@ -98,7 +89,7 @@ const AuthRoute = ({
           <Alert severity='error' sx={{ maxWidth: 500 }}>
             You don&rsquo;t have permission to access this page.
           </Alert>
-          <Button variant='contained' onClick={() => navigate('/dashboard')}>
+          <Button variant='contained' onClick={() => navigate(AppPaths.dashboard.dashboard)}>
             Go to Dashboard
           </Button>
         </Box>
@@ -110,7 +101,7 @@ const AuthRoute = ({
   if (requiresVerification) {
     // Admins bypass verification check
     if (!isAdminSession) {
-      const userData: any = normalizeAuthUser(user)
+      const userData = normalizeAuthUser(user)
       const isVerified = userData?.emailVerified === true
 
       if (!isVerified) {
@@ -142,7 +133,7 @@ const AuthRoute = ({
   return (
     <Suspense
       fallback={
-        <Backdrop open style={{ background: '#FFF', zIndex: 1400 }}>
+        <Backdrop open sx={{ bgcolor: 'background.default', zIndex: 1400 }}>
           <CircularProgress color='inherit' />
         </Backdrop>
       }

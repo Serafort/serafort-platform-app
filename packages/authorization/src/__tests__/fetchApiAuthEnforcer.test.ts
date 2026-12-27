@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { useAppStore } from "@cap/platform-store";
+import { useAppStore } from "@serafort/platform-store";
 import {
   createFetchApiAuthEnforcer,
   AuthorizationBlockedError,

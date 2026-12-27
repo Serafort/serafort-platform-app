@@ -4,12 +4,12 @@ import '../types/mui.d.ts'
 
 import type { Skin, Settings } from '../types'
 
-// Re-export SystemMode from @cap/theme for convenience
-export type { SystemMode } from '@cap/theme'
+// Re-export SystemMode from @serafort/theme for convenience
+export type { SystemMode } from '@serafort/theme'
 
-// Theme Options Imports directly from @cap/theme
-import { coreOverrides, themeShadows, themeCustomShadows, zIndexScale } from '@cap/theme'
-import type { SystemMode } from '@cap/theme'
+// Theme Options Imports directly from @serafort/theme
+import { coreOverrides, themeShadows, themeCustomShadows, zIndexScale } from '@serafort/theme'
+import type { SystemMode } from '@serafort/theme'
 
 const theme = (settings: Settings, mode: SystemMode, direction: Theme['direction']): Theme => {
   return {

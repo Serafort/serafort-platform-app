@@ -1,4 +1,4 @@
-import { Roles, PlatformRoles, TenantRoles } from "@cap/shared-types";
+import { Roles, PlatformRoles, TenantRoles } from "@serafort/shared-types";
 import { PolicySet, PolicyEffectEnum } from "../types/policy.types";
 
 /**

@@ -8,7 +8,7 @@ import PasswordlessInitiation from './PasswordlessInitiation'
 import PasswordlessVerification from './PasswordlessVerification'
 import authService from '../../authentication-core/services/auth.service'
 import { useAuthStore } from '../../authentication-core/store'
-import { secureTokenManager, useAppStore } from '@cap/platform-core'
+import { secureTokenManager, useAppStore } from '@serafort/platform-core'
 
 vi.mock('../../authentication-core/services/auth.service', () => ({
   default: {
@@ -19,7 +19,7 @@ vi.mock('../../authentication-core/services/auth.service', () => ({
   },
 }))
 
-vi.mock('@cap/platform-core', async (importOriginal) => {
+vi.mock('@serafort/platform-core', async (importOriginal) => {
   const actual: any = await importOriginal()
   return {
     ...actual,

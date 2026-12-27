@@ -2,8 +2,8 @@ import { StateCreator } from "zustand";
 import type { AppStore } from "../../types";
 
 // Re-export notification types from shared-types for backward compatibility
-export type { Notification, NotificationInput } from "@cap/shared-types";
-import type { Notification } from "@cap/shared-types";
+export type { Notification, NotificationInput } from "@serafort/shared-types";
+import type { Notification } from "@serafort/shared-types";
 
 export interface NotificationSlice {
   // State

@@ -1,6 +1,6 @@
-import { apiClient, type FetchResponse } from "@cap/platform-store";
-import type { PaginatedResponse } from "@cap/shared-types";
-import { ENDPOINTS } from "@cap/api-contracts";
+import { apiClient, type FetchResponse } from "@serafort/platform-store";
+import type { PaginatedResponse } from "@serafort/shared-types";
+import { ENDPOINTS } from "@serafort/api-contracts";
 import type {
   SCIMConfig,
   SAMLConfig,
@@ -11,7 +11,7 @@ import type {
   BroadcastSSFEventRequest,
   BroadcastSSFEventResponse,
   AccessPolicy,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 
 export type {
   SCIMConfig,
@@ -22,7 +22,7 @@ export type {
   SSFConfig,
   BroadcastSSFEventRequest,
   BroadcastSSFEventResponse,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 
 export class AdminService {
   async listOIDCClients(): Promise<
@@ -102,14 +102,6 @@ export class AdminService {
     return apiClient.get(ENDPOINTS.admin.users.index, { params });
   }
 
-  async getUser(
-    id: string | number,
-  ): Promise<FetchResponse<import("../types").AdminUser>> {
-    return apiClient.get<import("../types").AdminUser>(
-      ENDPOINTS.admin.users.byId(id as number),
-    );
-  }
-
   async createUser(
     data: import("../types").CreateUserRequest,
   ): Promise<FetchResponse<import("../types").AdminUser>> {
@@ -119,115 +111,11 @@ export class AdminService {
     );
   }
 
-  async updateUser(
-    id: string | number,
-    data: import("../types").UpdateUserRequest,
-  ): Promise<FetchResponse<import("../types").AdminUser>> {
-    return apiClient.put<import("../types").AdminUser>(
-      ENDPOINTS.admin.users.byId(id as number),
-      data,
-    );
-  }
-
-  async deleteUser(
-    id: string | number,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.delete<import("../types").MessageResponse>(
-      ENDPOINTS.admin.users.byId(id as number),
-    );
-  }
-
-  async banUser(
-    id: string | number,
-    reason?: string,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.patch<import("../types").MessageResponse>(
-      ENDPOINTS.admin.users.ban(id as number),
-      { reason },
-    );
-  }
-
-  async unbanUser(
-    id: string | number,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.post<import("../types").MessageResponse>(
-      ENDPOINTS.admin.users.unsuspend(id as number),
-    );
-  }
-
-  async resetUserPassword(
-    id: string | number,
-    newPassword?: string,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.post<import("../types").MessageResponse>(
-      ENDPOINTS.admin.users.resetPassword(id as number),
-      {
-        password: newPassword,
-      },
-    );
-  }
-
-  async resetUserMfa(
-    id: string | number,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.post<import("../types").MessageResponse>(
-      ENDPOINTS.admin.users.resetMfa(id as number),
-    );
-  }
-
-  async impersonateUser(
-    id: string | number,
-  ): Promise<FetchResponse<{ token: string }>> {
-    return apiClient.post<{ token: string }>(
-      ENDPOINTS.admin.users.impersonate(id as number),
-    );
-  }
-
-  async unlockUser(
-    id: number,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.post<import("../types").MessageResponse>(
-      ENDPOINTS.admin.users.unlock(id),
-    );
-  }
-
-  async assignRoleToUser(
-    userId: number,
-    roleId: number,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.post<import("../types").MessageResponse>(
-      ENDPOINTS.admin.users.assignRole(userId),
-      {
-        role_id: roleId,
-      },
-    );
-  }
-
-  async bulkAction(
-    data: import("../types").BulkActionRequest,
-  ): Promise<FetchResponse<import("../types").BulkActionResult>> {
-    return apiClient.post<import("../types").BulkActionResult>(
-      ENDPOINTS.admin.users.bulkAction,
-      data,
-    );
-  }
-
   async getUserSessions(
     id: number | string,
   ): Promise<FetchResponse<unknown[]>> {
     return apiClient.get<unknown[]>(
       ENDPOINTS.admin.users.sessions(id as number),
-    );
-  }
-
-  async uploadOrganizationLogo(
-    id: number,
-    file: File,
-  ): Promise<FetchResponse<{ logo_url: string }>> {
-    return apiClient.uploadFormData<{ logo_url: string }>(
-      ENDPOINTS.admin.organizations.logo(id),
-      { logo: file },
-      "post",
     );
   }
 
@@ -245,42 +133,10 @@ export class AdminService {
     return apiClient.get<string>(ENDPOINTS.admin.saml.metadata);
   }
 
-  async uploadSAMLMetadata(
-    file: File,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    const formData = new FormData();
-    formData.append("metadata", file);
-    return apiClient.post<import("../types").MessageResponse>(
-      ENDPOINTS.admin.saml.uploadMetadata,
-      formData,
-    );
-  }
-
   async fetchRemoteMetadata(
     url: string,
   ): Promise<FetchResponse<{ xml: string; entityId: string; name: string }>> {
     return apiClient.post(ENDPOINTS.admin.saml.fetchRemoteMetadata, { url });
-  }
-
-  async listRecentSAMLEntities(): Promise<FetchResponse<unknown[]>> {
-    return apiClient.get(ENDPOINTS.admin.saml.recentEntities);
-  }
-
-  async getDashboard(): Promise<
-    FetchResponse<{
-      totalUsers: number;
-      activeUsers: number;
-      newSignups: number;
-      failedLogins: number;
-      activeSessions: number;
-      mfaAdoption: string;
-      totalBanned: number;
-      newBans: number;
-      pendingAppeals: number;
-      systemHealth: string;
-    }>
-  > {
-    return apiClient.get(ENDPOINTS.admin.dashboard);
   }
 
   async getAuditLogs(params?: {
@@ -301,10 +157,6 @@ export class AdminService {
     return apiClient.get(ENDPOINTS.admin.auditLogs.index, {
       params: { ...params, action: "USER_IMPERSONATION_START" },
     });
-  }
-
-  async getStatisticsSummary(): Promise<FetchResponse<unknown>> {
-    return apiClient.get(ENDPOINTS.admin.statistics.overview);
   }
 
   async listWebhooks(): Promise<FetchResponse<unknown[]>> {
@@ -346,65 +198,6 @@ export class AdminService {
     );
   }
 
-  async getAppeals(params?: {
-    page?: number;
-    limit?: number;
-    status?: string;
-  }): Promise<FetchResponse<PaginatedResponse<unknown>>> {
-    return apiClient.get(ENDPOINTS.admin.appeals.index, { params });
-  }
-
-  async resolveAppeal(
-    id: number,
-    data: { status: "APPROVED" | "DENIED"; reviewNotes?: string },
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.post<import("../types").MessageResponse>(
-      ENDPOINTS.admin.appeals.resolve(id),
-      data,
-    );
-  }
-
-  async listScopes(): Promise<FetchResponse<import("../types").AuthScope[]>> {
-    return apiClient.get<import("../types").AuthScope[]>(
-      ENDPOINTS.admin.scopes.list,
-    );
-  }
-
-  async getScope(
-    id: number,
-  ): Promise<FetchResponse<import("../types").AuthScope>> {
-    return apiClient.get<import("../types").AuthScope>(
-      ENDPOINTS.admin.scopes.byId(id),
-    );
-  }
-
-  async createScope(
-    data: import("../types").CreateScopeRequest,
-  ): Promise<FetchResponse<import("../types").AuthScope>> {
-    return apiClient.post<import("../types").AuthScope>(
-      ENDPOINTS.admin.scopes.store,
-      data,
-    );
-  }
-
-  async updateScope(
-    id: number,
-    data: import("../types").UpdateScopeRequest,
-  ): Promise<FetchResponse<import("../types").AuthScope>> {
-    return apiClient.patch<import("../types").AuthScope>(
-      ENDPOINTS.admin.scopes.update(id),
-      data,
-    );
-  }
-
-  async deleteScope(
-    id: number,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.delete<import("../types").MessageResponse>(
-      ENDPOINTS.admin.scopes.destroy(id),
-    );
-  }
-
   async listRoles(params?: {
     page?: number;
     limit?: number;
@@ -413,22 +206,6 @@ export class AdminService {
     return apiClient.get<PaginatedResponse<import("../types").Role>>(
       ENDPOINTS.rbac.roles.list,
       { params },
-    );
-  }
-
-  async getRoleStats(): Promise<
-    FetchResponse<{
-      totalRoles: number;
-      totalPermissions: number;
-      totalMemberships: number;
-    }>
-  > {
-    return apiClient.get(ENDPOINTS.rbac.roles.stats);
-  }
-
-  async getRole(id: number): Promise<FetchResponse<import("../types").Role>> {
-    return apiClient.get<import("../types").Role>(
-      ENDPOINTS.rbac.roles.byId(id),
     );
   }
 
@@ -443,134 +220,11 @@ export class AdminService {
     );
   }
 
-  async updateRole(
-    id: number,
-    data: { name?: string; description?: string },
-  ): Promise<FetchResponse<import("../types").Role>> {
-    return apiClient.patch<import("../types").Role>(
-      ENDPOINTS.rbac.roles.update(id),
-      data,
-    );
-  }
-
-  async deleteRole(
-    id: number,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.delete<import("../types").MessageResponse>(
-      ENDPOINTS.rbac.roles.destroy(id),
-    );
-  }
-
-  async getRolePermissions(
-    role: string,
-  ): Promise<FetchResponse<import("../types").Permission[]>> {
-    return apiClient.get<import("../types").Permission[]>(
-      ENDPOINTS.rbac.roles.permissions(role),
-    );
-  }
-
-  async assignPermissionToRole(data: {
-    role_id: number;
-    permission_id: number;
-  }): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.post<import("../types").MessageResponse>(
-      ENDPOINTS.rbac.roles.assignPermission,
-      data,
-    );
-  }
-
-  async syncRolePermissions(
-    roleId: number,
-    permissionIds: number[],
-  ): Promise<FetchResponse<import("../types").Role>> {
-    return apiClient.put<import("../types").Role>(
-      ENDPOINTS.rbac.roles.syncPermissions(roleId),
-      {
-        permissionIds,
-      },
-    );
-  }
-
-  async syncRoleParents(
-    roleId: number,
-    parentIds: number[],
-  ): Promise<FetchResponse<import("../types").Role>> {
-    return apiClient.put<import("../types").Role>(
-      ENDPOINTS.rbac.roles.syncParents(roleId),
-      {
-        parentIds,
-      },
-    );
-  }
-
   async listPermissions(): Promise<
     FetchResponse<import("../types").Permission[]>
   > {
     return apiClient.get<import("../types").Permission[]>(
       ENDPOINTS.rbac.permissions.list,
-    );
-  }
-
-  async getPermission(
-    id: number,
-  ): Promise<FetchResponse<import("../types").Permission>> {
-    return apiClient.get<import("../types").Permission>(
-      ENDPOINTS.rbac.permissions.byId(id),
-    );
-  }
-
-  async createPermission(data: {
-    name: string;
-    guard_name?: string;
-    resource?: string;
-    description?: string;
-  }): Promise<FetchResponse<import("../types").Permission>> {
-    return apiClient.post<import("../types").Permission>(
-      ENDPOINTS.rbac.permissions.store,
-      data,
-    );
-  }
-
-  async updatePermission(
-    id: number,
-    data: {
-      name?: string;
-      guard_name?: string;
-      resource?: string;
-      description?: string;
-    },
-  ): Promise<FetchResponse<import("../types").Permission>> {
-    return apiClient.patch<import("../types").Permission>(
-      ENDPOINTS.rbac.permissions.byId(id),
-      data,
-    );
-  }
-
-  async deletePermission(
-    id: number,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.delete<import("../types").MessageResponse>(
-      ENDPOINTS.rbac.permissions.byId(id),
-    );
-  }
-
-  async grantPermission(data: {
-    user_id: number;
-    permission_id: number;
-  }): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.post<import("../types").MessageResponse>(
-      ENDPOINTS.rbac.permissions.grant,
-      data,
-    );
-  }
-
-  async revokePermission(data: {
-    user_id: number;
-    permission_id: number;
-  }): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.post<import("../types").MessageResponse>(
-      ENDPOINTS.rbac.permissions.revoke,
-      data,
     );
   }
 
@@ -633,191 +287,6 @@ export class AdminService {
     return apiClient.delete(ENDPOINTS.developerApiKeys.destroy(keyId), {
       params: { org_id: orgId },
     });
-  }
-
-  async getUserMemberships(
-    userId: number,
-  ): Promise<FetchResponse<import("../types").OrganizationMembership[]>> {
-    return apiClient.get(`${ENDPOINTS.admin.users.byId(userId)}/memberships`);
-  }
-
-  async getMemberOverrides(
-    memberId: number,
-    orgId: number,
-  ): Promise<FetchResponse<import("../types").MemberOverride[]>> {
-    return apiClient.get(ENDPOINTS.adminMembers.overrides(memberId), {
-      params: { org_id: orgId },
-    });
-  }
-
-  async addMemberOverride(
-    memberId: number,
-    orgId: number,
-    override: { permissionId: number; grant: boolean },
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.post(
-      ENDPOINTS.adminMembers.addOverride(memberId),
-      override,
-      {
-        params: { org_id: orgId },
-      },
-    );
-  }
-
-  async removeMemberOverride(
-    memberId: number,
-    orgId: number,
-    permissionId: number,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.delete(
-      ENDPOINTS.adminMembers.removeOverride(memberId, permissionId),
-      {
-        params: { org_id: orgId },
-      },
-    );
-  }
-
-  async verifyDomain(
-    orgId: number,
-    domain: string,
-  ): Promise<FetchResponse<import("../types").DomainVerification>> {
-    return apiClient.post(ENDPOINTS.admin.organizations.domains(orgId), {
-      domain,
-    });
-  }
-
-  async checkDomain(
-    orgId: number,
-    domainId: number,
-  ): Promise<FetchResponse<import("../types").DomainVerification>> {
-    return apiClient.get(
-      ENDPOINTS.admin.organizations.domainsCheck(orgId, domainId),
-    );
-  }
-
-  async listOrganizations(params?: {
-    page?: number;
-    limit?: number;
-    search?: string;
-  }): Promise<
-    FetchResponse<PaginatedResponse<import("../types").Organization>>
-  > {
-    return apiClient.get(ENDPOINTS.admin.organizations.index, { params });
-  }
-
-  async getOrganizationPolicies(
-    id: number | string,
-  ): Promise<FetchResponse<unknown>> {
-    return apiClient.get(ENDPOINTS.admin.organizations.policies(id as number));
-  }
-
-  async updateOrganizationPolicies(
-    id: number | string,
-    data: unknown,
-  ): Promise<FetchResponse<unknown>> {
-    return apiClient.patch(
-      ENDPOINTS.admin.organizations.policies(id as number),
-      data,
-    );
-  }
-
-  async createOrganization(
-    data: import("../types").CreateOrganizationRequest,
-  ): Promise<FetchResponse<import("../types").Organization>> {
-    return apiClient.post<import("../types").Organization>(
-      ENDPOINTS.admin.organizations.store,
-      data,
-    );
-  }
-
-  async updateOrganization(
-    id: number,
-    data: Partial<import("../types").Organization>,
-  ): Promise<FetchResponse<import("../types").Organization>> {
-    return apiClient.put<import("../types").Organization>(
-      ENDPOINTS.admin.organizations.byId(id),
-      data,
-    );
-  }
-
-  async impersonateOrganization(
-    id: number,
-  ): Promise<FetchResponse<{ token: string; user: unknown }>> {
-    return apiClient.post<{ token: string; user: unknown }>(
-      ENDPOINTS.admin.organizations.impersonate(id),
-    );
-  }
-
-  async getOrganizationScimConfig(): Promise<FetchResponse<SCIMConfig>> {
-    return apiClient.get(ENDPOINTS.admin.scim.config);
-  }
-
-  async updateOrganizationScimConfig(
-    data: Partial<SCIMConfig>,
-  ): Promise<FetchResponse<{ message: string; scimConfig: SCIMConfig }>> {
-    return apiClient.patch(ENDPOINTS.admin.scim.config, data);
-  }
-
-  async getOrganization(
-    id: number,
-  ): Promise<FetchResponse<import("../types").Organization>> {
-    return apiClient.get<import("../types").Organization>(
-      ENDPOINTS.admin.organizations.byId(id),
-    );
-  }
-
-  async deleteOrganization(
-    id: number,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.delete<import("../types").MessageResponse>(
-      ENDPOINTS.admin.organizations.destroy(id),
-    );
-  }
-
-  async addOrganizationMember(
-    orgId: number,
-    data: { user_id: number; role: string },
-  ): Promise<FetchResponse<import("../types").OrganizationMember>> {
-    return apiClient.post<import("../types").OrganizationMember>(
-      ENDPOINTS.admin.organizations.addMember(orgId),
-      data,
-    );
-  }
-
-  async removeOrganizationMember(
-    id: number,
-    userId: number,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.delete<import("../types").MessageResponse>(
-      ENDPOINTS.admin.organizations.removeMember(id, userId),
-    );
-  }
-
-  async inviteToOrganization(
-    orgId: number,
-    data: import("../types").InviteToOrganizationRequest,
-  ): Promise<FetchResponse<import("../types").OrganizationInvitation>> {
-    return apiClient.post<import("../types").OrganizationInvitation>(
-      ENDPOINTS.admin.organizations.invite(orgId),
-      data,
-    );
-  }
-
-  async getOrganizationInvitations(
-    orgId: number,
-  ): Promise<FetchResponse<import("../types").OrganizationInvitation[]>> {
-    return apiClient.get<import("../types").OrganizationInvitation[]>(
-      ENDPOINTS.admin.organizations.invitations(orgId),
-    );
-  }
-
-  async revokeOrganizationInvitation(
-    orgId: number,
-    invitationId: number | string,
-  ): Promise<FetchResponse<unknown>> {
-    return apiClient.post(
-      ENDPOINTS.admin.organizations.revokeInvitation(orgId, invitationId),
-    );
   }
 
   async listConnectors(): Promise<
@@ -905,25 +374,6 @@ export class AdminService {
     return apiClient.delete(ENDPOINTS.admin.scim.tokens.destroy(id));
   }
 
-  async testSCIMConnection(): Promise<
-    FetchResponse<{ status: string; message: string; diagnostics: unknown }>
-  > {
-    return apiClient.post(ENDPOINTS.admin.scim.test);
-  }
-
-  async exportAuditLogs(params?: {
-    startDate?: string;
-    endDate?: string;
-    format?: "csv" | "json";
-    type?: string;
-    user_id?: number;
-  }): Promise<FetchResponse<Blob>> {
-    return apiClient.get(ENDPOINTS.audit.export, {
-      params,
-      responseType: "blob",
-    });
-  }
-
   async listDataExports(userId: number): Promise<FetchResponse<unknown[]>> {
     return apiClient.get(ENDPOINTS.admin.users.dataExports(userId));
   }
@@ -934,65 +384,6 @@ export class AdminService {
     return apiClient.post<import("../types").MessageResponse>(
       ENDPOINTS.admin.users.requestDataExport(userId),
     );
-  }
-
-  async getMFAStats(): Promise<FetchResponse<import("../types").MFAStats>> {
-    return apiClient.get<import("../types").MFAStats>(
-      ENDPOINTS.admin.statistics.mfa,
-    );
-  }
-
-  async getUserStats(): Promise<FetchResponse<import("../types").UserStats>> {
-    return apiClient.get<import("../types").UserStats>(
-      ENDPOINTS.admin.statistics.users,
-    );
-  }
-
-  async getEmailTemplates(): Promise<
-    FetchResponse<import("../types").EmailTemplate[]>
-  > {
-    return apiClient.get<import("../types").EmailTemplate[]>(
-      ENDPOINTS.admin.email.templates,
-    );
-  }
-
-  async getEmailTemplate(
-    id: string,
-  ): Promise<FetchResponse<import("../types").EmailTemplate>> {
-    return apiClient.get<import("../types").EmailTemplate>(
-      ENDPOINTS.admin.email.templateById(id),
-    );
-  }
-
-  async previewEmailTemplate(
-    id: string,
-    variables?: Record<string, string>,
-  ): Promise<FetchResponse<{ html: string; text: string }>> {
-    return apiClient.post(ENDPOINTS.admin.email.preview, {
-      template_id: id,
-      variables,
-    });
-  }
-
-  async sendTestEmail(
-    data: import("../types").EmailTestRequest,
-  ): Promise<FetchResponse<import("../types").MessageResponse>> {
-    return apiClient.post<import("../types").MessageResponse>(
-      ENDPOINTS.admin.email.test,
-      data,
-    );
-  }
-
-  async updateUserStatus(
-    id: number | string,
-    status: string,
-    reason?: string,
-  ): Promise<FetchResponse<import("../types").AdminUser>> {
-    const response = await apiClient.patch(
-      ENDPOINTS.admin.users.byId(id as number) + "/status",
-      { status, reason },
-    );
-    return response as FetchResponse<import("../types").AdminUser>;
   }
 
   async getSecurityHealth(): Promise<

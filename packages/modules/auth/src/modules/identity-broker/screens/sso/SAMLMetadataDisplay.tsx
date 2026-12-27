@@ -1,7 +1,7 @@
 // FILE: packages/modules/auth/src/screens/auth/sso/SAMLMetadataDisplay.tsx
 // RULES APPLIED: mui-component-standards.md, react-component-patterns.md
 // FIXES: Added header; implemented entry motion; unified notification system with notistack; standardized Card/Tabs styles to match project design language; translated all labels; added accessibility aria-labels
-// AUDIT: CRITICAL âœ“  HIGH âœ“  MEDIUM âœ“
+// AUDIT: CRITICAL ✓  HIGH ✓  MEDIUM ✓
 
 import { useMemo, useState, type ReactNode } from 'react'
 import {
@@ -24,6 +24,7 @@ import {
   Chip,
 } from '@mui/material'
 import ContentCopy from '@mui/icons-material/ContentCopy'
+import Check from '@mui/icons-material/Check'
 import Download from '@mui/icons-material/Download'
 import Code from '@mui/icons-material/Code'
 import LinkIcon from '@mui/icons-material/Link'
@@ -35,7 +36,29 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { useSAMLConfig, useSAMLMetadata, useRemoteMetadata } from '@auth'
+import { useSAMLConfig, useSAMLMetadata, useRemoteMetadata } from '../../hooks/useSAMLQuery'
+import { errorMessage } from '../../utils/errorMessage'
+import { FeatureLockedState } from '../../components/FeatureLockedState'
+
+const isUnentitled = (err: unknown): boolean => {
+  if (!err) return false
+  if (typeof err === 'object' && err !== null) {
+    if ('status' in err && (err.status === 501 || err.status === 403)) return true
+    if ('message' in err && typeof err.message === 'string') {
+      const msg = err.message.toLowerCase()
+      if (
+        msg.includes('feature_not_entitled') ||
+        msg.includes('not_entitled') ||
+        msg.includes('not entitled') ||
+        msg.includes('not enabled') ||
+        msg.includes('could not be loaded')
+      ) {
+        return true
+      }
+    }
+  }
+  return false
+}
 
 interface TabPanelProps {
   children?: ReactNode
@@ -81,6 +104,15 @@ const MetadataField = ({
 }) => {
   const { t } = useTranslation()
   const theme = useTheme()
+  const [copied, setCopied] = useState(false)
+  const isEmpty = !value || value === '—'
+
+  const handleCopy = () => {
+    if (isEmpty) return
+    onCopy(value)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
 
   return (
     <Box sx={{ mb: 3 }}>
@@ -103,14 +135,14 @@ const MetadataField = ({
           alignItems: 'center',
           gap: 1.5,
           p: 2,
-          borderRadius: 3,
+          borderRadius: 'var(--sf-radius-md, 8px)',
           backgroundColor: alpha(theme.palette.text.primary, 0.03),
           border: '1px solid',
           borderColor: 'divider',
           transition: 'all 0.2s',
           '&:hover': {
-            borderColor: 'primary.main',
-            bgcolor: alpha(theme.palette.primary.main, 0.01),
+            borderColor: isEmpty ? 'divider' : 'primary.main',
+            bgcolor: isEmpty ? alpha(theme.palette.text.primary, 0.03) : alpha(theme.palette.primary.main, 0.01),
           },
         }}
       >
@@ -120,24 +152,46 @@ const MetadataField = ({
             fontFamily: isCode ? 'JetBrains Mono, monospace' : 'inherit',
             fontSize: isCode ? '0.8125rem' : '0.9375rem',
             wordBreak: 'break-all',
-            color: 'text.primary',
+            color: isEmpty ? 'text.disabled' : 'text.primary',
             fontWeight: 600,
             flex: 1,
           }}
         >
-          {value || 'â€”'}
+          {value || '—'}
         </Typography>
-        <Tooltip title={t('common.copy', 'Copy')}>
-          <IconButton
-            size='small'
-            onClick={() => onCopy(value)}
-            sx={{
-              color: 'text.secondary',
-              '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) },
-            }}
-          >
-            <ContentCopy sx={{ fontSize: 18 }} />
-          </IconButton>
+        <Tooltip
+          title={
+            isEmpty
+              ? ''
+              : copied
+                ? t('auth.common.copied_to_clipboard', 'Copied to clipboard!')
+                : t('auth.common.copy', 'Copy')
+          }
+        >
+          <span>
+            <IconButton
+              size='small'
+              disabled={isEmpty}
+              aria-label={t('auth.common.copy', 'Copy')}
+              onClick={handleCopy}
+              sx={{
+                minWidth: 44,
+                minHeight: 44,
+                color: copied ? 'success.main' : 'text.secondary',
+                '&.Mui-disabled': { opacity: 0.38, cursor: 'not-allowed' },
+                '&:hover': {
+                  color: 'primary.main',
+                  bgcolor: alpha(theme.palette.primary.main, 0.1),
+                },
+              }}
+            >
+              {copied ? (
+                <Check sx={{ fontSize: 18, color: 'success.main' }} />
+              ) : (
+                <ContentCopy sx={{ fontSize: 18 }} />
+              )}
+            </IconButton>
+          </span>
         </Tooltip>
       </Box>
     </Box>
@@ -183,9 +237,9 @@ export default function SAMLMetadataDisplay() {
       const data = remoteResponse.data
       return {
         entityId: data.entityId,
-        acsUrl: 'â€”', // We might not have this in remote check unless we parse XML deeply
-        sloUrl: 'â€”',
-        certificate: 'â€”',
+        acsUrl: '—', // We might not have this in remote check unless we parse XML deeply
+        sloUrl: '—',
+        certificate: '—',
         enabled: true,
         wantAssertionsSigned: false,
         xml: data.xml,
@@ -194,16 +248,18 @@ export default function SAMLMetadataDisplay() {
       }
     }
 
-    const cfg: any = configResponse?.data
+    const cfg = configResponse?.data
     let xml = ''
 
-    if (xmlResponse?.data) {
-      if (typeof xmlResponse.data === 'string') {
-        xml = xmlResponse.data
-      } else if ((xmlResponse.data as any) instanceof Node) {
-        xml = new XMLSerializer().serializeToString(xmlResponse.data as any)
+    // The service types this as a string, but a parsed XML document can still arrive.
+    const xmlPayload: unknown = xmlResponse?.data
+    if (xmlPayload) {
+      if (typeof xmlPayload === 'string') {
+        xml = xmlPayload
+      } else if (xmlPayload instanceof Node) {
+        xml = new XMLSerializer().serializeToString(xmlPayload)
       } else {
-        xml = String(xmlResponse.data)
+        xml = String(xmlPayload)
       }
     }
 
@@ -234,9 +290,9 @@ export default function SAMLMetadataDisplay() {
   const handleCopy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text)
-      toast.error(t('common.copied_to_clipboard', 'Copied to clipboard!'))
+      toast.success(t('auth.common.copied_to_clipboard', 'Copied to clipboard!'))
     } catch {
-      toast.warning(t('common.copy_failed', 'Copy failed'))
+      toast.warning(t('auth.common.copy_failed', 'Copy failed'))
     }
   }
 
@@ -264,6 +320,16 @@ export default function SAMLMetadataDisplay() {
     }
   }
 
+  const isFeatureLocked = !remoteUrl && isUnentitled(error)
+
+  if (isFeatureLocked) {
+    return (
+      <Container maxWidth='lg' sx={{ py: 6 }}>
+        <FeatureLockedState />
+      </Container>
+    )
+  }
+
   return (
     <Container
       maxWidth='lg'
@@ -289,7 +355,7 @@ export default function SAMLMetadataDisplay() {
               sx={{
                 width: { xs: 56, md: 80 },
                 height: { xs: 56, md: 80 },
-                borderRadius: '24px',
+                borderRadius: 'var(--sf-radius-lg, 24px)',
                 bgcolor: 'primary.main',
                 boxShadow: (theme) => `0 12px 24px ${alpha(theme.palette.primary.main, 0.2)}`,
               }}
@@ -314,9 +380,11 @@ export default function SAMLMetadataDisplay() {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
               <IconButton
                 onClick={() => navigate(-1)}
+                aria-label={t('auth.common.back', 'Back')}
                 sx={{
-                  p: 0,
-                  minWidth: 'auto',
+                  p: 1,
+                  minWidth: 44,
+                  minHeight: 44,
                   color: 'text.secondary',
                   '&:hover': { bgcolor: 'transparent', color: 'primary.main' },
                 }}
@@ -326,7 +394,7 @@ export default function SAMLMetadataDisplay() {
               <Typography
                 variant='h4'
                 sx={{
-                  fontWeight: 900,
+                  fontWeight: 800,
                   letterSpacing: '-0.027em',
                   fontSize: { xs: '1.5rem', md: '2.125rem' },
                 }}
@@ -346,11 +414,11 @@ export default function SAMLMetadataDisplay() {
                     )}
               </Typography>
               <Chip
-                label={metadata.isRemote ? 'EXTERNAL' : 'SAML 2.0'}
+                label={metadata.isRemote ? t('auth.sso.external_badge', 'EXTERNAL') : 'SAML 2.0'}
                 size='small'
                 color={metadata.isRemote ? 'info' : 'primary'}
                 variant='outlined'
-                sx={{ fontWeight: 700, height: 20 }}
+                sx={{ fontWeight: 700, height: 20, borderRadius: 'var(--sf-radius-xs, 4px)' }}
               />
             </Stack>
           </Box>
@@ -366,14 +434,21 @@ export default function SAMLMetadataDisplay() {
             onClick={handleDownloadXml}
             disabled={isLoading || !metadata.xml}
             sx={{
-              bgcolor: 'info.main',
+              bgcolor: 'primary.main',
               color: 'white',
-              boxShadow: '0 4px 14px 0 rgba(0,118,255,0.39)',
-              '&:hover': { bgcolor: 'info.dark' },
+              boxShadow: (theme) => `0 4px 14px 0 ${alpha(theme.palette.primary.main, 0.39)}`,
+              '&:hover': { bgcolor: 'primary.dark' },
+              '&.Mui-disabled': {
+                bgcolor: '#F1F5F9',
+                color: '#94A3B8',
+                border: '1px solid #E2E8F0',
+                boxShadow: 'none',
+              },
               textTransform: 'none',
               fontWeight: 700,
               flex: { xs: 1, sm: 'none' },
-              height: 44,
+              minHeight: 48,
+              borderRadius: 'var(--sf-radius-md, 8px)',
               px: 3,
             }}
           >
@@ -393,7 +468,7 @@ export default function SAMLMetadataDisplay() {
           <Alert
             severity='error'
             sx={{
-              borderRadius: 3,
+              borderRadius: 'var(--sf-radius-md, 10px)',
               border: '1px solid',
               borderColor: alpha(theme.palette.error.main, 0.2),
               bgcolor: alpha(theme.palette.error.main, 0.02),
@@ -404,20 +479,20 @@ export default function SAMLMetadataDisplay() {
                 color='inherit'
                 size='small'
                 onClick={refetch}
-                sx={{ fontWeight: 800, textTransform: 'none' }}
+                sx={{ fontWeight: 800, textTransform: 'none', minHeight: 44, px: 2 }}
               >
-                {t('common.retry', 'Retry')}
+                {t('auth.common.retry', 'Retry')}
               </Button>
             }
           >
-            {String((error as any)?.message || 'Failed to load')}
+            {errorMessage(error, t('auth.sso.metadata_load_failed', 'Failed to load'))}
           </Alert>
         </Box>
       )}
 
       <Card
         sx={{
-          borderRadius: 4,
+          borderRadius: 'var(--sf-radius-lg, 16px)',
           border: '1px solid',
           borderColor: 'divider',
           boxShadow: 'none',
@@ -492,7 +567,7 @@ export default function SAMLMetadataDisplay() {
               severity='info'
               icon={<Info />}
               sx={{
-                borderRadius: 3,
+                borderRadius: 'var(--sf-radius-md, 10px)',
                 mt: 2,
                 border: '1px solid',
                 borderColor: alpha(theme.palette.info.main, 0.2),
@@ -511,29 +586,36 @@ export default function SAMLMetadataDisplay() {
             <Box
               sx={{
                 p: { xs: 2, md: 3 },
-                borderRadius: 4,
-                backgroundColor: '#0F172A',
-                color: '#94A3B8',
+                borderRadius: 'var(--sf-radius-md, 12px)',
+                backgroundColor: theme.palette.grey[900],
+                color: theme.palette.grey[400],
                 fontFamily: 'JetBrains Mono, monospace',
                 fontSize: '0.8125rem',
                 overflowX: 'auto',
                 position: 'relative',
-                border: '1px solid #1E293B',
-                boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.4)',
+                border: '1px solid',
+                borderColor: theme.palette.grey[800],
+                boxShadow: `inset 0 2px 8px ${alpha(theme.palette.common.black, 0.4)}`,
               }}
             >
               <Box sx={{ position: 'absolute', top: 16, right: 16, zIndex: 1 }}>
-                <Tooltip title={t('common.copy', 'Copy')}>
+                <Tooltip title={t('auth.common.copy', 'Copy')}>
                   <IconButton
                     size='small'
                     onClick={() => handleCopy(metadata.xml)}
                     aria-label={t('auth.sso.copy_raw_xml', 'Copy Raw XML')}
                     sx={{
-                      color: '#94A3B8',
-                      bgcolor: alpha('#1E293B', 0.8),
+                      minWidth: 44,
+                      minHeight: 44,
+                      color: theme.palette.grey[400],
+                      bgcolor: alpha(theme.palette.grey[800], 0.8),
                       backdropFilter: 'blur(4px)',
-                      border: '1px solid #334155',
-                      '&:hover': { color: '#F8FAFC', bgcolor: '#1E293B' },
+                      border: '1px solid',
+                      borderColor: theme.palette.grey[700],
+                      '&:hover': {
+                        color: theme.palette.common.white,
+                        bgcolor: theme.palette.grey[800],
+                      },
                     }}
                   >
                     <ContentCopy sx={{ fontSize: 16 }} />
@@ -543,7 +625,7 @@ export default function SAMLMetadataDisplay() {
               <pre
                 style={{
                   margin: 0,
-                  color: '#E2E8F0',
+                  color: theme.palette.grey[300],
                   lineHeight: 1.7,
                   whiteSpace: 'pre-wrap',
                   wordBreak: 'break-all',

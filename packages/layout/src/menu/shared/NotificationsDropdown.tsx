@@ -28,16 +28,16 @@ import Drafts from '@mui/icons-material/Drafts'
 import Close from '@mui/icons-material/Close'
 import BarChart from '@mui/icons-material/BarChart'
 import Email from '@mui/icons-material/Email'
-import { useSettings } from '@cap/platform-store'
+import { useSettings } from '@serafort/platform-store'
 import {
   themeConfig,
   zIndexScale,
   dropdownTokens,
   getNotificationBadgeShadow,
   getTenantThemeEffects,
-} from '@cap/theme'
+} from '@serafort/theme'
 import { buildLayoutSurfaceEffect } from '../../utils/buildLayoutSurfaceEffect'
-import type { ThemeColor } from '@cap/shared-types'
+import type { ThemeColor } from '@serafort/shared-types'
 import { useTranslation } from 'react-i18next'
 
 // Util Imports
@@ -186,7 +186,7 @@ const NotificationDropdown = ({ notifications }: { notifications: Array<Notifica
     <>
       <IconButton
         onClick={handleToggle}
-        aria-label='Open notifications'
+        aria-label={t('navigation.notifications', { defaultValue: 'Notifications' })}
         sx={{ color: 'text.primary' }}
       >
         <Badge
@@ -290,6 +290,11 @@ const NotificationDropdown = ({ notifications }: { notifications: Array<Notifica
                           size='small'
                           onClick={() => readAllNotifications()}
                           sx={{ color: 'text.primary' }}
+                          aria-label={
+                            readAll
+                              ? t('navigation.markAllUnread', 'Mark all as unread')
+                              : t('navigation.markAllRead', 'Mark all as read')
+                          }
                         >
                           {readAll ? <Email fontSize='small' /> : <Drafts fontSize='small' />}
                         </IconButton>
@@ -398,6 +403,7 @@ const NotificationDropdown = ({ notifications }: { notifications: Array<Notifica
                               <IconButton
                                 size='small'
                                 className='group-visible'
+                                aria-label={t('common.remove', { defaultValue: 'Remove' })}
                                 sx={{
                                   visibility: read ? 'hidden' : 'visible',
                                 }}

@@ -1,949 +1,210 @@
-import { useState } from 'react'
+import React, { useState } from 'react'
+import {
+  Alert,
+  AlertTitle,
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+  Typography,
+} from '@mui/material'
+import SyncAltOutlined from '@mui/icons-material/SyncAltOutlined'
 import { useTranslation } from 'react-i18next'
 import {
-  Box,
-  Typography,
-  Card,
-  CardContent,
-  Button,
-  TextField,
-  InputAdornment,
-  alpha,
-  useTheme,
-  Stack,
-  Chip,
-  IconButton,
-  Switch,
-  FormControlLabel,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Avatar,
-  Tooltip,
-  Alert,
-  Grid,
-} from '@mui/material'
-import ContentCopy from '@mui/icons-material/ContentCopy'
-import VpnKey from '@mui/icons-material/VpnKey'
-import Save from '@mui/icons-material/Save'
-import Refresh from '@mui/icons-material/Refresh'
-import Security from '@mui/icons-material/Security'
-import Code from '@mui/icons-material/Code'
-import SwapHoriz from '@mui/icons-material/SwapHoriz'
-import ArrowBack from '@mui/icons-material/ArrowBack'
-import CloudSync from '@mui/icons-material/CloudSync'
-import People from '@mui/icons-material/People'
-import Info from '@mui/icons-material/Info'
-import OpenInNew from '@mui/icons-material/OpenInNew'
-import Visibility from '@mui/icons-material/Visibility'
-import VisibilityOff from '@mui/icons-material/VisibilityOff'
-import { useNavigate } from 'react-router-dom'
-import { toast } from 'react-toastify'
-import {
-  useSCIMTokens,
-  useCreateSCIMToken,
-  useRevokeSCIMToken,
-  useOrganizationScimConfig,
-  useUpdateOrganizationScimConfig,
-  useTestSCIMConnection,
-} from '../../hooks'
-import type { SCIMToken } from '../../types'
-import logger from '@cap/module-auth/modules/authentication-core/utils/logger'
+  AdminCollectionTable,
+  AdminPageHeader,
+  AdminStatusBadge,
+  type AdminColumn,
+} from '@auth/modules/authentication-core/components/shared/admin'
+import { useCreateSCIMToken, useRevokeSCIMToken, useSCIMTokens } from '../../hooks/useSCIMQuery'
+import type { CreateSCIMTokenResponse, SCIMToken } from '../../types/scim.types'
 
-function StatCard({
-  label,
-  value,
-  icon,
-  color,
-}: {
-  label: string
-  value: string
-  icon: React.ReactElement
-  color: 'success' | 'primary' | 'info' | 'warning'
-}) {
-  const theme = useTheme()
-  return (
-    <Card
-      sx={{
-        p: 3,
-        borderRadius: 4,
-        border: '1px solid',
-        borderColor: 'divider',
-        boxShadow: 'none',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 2.5,
-        transition: 'transform 0.2s, box-shadow 0.2s',
-        '&:hover': {
-          transform: 'translateY(-4px)',
-          boxShadow: `0 12px 24px -10px ${alpha(theme.palette[color].main, 0.2)}`,
-          borderColor: alpha(theme.palette[color].main, 0.5),
+/**
+ * SCIM provisioning credentials: the bearer tokens an identity provider uses against `/scim/v2`
+ * (`GET/POST /api/v1/admin/scim/tokens`, `DELETE .../tokens/:id`).
+ *
+ * A token is shown once, when it is created, and never again; only its label and dates are stored in the clear.
+ * The connector settings form and connection test that used to be here called `/api/admin/.../scim` routes that
+ * are not on `/api/v1`, so they are gone rather than failing. SCIM needs an organization context and the
+ * `scim` plan feature: without either the list answers an error, which the table shows with a retry.
+ */
+export const SCIMConfiguration: React.FC = () => {
+  const { t } = useTranslation()
+  const tokens = useSCIMTokens()
+  const create = useCreateSCIMToken()
+  const revoke = useRevokeSCIMToken()
+
+  const [creating, setCreating] = useState(false)
+  const [label, setLabel] = useState('')
+  const [issued, setIssued] = useState<CreateSCIMTokenResponse | null>(null)
+  const [toRevoke, setToRevoke] = useState<SCIMToken | null>(null)
+
+  const submit = () => {
+    create.mutate(
+      { label: label.trim() },
+      {
+        onSuccess: (response) => {
+          setIssued(response.data)
+          setCreating(false)
+          setLabel('')
         },
-      }}
-    >
-      <Avatar
-        sx={{
-          bgcolor: alpha(theme.palette[color].main, 0.1),
-          color: `${color}.main`,
-          width: 56,
-          height: 56,
-          borderRadius: 3,
-        }}
-      >
-        {icon}
-      </Avatar>
-      <Box>
-        <Typography
-          variant='caption'
-          color='text.secondary'
-          sx={{
-            fontWeight: 800,
-            textTransform: 'uppercase',
-            letterSpacing: '0.075em',
-            display: 'block',
-            mb: 0.5,
-          }}
-        >
-          {label}
-        </Typography>
-        <Typography variant='h5' sx={{ fontWeight: 900, letterSpacing: '-0.01em' }}>
-          {value}
-        </Typography>
-      </Box>
-    </Card>
-  )
-}
-
-export default function SCIMConfiguration() {
-  const theme = useTheme()
-  const navigate = useNavigate()
-  const { t } = useTranslation('auth')
-
-  const [scimEnabled, setScimEnabled] = useState(true)
-  const [tokenVisible, setTokenVisible] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
-  const [newlyCreatedToken, setNewlyCreatedToken] = useState<string | null>(null)
-  const scimUrl = `${window.location.origin}/scim/v2`
-
-  const { data: tokensData } = useSCIMTokens()
-  const tokens: SCIMToken[] = (tokensData?.data as any)?.data ?? tokensData?.data ?? []
-  const activeToken = tokens.find((t) => !(t as any).revokedAt) ?? tokens[0] ?? null
-  const displayToken = newlyCreatedToken ?? (activeToken ? `scim_live_${'â€¢'.repeat(24)}` : null)
-
-  const createTokenMutation = useCreateSCIMToken({
-    onSuccess: (resp) => {
-      const created = (resp?.data as any)?.data ?? resp?.data
-      if (created?.token) {
-        setNewlyCreatedToken(created.token)
-        setTokenVisible(true)
-      }
-      toast.success(t('admin.provisioning.scim.messages.token_generated'))
-    },
-    onError: (error: unknown) => {
-      logger.error('Failed to create SCIM token', { error })
-      toast.error(t('admin.provisioning.scim.messages.error_generic'))
-    },
-  })
-
-  const revokeTokenMutation = useRevokeSCIMToken({
-    onSuccess: () => {
-      toast.info(t('admin.provisioning.scim.messages.token_revoked'))
-    },
-    onError: (error: unknown) => {
-      logger.error('Failed to revoke SCIM token', { error })
-      toast.error(t('admin.provisioning.scim.messages.error_generic'))
-    },
-  })
-
-  const [mappings, setMappings] = useState([
-    { scim: 'userName', internal: 'email', required: true },
-    { scim: 'name.givenName', internal: 'firstName', required: true },
-    { scim: 'name.familyName', internal: 'lastName', required: true },
-    { scim: 'displayName', internal: 'fullName', required: false },
-    { scim: 'emails[type eq "work"].value', internal: 'secondaryEmail', required: false },
-    { scim: 'active', internal: 'status', required: true },
-    { scim: 'title', internal: 'jobTitle', required: false },
-    { scim: 'department', internal: 'department', required: false },
-  ])
-
-  // Track the last seen config to sync state during render
-  const [prevConfig, setPrevConfig] = useState<any>(null)
-
-  const { data: configResp } = useOrganizationScimConfig()
-  const scimConfig = configResp?.data
-
-  // Sync state during render when scimConfig changes from the server
-  if (scimConfig && scimConfig !== prevConfig) {
-    setPrevConfig(scimConfig)
-    setScimEnabled((scimConfig as any).enabled ?? false)
-    if (
-      (scimConfig as any).attributeMapping &&
-      Object.keys((scimConfig as any).attributeMapping).length > 0
-    ) {
-      setMappings((prev) =>
-        prev.map((m) => ({
-          ...m,
-          internal:
-            ((scimConfig as any).attributeMapping as Record<string, string>)[m.scim] || m.internal,
-        })),
-      )
-    }
+      },
+    )
   }
 
-  const updateConfigMutation = useUpdateOrganizationScimConfig({
-    onSuccess: () => {
-      toast.success(t('admin.provisioning.scim.messages.config_saved'))
-      setIsSaving(false)
+  const columns: AdminColumn<SCIMToken>[] = [
+    {
+      key: 'label',
+      header: t('scim.tokens.label', 'Label'),
+      render: (row) => <Typography variant='body2'>{row.label}</Typography>,
     },
-    onError: (error: unknown) => {
-      logger.error('Failed to save SCIM config', { error })
-      toast.error(t('admin.provisioning.scim.messages.error_generic'))
-      setIsSaving(false)
+    {
+      key: 'created',
+      header: t('scim.tokens.created', 'Created'),
+      render: (row) => new Date(row.createdAt).toLocaleString(),
     },
-  })
-
-  const testConnectionMutation = useTestSCIMConnection({
-    onSuccess: (resp) => {
-      const data = resp.data
-      if (data.success) {
-        toast.success(data.message, { autoClose: 5000 })
-      } else {
-        toast.warning(data.message, { autoClose: 5000 })
-      }
+    {
+      key: 'lastUsed',
+      header: t('scim.tokens.lastUsed', 'Last used'),
+      render: (row) => (row.lastUsedAt ? new Date(row.lastUsedAt).toLocaleString() : '—'),
     },
-    onError: (error: unknown) => {
-      logger.error('SCIM test connection failed', { error })
-      toast.error(t('admin.provisioning.scim.messages.test_failed'))
+    {
+      key: 'expires',
+      header: t('scim.tokens.expires', 'Expires'),
+      render: (row) => (row.expiresAt ? new Date(row.expiresAt).toLocaleString() : '—'),
     },
-  })
-
-  const internalFields = [
-    'email',
-    'firstName',
-    'lastName',
-    'fullName',
-    'secondaryEmail',
-    'status',
-    'jobTitle',
-    'department',
-    'phoneNumber',
-    'timezone',
-    'locale',
-    'custom_1',
+    {
+      key: 'status',
+      header: t('scim.tokens.status', 'Status'),
+      render: (row) => (
+        <AdminStatusBadge
+          tone={row.isActive && !row.revokedAt ? 'success' : 'neutral'}
+          label={
+            row.isActive && !row.revokedAt
+              ? t('scim.tokens.active', 'Active')
+              : t('scim.tokens.revoked', 'Revoked')
+          }
+        />
+      ),
+    },
+    {
+      key: 'actions',
+      header: '',
+      align: 'right',
+      render: (row) =>
+        row.isActive && !row.revokedAt ? (
+          <Button size='small' color='error' onClick={() => setToRevoke(row)}>
+            {t('scim.tokens.revoke', 'Revoke')}
+          </Button>
+        ) : null,
+    },
   ]
 
-  const handleCopy = (text: string, label: string) => {
-    try {
-      navigator.clipboard.writeText(text)
-      toast.success(`${label} ${t('admin.provisioning.scim.messages.copied')}`)
-    } catch (err: unknown) {
-      logger.error('Clipboard write failed', { error: err })
-      toast.error(t('admin.provisioning.scim.messages.error_generic'))
-    }
-  }
-
-  const handleSave = () => {
-    setIsSaving(true)
-    const attributeMapping = mappings.reduce(
-      (acc, m) => {
-        acc[m.scim] = m.internal
-        return acc
-      },
-      {} as Record<string, string>,
-    )
-
-    updateConfigMutation.mutate({
-      enabled: scimEnabled,
-      attributeMapping,
-    } as any)
-  }
-
-  const handleRotateToken = () => {
-    if (activeToken) {
-      revokeTokenMutation.mutate(activeToken.id)
-    }
-    setNewlyCreatedToken(null)
-    createTokenMutation.mutate({ name: 'SCIM Bearer Token' })
-  }
-
-  const handleGenerateToken = () => {
-    setNewlyCreatedToken(null)
-    createTokenMutation.mutate({ name: 'SCIM Bearer Token' })
-  }
-
-  const handleMappingChange = (index: number, value: string) => {
-    setMappings((prev) => prev.map((m, i) => (i === index ? { ...m, internal: value } : m)))
-  }
-
   return (
-    <Box sx={{ p: { xs: 2, md: 4 }, maxWidth: 1200, mx: 'auto' }}>
-      <Box
-        sx={{
-          mb: 4,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: { xs: 'flex-start', sm: 'center' },
-          flexDirection: { xs: 'column', sm: 'row' },
-          gap: 2,
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5 }}>
-          <Box sx={{ position: 'relative' }}>
-            <Avatar
-              sx={{
-                width: 72,
-                height: 72,
-                borderRadius: '20px',
-                bgcolor: alpha(theme.palette.secondary.main, 0.12),
-                color: 'secondary.main',
-                boxShadow: `0 12px 24px ${alpha(theme.palette.secondary.main, 0.18)}`,
-              }}
-            >
-              <CloudSync sx={{ fontSize: 32 }} />
-            </Avatar>
-            <Box
-              sx={{
-                position: 'absolute',
-                bottom: -4,
-                right: -4,
-                width: 24,
-                height: 24,
-                bgcolor: scimEnabled ? 'success.main' : 'action.disabled',
-                borderRadius: '50%',
-                border: '4px solid',
-                borderColor: 'background.paper',
-                transition: 'background-color 0.3s',
-              }}
-            />
-          </Box>
-          <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-              <IconButton
-                onClick={() => navigate(-1)}
-                sx={{
-                  p: 0,
-                  color: 'text.secondary',
-                  '&:hover': { bgcolor: 'transparent', color: 'primary.main' },
-                }}
-              >
-                <ArrowBack />
-              </IconButton>
-              <Typography
-                variant='h4'
-                sx={{
-                  fontWeight: 900,
-                  letterSpacing: '-0.027em',
-                }}
-              >
-                {t('admin.provisioning.scim.title')}
-              </Typography>
-            </Box>
-            <Stack direction='row' spacing={1.5} alignItems='center' flexWrap='wrap'>
-              <Typography variant='body2' color='text.secondary' sx={{ fontWeight: 500 }}>
-                {t('admin.provisioning.scim.subtitle')}
-              </Typography>
-              <Chip
-                label={
-                  scimEnabled
-                    ? t('admin.provisioning.scim.status_active')
-                    : t('admin.provisioning.scim.status_inactive')
-                }
-                size='small'
-                color={scimEnabled ? 'success' : 'default'}
-                sx={{ fontWeight: 800, height: 22, borderRadius: 1.5 }}
-              />
-            </Stack>
-          </Box>
-        </Box>
-
-        <Stack
-          direction='row'
-          spacing={2}
-          sx={{ flexShrink: 0, width: { xs: '100%', sm: 'auto' } }}
-        >
-          <Button
-            variant='outlined'
-            startIcon={<Security />}
-            onClick={() => testConnectionMutation.mutate()}
-            disabled={testConnectionMutation.isPending}
-            sx={{
-              height: 44,
-              px: 3,
-              borderRadius: 2,
-              fontWeight: 800,
-              textTransform: 'none',
-              flex: { xs: 1, sm: 'none' },
-              borderColor: 'divider',
-              color: 'text.primary',
-              '&:hover': {
-                borderColor: 'primary.main',
-                bgcolor: alpha(theme.palette.primary.main, 0.05),
-              },
-            }}
-          >
-            {testConnectionMutation.isPending
-              ? t('admin.provisioning.scim.testing')
-              : t('admin.provisioning.scim.test_connection')}
+    <Box component='main' sx={{ p: { xs: 2, sm: 3 }, maxWidth: 1200, mx: 'auto' }}>
+      <AdminPageHeader
+        icon={<SyncAltOutlined />}
+        title={t('scim.title', 'SCIM provisioning')}
+        description={t(
+          'scim.subtitle',
+          'Bearer tokens your identity provider uses to create, update and deactivate users.',
+        )}
+        actions={
+          <Button variant='contained' onClick={() => setCreating(true)}>
+            {t('scim.tokens.create', 'Create token')}
           </Button>
-          <Button
-            variant='contained'
-            startIcon={<Save />}
-            onClick={handleSave}
-            disabled={isSaving}
-            sx={{
-              bgcolor: 'info.main',
-              boxShadow: '0 4px 14px 0 rgba(0,118,255,0.35)',
-              '&:hover': { bgcolor: 'info.dark' },
-              textTransform: 'none',
-              fontWeight: 800,
-              height: 44,
-              px: 3,
-              borderRadius: 2,
-              flex: { xs: 1, sm: 'none' },
-            }}
+        }
+      />
+
+      {issued && (
+        <Alert severity='success' sx={{ mb: 2 }} onClose={() => setIssued(null)}>
+          <AlertTitle>{t('scim.tokens.issuedTitle', 'Copy this token now')}</AlertTitle>
+          {t('scim.tokens.issuedBody', 'It is shown once and cannot be retrieved again.')}
+          <Box
+            component='code'
+            sx={{ display: 'block', mt: 1, p: 1, wordBreak: 'break-all', bgcolor: 'action.hover' }}
           >
-            {isSaving
-              ? t('admin.provisioning.scim.saving')
-              : t('admin.provisioning.scim.save_config')}
+            {issued.token}
+          </Box>
+        </Alert>
+      )}
+
+      <AdminCollectionTable
+        ariaLabel={t('scim.title', 'SCIM provisioning')}
+        rows={tokens.data?.data ?? []}
+        columns={columns}
+        getRowId={(row) => row.id}
+        loading={tokens.isLoading}
+        error={tokens.error}
+        onRetry={() => tokens.refetch()}
+        emptyIcon={<SyncAltOutlined />}
+        emptyTitle={t('scim.tokens.empty', 'No tokens')}
+        emptyDescription={t(
+          'scim.tokens.empty_desc',
+          'Create a token to let your identity provider provision users.',
+        )}
+      />
+
+      <Dialog open={creating} onClose={() => setCreating(false)} fullWidth maxWidth='xs'>
+        <DialogTitle>{t('scim.tokens.create', 'Create token')}</DialogTitle>
+        <DialogContent>
+          <TextField
+            autoFocus
+            fullWidth
+            margin='dense'
+            label={t('scim.tokens.label', 'Label')}
+            helperText={t('scim.tokens.labelHelp', 'Say what uses it, for example "Okta production".')}
+            value={label}
+            onChange={(event) => setLabel(event.target.value)}
+          />
+          {create.error && (
+            <Alert severity='error' sx={{ mt: 1 }}>
+              {t('scim.tokens.createFailed', 'The token could not be created.')}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setCreating(false)}>{t('common.cancel', 'Cancel')}</Button>
+          <Button variant='contained' disabled={!label.trim() || create.isPending} onClick={submit}>
+            {t('scim.tokens.create', 'Create token')}
           </Button>
-        </Stack>
-      </Box>
+        </DialogActions>
+      </Dialog>
 
-      <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <StatCard
-            label={t('admin.provisioning.scim.stats.users')}
-            value='1,284'
-            icon={<People />}
-            color='primary'
-          />
-        </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <StatCard
-            label={t('admin.provisioning.scim.stats.sync')}
-            value='4m ago'
-            icon={<CloudSync />}
-            color='success'
-          />
-        </Grid>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <StatCard
-            label={t('admin.provisioning.scim.stats.errors')}
-            value='0.3%'
-            icon={<Security />}
-            color='info'
-          />
-        </Grid>
-      </Grid>
-
-      <Stack spacing={4}>
-        <Card
-          sx={{ borderRadius: 4, border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}
-        >
-          <CardContent sx={{ p: 3.5 }}>
-            <Box
-              sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <CloudSync color='primary' sx={{ fontSize: 24 }} />
-                <Typography
-                  variant='h6'
-                  sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}
-                >
-                  {t('admin.provisioning.scim.protocol_status')}
-                </Typography>
-              </Box>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={scimEnabled}
-                    onChange={(e) => setScimEnabled(e.target.checked)}
-                    color='primary'
-                  />
-                }
-                label={
-                  <Typography
-                    sx={{ fontWeight: 800, color: scimEnabled ? 'success.main' : 'text.secondary' }}
-                  >
-                    {scimEnabled
-                      ? t('admin.provisioning.scim.enabled')
-                      : t('admin.provisioning.scim.disabled')}
-                  </Typography>
-                }
-              />
-            </Box>
-
-            {!scimEnabled && (
-              <Alert severity='warning' sx={{ mb: 4, borderRadius: 3, fontWeight: 600 }}>
-                {t('admin.provisioning.scim.messages.disabled_warning')}
-              </Alert>
+      <Dialog open={toRevoke !== null} onClose={() => setToRevoke(null)} fullWidth maxWidth='xs'>
+        <DialogTitle>{t('scim.tokens.revokeTitle', 'Revoke this token?')}</DialogTitle>
+        <DialogContent>
+          <Typography variant='body2'>
+            {t(
+              'scim.tokens.revokeBody',
+              'Your identity provider stops being able to provision users with it straight away.',
             )}
-
-            <Box
-              sx={{
-                opacity: scimEnabled ? 1 : 0.5,
-                transition: 'opacity 0.25s',
-                pointerEvents: scimEnabled ? 'auto' : 'none',
-              }}
-            >
-              {/* SCIM Base URL */}
-              <Box sx={{ mb: 4 }}>
-                <Typography
-                  variant='subtitle2'
-                  sx={{
-                    fontWeight: 800,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                    mb: 1.5,
-                    color: 'text.secondary',
-                  }}
-                >
-                  {t('admin.provisioning.scim.base_url')}
-                </Typography>
-                <TextField
-                  fullWidth
-                  value={scimUrl}
-                  disabled
-                  slotProps={{
-                    input: {
-                      startAdornment: (
-                        <InputAdornment position='start'>
-                          <Code sx={{ color: 'text.secondary' }} />
-                        </InputAdornment>
-                      ),
-                      endAdornment: (
-                        <InputAdornment position='end'>
-                          <Stack direction='row' spacing={1}>
-                            <Tooltip title={t('admin.provisioning.scim.tooltips.copy_url')}>
-                              <IconButton
-                                size='small'
-                                onClick={() => handleCopy(scimUrl, 'SCIM URL')}
-                              >
-                                <ContentCopy fontSize='small' />
-                              </IconButton>
-                            </Tooltip>
-                            <Tooltip title={t('admin.provisioning.scim.tooltips.open')}>
-                              <IconButton size='small' component='a' href={scimUrl} target='_blank'>
-                                <OpenInNew fontSize='small' />
-                              </IconButton>
-                            </Tooltip>
-                          </Stack>
-                        </InputAdornment>
-                      ),
-                      sx: { borderRadius: 3, fontWeight: 600, fontFamily: 'monospace' },
-                    },
-                  }}
-                />
-              </Box>
-
-              {/* Auth Token */}
-              <Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-                  <Typography
-                    variant='subtitle2'
-                    sx={{
-                      fontWeight: 800,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      color: 'text.secondary',
-                    }}
-                  >
-                    {t('admin.provisioning.scim.tokens_title')}
-                  </Typography>
-                  <Tooltip title={t('admin.provisioning.scim.tooltips.token_desc')}>
-                    <Info sx={{ fontSize: 16, color: 'text.disabled' }} />
-                  </Tooltip>
-                </Box>
-                <Typography
-                  variant='body2'
-                  color='text.secondary'
-                  sx={{ mb: 2.5, fontWeight: 500 }}
-                >
-                  {t('admin.provisioning.scim.token_help')}
-                </Typography>
-
-                <Card
-                  variant='outlined'
-                  sx={{
-                    p: 2.5,
-                    bgcolor: alpha(theme.palette.background.default, 0.5),
-                    borderRadius: 3,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    border: '1px dashed',
-                    borderColor: 'divider',
-                    gap: 2.5,
-                  }}
-                >
-                  <Stack direction='row' spacing={2} alignItems='center' sx={{ minWidth: 0 }}>
-                    <Avatar
-                      sx={{
-                        bgcolor: alpha(theme.palette.primary.main, 0.1),
-                        color: 'primary.main',
-                        width: 44,
-                        height: 44,
-                        borderRadius: 2,
-                      }}
-                    >
-                      <VpnKey />
-                    </Avatar>
-                    <Typography
-                      variant='body2'
-                      component='code'
-                      sx={{
-                        fontWeight: 700,
-                        fontFamily: 'monospace',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        letterSpacing: tokenVisible ? 'normal' : '0.15em',
-                        fontSize: '1rem',
-                        color: displayToken ? 'text.primary' : 'text.disabled',
-                      }}
-                    >
-                      {displayToken
-                        ? tokenVisible
-                          ? displayToken
-                          : 'â€¢'.repeat(32)
-                        : t('admin.provisioning.scim.no_token')}
-                    </Typography>
-                  </Stack>
-                  <Stack direction='row' spacing={1.5} sx={{ flexShrink: 0 }}>
-                    <Tooltip
-                      title={
-                        tokenVisible
-                          ? t('admin.provisioning.scim.tooltips.hide')
-                          : t('admin.provisioning.scim.tooltips.show')
-                      }
-                    >
-                      <IconButton
-                        size='small'
-                        onClick={() => setTokenVisible((v) => !v)}
-                        sx={{ border: '1px solid', borderColor: 'divider' }}
-                      >
-                        {tokenVisible ? (
-                          <VisibilityOff fontSize='small' />
-                        ) : (
-                          <Visibility fontSize='small' />
-                        )}
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title={t('admin.provisioning.scim.tooltips.copy')}>
-                      <span>
-                        <IconButton
-                          size='small'
-                          disabled={!displayToken}
-                          onClick={() => displayToken && handleCopy(displayToken, 'Bearer token')}
-                          sx={{ border: '1px solid', borderColor: 'divider' }}
-                        >
-                          <ContentCopy fontSize='small' />
-                        </IconButton>
-                      </span>
-                    </Tooltip>
-                    {displayToken ? (
-                      <Button
-                        size='small'
-                        variant='outlined'
-                        startIcon={<Refresh />}
-                        onClick={handleRotateToken}
-                        disabled={createTokenMutation.isPending || revokeTokenMutation.isPending}
-                        color='warning'
-                        sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2, px: 2 }}
-                      >
-                        {createTokenMutation.isPending
-                          ? t('admin.provisioning.scim.rotating')
-                          : t('admin.provisioning.scim.rotate')}
-                      </Button>
-                    ) : (
-                      <Button
-                        size='small'
-                        variant='contained'
-                        onClick={handleGenerateToken}
-                        disabled={createTokenMutation.isPending}
-                        sx={{
-                          bgcolor: 'info.main',
-                          boxShadow: '0 4px 12px rgba(0,118,255,0.3)',
-                          textTransform: 'none',
-                          fontWeight: 800,
-                          borderRadius: 2,
-                          px: 2,
-                          '&:hover': { bgcolor: 'info.dark' },
-                        }}
-                      >
-                        {createTokenMutation.isPending
-                          ? t('admin.provisioning.scim.generating')
-                          : t('admin.provisioning.scim.create_token')}
-                      </Button>
-                    )}
-                  </Stack>
-                </Card>
-              </Box>
-            </Box>
-          </CardContent>
-        </Card>
-
-        <Card
-          sx={{ borderRadius: 4, border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}
-        >
-          <CardContent sx={{ p: 3.5 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 4 }}>
-              <Security color='primary' sx={{ fontSize: 24 }} />
-              <Typography
-                variant='h6'
-                sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}
-              >
-                {t('admin.provisioning.scim.supported_ops')}
-              </Typography>
-            </Box>
-
-            <Grid container spacing={2.5}>
-              {[
-                {
-                  resource: '/Users',
-                  ops: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-                  note: t('admin.provisioning.scim.ops_notes.users'),
-                },
-                {
-                  resource: '/Groups',
-                  ops: ['GET', 'POST', 'PUT', 'PATCH'],
-                  note: t('admin.provisioning.scim.ops_notes.groups'),
-                },
-                {
-                  resource: '/Schemas',
-                  ops: ['GET'],
-                  note: t('admin.provisioning.scim.ops_notes.schemas'),
-                },
-                {
-                  resource: '/ServiceProviderConfig',
-                  ops: ['GET'],
-                  note: t('admin.provisioning.scim.ops_notes.config'),
-                },
-              ].map((row) => (
-                <Grid key={row.resource} size={{ xs: 12, sm: 6 }}>
-                  <Card
-                    variant='outlined'
-                    sx={{
-                      p: 2.5,
-                      borderRadius: 3,
-                      border: '1px solid',
-                      borderColor: 'divider',
-                      bgcolor: alpha(theme.palette.action.hover, 0.3),
-                      height: '100%',
-                    }}
-                  >
-                    <Typography
-                      variant='body2'
-                      sx={{
-                        fontWeight: 800,
-                        fontFamily: 'monospace',
-                        mb: 1.5,
-                        color: 'primary.main',
-                        fontSize: '1rem',
-                      }}
-                    >
-                      {row.resource}
-                    </Typography>
-                    <Stack direction='row' spacing={1} flexWrap='wrap' sx={{ mb: 2 }}>
-                      {row.ops.map((op) => (
-                        <Chip
-                          key={op}
-                          label={op}
-                          size='small'
-                          color={op === 'DELETE' ? 'error' : op === 'GET' ? 'info' : 'success'}
-                          sx={{ height: 22, fontSize: '0.65rem', fontWeight: 900, borderRadius: 1 }}
-                        />
-                      ))}
-                    </Stack>
-                    <Typography
-                      variant='caption'
-                      color='text.secondary'
-                      sx={{ fontWeight: 700, lineHeight: 1.5 }}
-                    >
-                      {row.note}
-                    </Typography>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
-          </CardContent>
-        </Card>
-
-        <Card
-          sx={{ borderRadius: 4, border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}
-        >
-          <CardContent sx={{ p: 3.5 }}>
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-start',
-                mb: 4,
-              }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <SwapHoriz color='primary' sx={{ fontSize: 24 }} />
-                <Box>
-                  <Typography
-                    variant='h6'
-                    sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}
-                  >
-                    {t('admin.provisioning.scim.attribute_mapping')}
-                  </Typography>
-                  <Typography variant='body2' color='text.secondary' sx={{ fontWeight: 500 }}>
-                    {t('admin.provisioning.scim.mapping_subtitle')}
-                  </Typography>
-                </Box>
-              </Box>
-              <Button
-                startIcon={<Refresh />}
-                size='small'
-                sx={{
-                  fontWeight: 800,
-                  textTransform: 'none',
-                  borderRadius: 2,
-                  color: 'text.secondary',
-                }}
-              >
-                {t('admin.provisioning.scim.reset_defaults')}
-              </Button>
-            </Box>
-
-            <TableContainer
-              sx={{
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 4,
-                overflow: 'hidden',
-              }}
-            >
-              <Table>
-                <TableHead sx={{ bgcolor: alpha(theme.palette.action.hover, 0.6) }}>
-                  <TableRow>
-                    <TableCell
-                      sx={{
-                        fontWeight: 900,
-                        py: 2,
-                        letterSpacing: '0.05em',
-                        color: 'text.secondary',
-                      }}
-                    >
-                      {t('admin.provisioning.scim.table.scim_attr').toUpperCase()}
-                    </TableCell>
-                    <TableCell
-                      align='center'
-                      sx={{ fontWeight: 900, width: 60, color: 'text.secondary' }}
-                    >
-                      â†’
-                    </TableCell>
-                    <TableCell
-                      sx={{
-                        fontWeight: 900,
-                        py: 2,
-                        letterSpacing: '0.05em',
-                        color: 'text.secondary',
-                      }}
-                    >
-                      {t('admin.provisioning.scim.table.internal_field').toUpperCase()}
-                    </TableCell>
-                    <TableCell
-                      align='center'
-                      sx={{
-                        fontWeight: 900,
-                        width: 100,
-                        letterSpacing: '0.05em',
-                        color: 'text.secondary',
-                      }}
-                    >
-                      {t('admin.provisioning.scim.table.required').toUpperCase()}
-                    </TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {mappings.map((row, i) => (
-                    <TableRow
-                      key={i}
-                      sx={{
-                        '&:hover': { bgcolor: alpha(theme.palette.action.hover, 0.3) },
-                        transition: 'background 0.15s',
-                        '& td': { borderBottom: i === mappings.length - 1 ? 'none' : '1px solid' },
-                      }}
-                    >
-                      <TableCell sx={{ py: 2 }}>
-                        <Typography
-                          variant='body2'
-                          sx={{
-                            fontWeight: 800,
-                            fontFamily: 'monospace',
-                            color: 'text.primary',
-                            fontSize: '0.9rem',
-                          }}
-                        >
-                          {row.scim}
-                        </Typography>
-                      </TableCell>
-                      <TableCell align='center'>
-                        <SwapHoriz sx={{ color: 'text.disabled', fontSize: 18 }} />
-                      </TableCell>
-                      <TableCell sx={{ py: 1.5 }}>
-                        <TextField
-                          select
-                          fullWidth
-                          size='small'
-                          value={row.internal}
-                          onChange={(e) => handleMappingChange(i, e.target.value)}
-                          disabled={row.required}
-                          slotProps={{ select: { native: true } }}
-                          sx={{
-                            '& select': {
-                              py: 1,
-                              fontWeight: 700,
-                              fontSize: '0.875rem',
-                              fontFamily: 'monospace',
-                            },
-                            '& .MuiOutlinedInput-root': { borderRadius: 2.5 },
-                          }}
-                        >
-                          {internalFields.map((f) => (
-                            <option key={f} value={f}>
-                              {f}
-                            </option>
-                          ))}
-                        </TextField>
-                      </TableCell>
-                      <TableCell align='center'>
-                        {row.required ? (
-                          <Chip
-                            label={t('common.yes') || 'YES'}
-                            size='small'
-                            color='primary'
-                            sx={{
-                              fontWeight: 900,
-                              height: 20,
-                              fontSize: '0.65rem',
-                              borderRadius: 1,
-                            }}
-                          />
-                        ) : (
-                          <Typography
-                            variant='caption'
-                            sx={{ fontWeight: 700, color: 'text.disabled' }}
-                          >
-                            {t('common.optional') || 'OPTIONAL'}
-                          </Typography>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </CardContent>
-        </Card>
-      </Stack>
+          </Typography>
+          {revoke.error && (
+            <Alert severity='error' sx={{ mt: 1 }}>
+              {t('scim.tokens.revokeFailed', 'The token could not be revoked.')}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setToRevoke(null)}>{t('common.cancel', 'Cancel')}</Button>
+          <Button
+            color='error'
+            variant='contained'
+            disabled={revoke.isPending}
+            onClick={() =>
+              toRevoke && revoke.mutate(toRevoke.id, { onSuccess: () => setToRevoke(null) })
+            }
+          >
+            {t('scim.tokens.revoke', 'Revoke')}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   )
 }
+
+export default SCIMConfiguration

@@ -1,4 +1,4 @@
-import type { GridLayout } from "@cap/shared-types";
+import type { GridLayout } from "@serafort/shared-types";
 
 export { default as RecentOrders } from "./RecentOrders";
 export { default as RevenueChart } from "./RevenueChart";

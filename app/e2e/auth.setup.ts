@@ -1,26 +1,21 @@
 import { test as setup, expect } from '@playwright/test'
-import { AUTH_USER } from './test-config'
+import { AUTH_USER, fillCredentials, openSignIn } from './test-config'
 
 /**
  * Global setup - create test user if needed
  */
 setup('authenticate', async ({ page }) => {
   // Browser login to capture localStorage/encryption correctly
-  await page.goto('/auth/sign-in')
+  await openSignIn(page)
 
-  // Fill credentials directly on single-step form
-  await page
-    .locator('input[name="email"], input[type="email"], #email')
-    .first()
-    .fill(AUTH_USER.email)
-  await page
-    .locator('input[name="password"], input[type="password"], #password')
-    .first()
-    .fill(AUTH_USER.password)
+  // Fill credentials on the single-step form
+  await fillCredentials(page, AUTH_USER.email, AUTH_USER.password)
   await page.locator('button[type="submit"]').click()
 
-  // Wait for post-login redirect (indicates storage is populated)
-  await expect(page).toHaveURL(/\/|dashboard|home/, { timeout: 15000 })
+  // Wait for the page every sign-in lands on, which is when the session is in storage. The old pattern
+  // (/\/|dashboard|home/) matched any URL containing a slash, the sign-in page included, so the state could be
+  // saved before the login had finished and every spec after it started signed out.
+  await expect(page).toHaveURL(/\/auth\/account$/, { timeout: 30000 })
 
   // Save storage state
   await page.context().storageState({ path: 'playwright/.auth/user.json' })

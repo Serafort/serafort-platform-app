@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { apiClient } from '@cap/platform-core'
+import { apiClient } from '@serafort/platform-core'
 import healthService from './health.service'
 
-vi.mock('@cap/platform-core', async () => {
-  const actual = await vi.importActual('@cap/platform-core')
+vi.mock('@serafort/platform-core', async () => {
+  const actual = await vi.importActual('@serafort/platform-core')
   return {
     ...actual,
     apiClient: {

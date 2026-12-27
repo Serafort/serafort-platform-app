@@ -8,6 +8,7 @@
     "save": "Save",
     "save_changes": "Save changes",
     "cancel": "Cancel",
+    "close": "Close",
     "loading": "Loading...",
     "error": "Error",
     "success": "Success",
@@ -15,25 +16,562 @@
     "copied": "Copied!",
     "or": "OR"
   },
+  "search": {
+    "aria_label": "Search documentation and commands",
+    "short_placeholder": "Search...",
+    "input_placeholder": "Search pages and commands...",
+    "dialog_title": "Command Search",
+    "no_results": "No matching results found."
+  },
   "landing": {
     "home": "Home",
-    "chronosMycelium": "Chronos Mycelium",
-    "features": "Feature Comparison",
+    "features": "Features",
+    "pricing": "Pricing",
+    "about": "About",
+    "contact": "Contact",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
-    "contact": "Contact Us",
-    "about": "About Us",
-    "pricing": "Pricing"
+    "chronosMycelium": "Chronos Mycelium",
+    "seo": {
+      "homeTitle": "Serafort — One Identity Plane for Humans, AI Agents & Doors",
+      "homeDescription": "Enforce hardware-bound PostgreSQL RLS isolation, phishing-resistant Passkeys, and human-in-the-loop MCP approval gates with Serafort."
+    },
+    "cta": {
+      "title": "Ready to get started?",
+      "subtitle": "Create your workspace and bring your team onto a single, secure identity platform.",
+      "primary": "Create an account",
+      "secondary": "See pricing"
+    },
+    "ctaBanner": {
+      "title": "Unify human, AI agent, and physical access today.",
+      "subtitle": "Start free with PostgreSQL RLS isolation and hardware Passkeys—scale into multi-region MCP governance when your team is ready."
+    },
+    "faq": {
+      "defaultTitle": "Frequently Asked Questions"
+    },
+    "legal": {
+      "defaultBadge": "Legal & Compliance",
+      "defaultContactHeading": "Questions about this document?",
+      "lastUpdated": "Last Updated: {{date}}",
+      "december2026": "December 2026",
+      "introductionHeading": "Introduction",
+      "reachTeamPrefix": "Reach our legal and compliance team directly at",
+      "contactFormLink": "Contact Form"
+    },
+    "aboutWidget": {
+      "eyebrow": "ABOUT THE PLATFORM",
+      "title": "Zero-Trust Identity Engineered for Modern Infrastructure",
+      "description": "Unify human authentication, autonomous AI agent governance, and physical NFC access inside a single cryptographic control plane backed by kernel-level PostgreSQL Row-Level Security.",
+      "primary_cta": "Start Free",
+      "secondary_cta": "Explore features",
+      "benefits": [
+        {
+          "title": "Kernel-Level Isolation",
+          "description": "Verified tenant and agent claims enforced directly in PostgreSQL RLS policies."
+        },
+        {
+          "title": "Sub-Millisecond Policy Graph",
+          "description": "Hardware-backed authorization decisions evaluated in under 1ms at the edge."
+        },
+        {
+          "title": "Tamper-Evident Audit Anchors",
+          "description": "Cryptographic Merkle roots sealed every 60 seconds for SOC 2 and HIPAA compliance."
+        }
+      ]
+    },
+    "statsWidget": {
+      "title": "Control Plane Telemetry",
+      "footerTitle": "Hardware-verified in real time",
+      "footerSubtitle": "Every human session, MCP tool call, and NFC door tap is cryptographically verified and anchored.",
+      "items": [
+        { "label": "Median RLS Policy Evaluation" },
+        { "label": "Enterprise Control Plane SLA" },
+        { "label": "On-Chain Audit Anchor Cadence" }
+      ]
+    },
+    "hero": {
+      "badge": "Now with 4-Tier MCP Agent Governance",
+      "title": "One Identity Plane for Humans, AI Agents & Doors",
+      "subtitle": "Enforce hardware-bound PostgreSQL RLS isolation, phishing-resistant Passkeys, and human-in-the-loop MCP approval gates from a single obsidian control plane.",
+      "primaryCta": "Start Free",
+      "secondaryCta": "Book Demo",
+      "trust": {
+        "soc2": "SOC 2 Type II",
+        "fido2": "FIDO2 / WebAuthn",
+        "rls": "Zero-Trust RLS"
+      },
+      "gate": {
+        "title": "Live MCP Approval Gate",
+        "requestMeta": "req_mcp_01J9K8 · Tier 3 Privileged",
+        "statusPending": "Pending Passkey",
+        "statusApproved": "Passkey Approved",
+        "statusDenied": "Gate Denied",
+        "agentIdentityLabel": "Agent Identity",
+        "targetScopeLabel": "Target Scope",
+        "toolCallLabel": "Requested MCP Tool Call",
+        "webauthnTitle": "WebAuthn Assertion Required",
+        "policyLabel": "Policy: finops_high_value_gate",
+        "ttl": "TTL 04:42",
+        "deny": "Deny",
+        "approve": "Approve with Passkey",
+        "reset": "Reset Simulation"
+      }
+    },
+    "featuresSection": {
+      "title": "Built for zero-trust across data, agents, and physical space.",
+      "subtitle": "Every identity primitive shares one cryptographic policy graph—eliminating fragmented IAM silos.",
+      "rls": {
+        "title": "Kernel-Level PostgreSQL RLS",
+        "description": "Inject verified tenant and agent claims directly into Postgres connection pools—zero cross-tenant leaks even if application code fails.",
+        "badge": "RLS Enforced",
+        "active": "ACTIVE"
+      },
+      "tiers": {
+        "title": "4-Tier AI Agent Control Plane",
+        "description": "Graduated autonomy bounded by Passkey signatures.",
+        "badge": "4 Tiers",
+        "t1": "T1 · Read-Only",
+        "t2": "T2 · Scoped Write",
+        "t3": "T3 · Privileged MCP",
+        "t4": "T4 · Global Kill-Switch"
+      },
+      "sso": {
+        "title": "Enterprise SSO, SCIM & Passkeys",
+        "description": "Okta, Entra ID, SAML 2.0, and FIDO2 hardware assertions out of the box.",
+        "verified": "Verified"
+      },
+      "audit": {
+        "title": "On-Chain Audit Anchor",
+        "description": "Tamper-evident Merkle roots anchored every 60 seconds.",
+        "badge": "Live"
+      },
+      "nfc": {
+        "title": "Edge NFC Physical Badges",
+        "description": "DESFire EV3 & Apple Wallet credentials synced to your IAM graph.",
+        "unlocked": "Unlocked"
+      }
+    },
+    "pricingTeaser": {
+      "title": "Predictable zero-trust pricing.",
+      "subtitle": "Start free with PostgreSQL RLS and Passkeys; scale to multi-region AI Agent governance.",
+      "compareLink": "Compare full security matrix",
+      "perMonth": "/ month",
+      "mostPopular": "Most Popular",
+      "developer": {
+        "name": "Developer",
+        "description": "Up to 1,000 MAU, Passkeys, and 2 MCP Agent policies.",
+        "cta": "Start Free"
+      },
+      "growth": {
+        "name": "Growth",
+        "description": "Kernel Postgres RLS, 4-Tier MCP Gates, SSO/SCIM, and 90-day audit anchor.",
+        "cta": "Get Started"
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "price": "Custom",
+        "description": "Dedicated VPC, Edge NFC physical badges, SLA 99.99%, and on-chain audit exports.",
+        "cta": "Book Demo"
+      }
+    },
+    "pricingPlans": {
+      "developer": {
+        "f0": "Up to 1,000 MAU",
+        "f1": "FIDO2 / WebAuthn Passkeys",
+        "f2": "PostgreSQL RLS Isolation",
+        "f3": "2 Active MCP Agent Policies",
+        "f4": "7-Day Audit Trail",
+        "f5": "Community Support"
+      },
+      "growth": {
+        "f0": "Up to 25,000 MAU",
+        "f1": "Kernel-Level PostgreSQL RLS",
+        "f2": "4-Tier AI Agent MCP Approval Gates",
+        "f3": "Enterprise SAML 2.0 / OIDC & SCIM 2.0",
+        "f4": "90-Day On-Chain Merkle Audit Anchor",
+        "f5": "Priority Engineering Support"
+      },
+      "enterprise": {
+        "f0": "Unlimited MAU & Tenant Isolation",
+        "f1": "Dedicated VPC & BYOK Encryption",
+        "f2": "Edge NFC DESFire EV3 & Apple Wallet Badges",
+        "f3": "Global T4 Kill-Switch & Custom Policy Graph",
+        "f4": "99.99% Uptime SLA & Signed SOC 2 Exports",
+        "f5": "Dedicated Solutions Architect"
+      }
+    },
+    "pricingScreen": {
+      "seoTitle": "Pricing - Serafort",
+      "seoDescription": "Predictable zero-trust identity pricing for Serafort: Developer, Growth, and Enterprise tiers.",
+      "badge": "Transparent Zero-Trust Pricing",
+      "subtitle": "Start free with PostgreSQL RLS and Passkeys; scale to multi-region AI Agent governance and Edge NFC physical access.",
+      "billingCycleLabel": "Billing cycle",
+      "monthly": "Monthly",
+      "monthlyAria": "Monthly billing",
+      "annual": "Annual",
+      "annualAria": "Annual billing",
+      "save20": "Save 20%",
+      "billedAnnually": "Billed annually · Save 20%",
+      "faqTitle": "Pricing & Licensing FAQ",
+      "faqSubtitle": "Answers on tenant isolation, annual discounts, and enterprise VPC migrations.",
+      "faqs": {
+        "f0": {
+          "q": "What's included in the Developer tier?",
+          "a": "The Developer tier is free forever for up to 1,000 MAU and includes FIDO2 / WebAuthn Passkeys, PostgreSQL RLS tenant isolation, 2 active MCP Agent policies, and a 7-day audit trail."
+        },
+        "f1": {
+          "q": "How do annual billing discounts work?",
+          "a": "Switching to annual billing saves 20% on Growth ($119/month billed annually instead of $149/month). Any remaining credit from a monthly cycle is prorated automatically."
+        },
+        "f2": {
+          "q": "Can we start on Growth and move to an Enterprise VPC later?",
+          "a": "Yes. Your PostgreSQL RLS policies, Passkey credentials, SCIM connectors, and MCP Agent governance rules migrate cleanly to a dedicated VPC with zero credential re-enrollment."
+        },
+        "f3": {
+          "q": "How are T3 Privileged MCP approval gates billed?",
+          "a": "All 4-Tier MCP approval gates are included in Growth and Enterprise plans with no per-signature surcharge. You only scale when your human MAU or dedicated infrastructure needs grow."
+        }
+      }
+    },
+    "featuresScreen": {
+      "seoTitle": "Security Matrix - Serafort",
+      "seoDescription": "Compare Serafort capabilities across Developer, Growth, and Enterprise tiers.",
+      "badge": "Security & Architecture Matrix",
+      "title": "Compare every zero-trust capability.",
+      "subtitle": "Every tier runs on the same cryptographic policy graph—upgrade seamlessly from shared RLS pools to dedicated VPCs and physical Edge NFC.",
+      "viewPricing": "View Pricing",
+      "jumpNavLabel": "Jump to capability section",
+      "faqTitle": "Architecture & Security FAQ",
+      "faqSubtitle": "How Serafort enforces isolation across data, AI agents, and physical space.",
+      "matrix": {
+        "ariaLabel": "Serafort security capability comparison matrix",
+        "capability": "Capability",
+        "included": "Included",
+        "notIncluded": "Not included"
+      },
+      "categories": {
+        "rls": { "title": "Data Isolation & PostgreSQL RLS", "short": "PostgreSQL RLS" },
+        "mcp": { "title": "AI Agent Governance (4-Tier MCP)", "short": "MCP Agent Gates" },
+        "identity": { "title": "Human Identity, Passkeys & SSO", "short": "Passkeys & SSO" },
+        "audit": { "title": "Cryptographic Audit & Compliance", "short": "Audit & Compliance" },
+        "physical": { "title": "Physical Access & Edge NFC", "short": "Edge NFC" }
+      },
+      "rows": {
+        "rls_kernel": "Kernel-Level PostgreSQL RLS",
+        "rls_claims": "Verified Tenant & Agent Claims Injection",
+        "rls_byok": "Bring Your Own Encryption Key (BYOK)",
+        "rls_replication": "Multi-Region Active-Active Replication",
+        "mcp_policies": "Active MCP Agent Policies",
+        "mcp_t1_t2": "T1 Read-Only & T2 Scoped Write Rate Limits",
+        "mcp_t3": "T3 Privileged Passkey Approval Gates",
+        "mcp_t4": "T4 Global Kill-Switch & Custom Policy Graph",
+        "id_mau": "Monthly Active Users (MAU)",
+        "id_fido2": "FIDO2 / WebAuthn Hardware Passkeys",
+        "id_sso": "SAML 2.0 / OIDC Enterprise SSO",
+        "id_scim": "SCIM 2.0 Directory Provisioning",
+        "audit_retention": "Audit Log Retention",
+        "audit_merkle": "On-Chain Merkle Root Anchoring (60s)",
+        "audit_soc2": "Signed SOC 2 Type II & HIPAA Reports",
+        "phys_sync": "Edge NFC Door Controller Sync",
+        "phys_badges": "DESFire EV3 & Apple Wallet Badges",
+        "phys_sla": "Uptime SLA & Dedicated Architect"
+      },
+      "faqs": {
+        "f0": {
+          "q": "How does Kernel-Level PostgreSQL RLS prevent cross-tenant leaks?",
+          "a": "Serafort injects cryptographically verified tenant and agent claims directly into each Postgres connection pool transaction via session settings. Even if an application query omits a WHERE clause, the database kernel enforces isolation."
+        },
+        "f1": {
+          "q": "What happens if a T3 MCP Agent tool call times out?",
+          "a": "Every privileged MCP approval request carries a short TTL. If no human completes the WebAuthn Passkey assertion before expiration, the gate fails closed and seals the timeout event into the audit chain."
+        },
+        "f2": {
+          "q": "Are Edge NFC badges tied to the same IAM policy graph?",
+          "a": "Yes. DESFire EV3 and Apple Wallet credentials share the same identity graph as your human SSO sessions and AI agents, so revoking a user or role disables physical vault access immediately."
+        },
+        "f3": {
+          "q": "Can we export tamper-evident audit proofs for external auditors?",
+          "a": "Growth and Enterprise plans anchor Merkle roots every 60 seconds. Enterprise customers can export signed SOC 2 Type II and HIPAA evidence bundles directly from the control plane."
+        }
+      }
+    },
+    "aboutScreen": {
+      "seoTitle": "About - Serafort",
+      "seoDescription": "Learn how Serafort unifies human, AI agent, and physical access inside one cryptographic control plane.",
+      "badge": "About Serafort",
+      "title": "One Cryptographic Graph for Every Identity.",
+      "subtitle": "We build zero-trust infrastructure that unifies human Passkeys, autonomous AI agent MCP governance, and physical NFC access control.",
+      "missionTitle": "Our Mission",
+      "missionP1": "Modern organizations no longer secure only human logins. Autonomous AI agents invoke privileged tools via MCP, services share multi-tenant databases, and teams move through physical vaults and offices.",
+      "missionP2": "Serafort replaces fragmented IAM silos with one deterministic control plane backed by kernel-level PostgreSQL Row-Level Security, hardware-bound WebAuthn assertions, and tamper-evident Merkle audit anchors.",
+      "principlesTitle": "Engineering Principles",
+      "principlesSubtitle": "Every primitive in the platform follows three non-negotiable guarantees.",
+      "teamTitle": "Security Leadership",
+      "teamSubtitle": "Cryptographers, database engineers, and hardware security specialists building the Serafort control plane.",
+      "telemetry": {
+        "t0": { "label": "Median RLS Enforcement", "detail": "Kernel-level Postgres claim injection" },
+        "t1": { "label": "MCP Agent Control Plane", "detail": "Read, scoped write, passkey gate, kill-switch" },
+        "t2": { "label": "Merkle Audit Anchor", "detail": "Tamper-evident on-chain sealing cadence" },
+        "t3": { "label": "Edge NFC Tap Latency", "detail": "DESFire EV3 & Apple Wallet sync" }
+      },
+      "pillars": {
+        "isolation": {
+          "title": "Kernel-First Isolation",
+          "description": "Tenant boundaries are enforced inside PostgreSQL RLS rather than fragile middleware conditionals, eliminating entire classes of cross-tenant exposure."
+        },
+        "cryptography": {
+          "title": "Hardware-Bound Proof",
+          "description": "Every human sign-in and privileged Tier 3 AI agent action requires phishing-resistant FIDO2 / WebAuthn signatures backed by tamper-evident audit roots."
+        },
+        "physical": {
+          "title": "Unified Physical Edge",
+          "description": "Bring server rooms, labs, and offices onto the exact same authorization graph as your cloud APIs using DESFire EV3 and Apple Wallet NFC badges."
+        }
+      },
+      "team": {
+        "m0": { "role": "Founder & Chief Architect", "focus": "Identity planes & PostgreSQL RLS" },
+        "m1": { "role": "VP of Cryptography", "focus": "WebAuthn, FIDO2 & Merkle anchoring" },
+        "m2": { "role": "Head of Agent Governance", "focus": "4-Tier MCP protocols & policy graphs" },
+        "m3": { "role": "Director of Edge Security", "focus": "DESFire EV3 & physical NFC access" }
+      }
+    },
+    "contactScreen": {
+      "seoTitle": "Contact - Serafort",
+      "seoDescription": "Contact Serafort sales, security, SOC 2 compliance, and solutions engineering teams.",
+      "badge": "Contact & Enterprise Sales",
+      "title": "Get in Touch",
+      "subtitle": "Reach our solutions engineering, security compliance, or enterprise sales teams. Every inquiry is routed directly to the right specialist within one business day.",
+      "formHeading": "Send us a Message",
+      "topicGroupLabel": "Inquiry topic",
+      "submitting": "Sending Inquiry...",
+      "submit": "Send Message",
+      "slaNote": "Response < 1 business day · TLS 1.3",
+      "topics": {
+        "sales": {
+          "label": "Enterprise Sales & Demo",
+          "defaultSubject": "Enterprise VPC & Demo Inquiry",
+          "guidance": "Discuss dedicated VPC sizing, Edge NFC hardware rollouts, and 99.99% SLA contracts with our solutions engineers."
+        },
+        "soc2": {
+          "label": "SOC 2 Type II Report",
+          "defaultSubject": "SOC 2 Type II Audit Report Request",
+          "guidance": "Request our latest SOC 2 Type II report under mutual NDA. Provide your work email and organization to receive a signed download link.",
+          "badge": "Mutual NDA"
+        },
+        "security": {
+          "label": "Security & DPA",
+          "defaultSubject": "Security & Compliance Inquiry",
+          "guidance": "Questions about kernel-level PostgreSQL RLS isolation, penetration test summaries, or executing a custom GDPR Art. 28 DPA."
+        },
+        "support": {
+          "label": "Technical Support",
+          "defaultSubject": "Technical Support Request",
+          "guidance": "Need help configuring Passkeys, SAML 2.0 / SCIM 2.0 connectors, or 4-Tier MCP approval gates? Share your tenant slug if available."
+        }
+      },
+      "fields": {
+        "fullName": "Full Name",
+        "fullNamePlaceholder": "e.g. Alex Morgan",
+        "email": "Work Email",
+        "emailPlaceholder": "e.g. alex@company.com",
+        "organization": "Organization / Company",
+        "organizationPlaceholder": "e.g. Acme Corp",
+        "subject": "Subject",
+        "subjectPlaceholder": "e.g. Enterprise VPC / Edge NFC Inquiry",
+        "message": "Message",
+        "messagePlaceholder": "Tell us about your team, identity providers, and requirements...",
+        "messagePlaceholderSoc2": "Share any vendor questionnaire deadlines or specific compliance scope..."
+      },
+      "errors": {
+        "fullNameRequired": "Full name is required.",
+        "emailRequired": "Work email is required.",
+        "emailInvalid": "Please enter a valid email address.",
+        "subjectRequired": "Subject is required.",
+        "messageRequired": "Message is required.",
+        "requiredSummary": "Please fill in all required fields.",
+        "submitFailed": "Failed to submit message. Please try again.",
+        "submitError": "An error occurred while submitting."
+      },
+      "success": {
+        "title": "Inquiry Received",
+        "body": "Your {{topic}} request has been logged. Our team will respond to {{email}} within 1 business day.",
+        "reset": "Send Another Message"
+      },
+      "sidebar": {
+        "sales": {
+          "title": "Enterprise Sales & Support",
+          "slaBadge": "< 1 day SLA",
+          "description": "Custom VPC sizing, SLA quotes, and onboarding support."
+        },
+        "security": {
+          "title": "Security & SOC 2 Compliance",
+          "description": "Responsible disclosure, penetration test summaries, and mutual NDA reports.",
+          "requestSoc2": "Request SOC 2 Report"
+        },
+        "resources": {
+          "title": "Resources & Legal",
+          "matrix": "Security & Architecture Matrix",
+          "pricing": "Pricing & Tier Limits",
+          "dpa": "Data Processing Addendum (DPA)"
+        },
+        "assurance": {
+          "rls": "PostgreSQL RLS",
+          "gdpr": "GDPR Art. 28 DPA"
+        }
+      }
+    },
+    "privacyScreen": {
+      "seoTitle": "Privacy Policy - Serafort",
+      "seoDescription": "Privacy Policy for Serafort Zero-Trust Identity Control Plane.",
+      "introduction": "This Privacy Policy explains how Serafort Inc. collects, protects, isolates, and retains information across our human identity, AI agent MCP governance, and Edge NFC physical access control plane.",
+      "contactHeading": "Questions about data protection or GDPR/CCPA requests?",
+      "c1": {
+        "title": "1. Information We Collect",
+        "p0": "Serafort processes only the minimum identity and telemetry data required to enforce zero-trust authentication, authorization, and physical access policies.",
+        "b0": {
+          "label": "Account & Organization Metadata",
+          "text": "Name, work email address, organization slug, and role assignments provided during workspace setup or SCIM 2.0 provisioning."
+        },
+        "b1": {
+          "label": "Cryptographic Credential Material",
+          "text": "FIDO2 / WebAuthn public keys, authenticator attestation metadata, and Edge NFC DESFire EV3 badge identifiers. Private keys never leave your hardware device."
+        },
+        "b2": {
+          "label": "Audit & Telemetry Events",
+          "text": "Timestamped authentication attempts, MCP agent approval gate decisions, IP addresses, and PostgreSQL RLS claim binding events used to maintain tamper-evident audit chains."
+        }
+      },
+      "c2": {
+        "title": "2. Kernel-Level Tenant Isolation",
+        "p0": "All tenant data stored inside Serafort is isolated using kernel-level PostgreSQL Row-Level Security (RLS). Every database session binds verified organization claims prior to query execution, preventing cross-tenant disclosure even in the event of an application fault."
+      },
+      "c3": {
+        "title": "3. How We Use Information",
+        "p0": "We use collected data strictly to operate the Serafort control plane, verify human and AI agent identity assertions, generate compliance audit proofs, and notify workspace administrators of security-relevant events.",
+        "p1": "Serafort does not sell personal data or share tenant audit logs with third-party advertisers."
+      },
+      "c4": {
+        "title": "4. Audit Anchoring & Retention",
+        "p0": "Audit retention matches your subscribed tier: 7 days on Developer, 90 days on Growth, and up to 7 years with signed exports on Enterprise. Merkle roots anchored externally contain only cryptographic hashes—never raw user PII."
+      },
+      "c5": {
+        "title": "5. Your Privacy Rights (GDPR & CCPA)",
+        "p0": "Authorized users and workspace administrators may request access, correction, export, or deletion of personal data from account privacy controls or by contacting our privacy team."
+      },
+      "c6": {
+        "title": "6. Policy Updates",
+        "p0": "We review this Privacy Policy periodically as platform capabilities evolve. Material updates will be communicated to workspace administrators and reflected by the Last Updated date above."
+      }
+    },
+    "termsScreen": {
+      "seoTitle": "Terms of Service - Serafort",
+      "seoDescription": "Terms of Service for Serafort Zero-Trust Identity Control Plane.",
+      "introduction": "These Terms of Service govern your access to and use of the Serafort multi-tenant identity, AI agent governance, and physical access control plane.",
+      "contactHeading": "Questions about Enterprise MSAs or these terms?",
+      "c1": {
+        "title": "1. Accounts & Passkey Security",
+        "p0": "To access the Serafort control plane, you must create a workspace account and safeguard registered authentication factors, including FIDO2 / WebAuthn Passkeys, SSO connections, and API credentials.",
+        "p1": "Workspace administrators are responsible for promptly revoking credentials and physical NFC badges for departing personnel."
+      },
+      "c2": {
+        "title": "2. Tenant Boundaries & Acceptable Use",
+        "p0": "You may use Serafort solely for lawful identity management, authorization enforcement, and physical access governance. Attempting to probe, circumvent, or degrade PostgreSQL RLS tenant isolation or another customer workspace is strictly prohibited."
+      },
+      "c3": {
+        "title": "3. AI Agent Governance (MCP Gates)",
+        "p0": "When configuring 4-Tier MCP Agent policies, your organization remains responsible for defining appropriate approval thresholds, privileged tool scopes, and human-in-the-loop Passkey requirements."
+      },
+      "c4": {
+        "title": "4. Service Tiers, Billing & SLA",
+        "p0": "Subscription terms align with the selected tier (Developer, Growth, or Enterprise). Annual billing discounts are applied at checkout and prorated upon plan upgrades. Enterprise uptime SLAs (99.99%) are governed by your executed Master Services Agreement."
+      },
+      "c5": {
+        "title": "5. Intellectual Property",
+        "p0": "All platform software, cryptographic policy engines, design tokens, documentation, and trademarks remain the exclusive property of Serafort Inc. and its licensors. Customer data and audit exports remain your property."
+      },
+      "c6": {
+        "title": "6. Termination & Liability",
+        "p0": "Either party may terminate a subscription in accordance with the applicable billing cycle or Enterprise agreement. To the maximum extent permitted by law, neither party is liable for indirect, incidental, special, or consequential damages."
+      },
+      "c7": {
+        "title": "7. Updates to These Terms",
+        "p0": "We may update these Terms of Service to reflect new capabilities or regulatory obligations. Continued use of the control plane after changes take effect constitutes acceptance of the revised terms."
+      }
+    },
+    "dpaScreen": {
+      "seoTitle": "Data Processing Addendum - Serafort",
+      "seoDescription": "GDPR Article 28 Data Processing Addendum for Serafort Zero-Trust Identity Control Plane.",
+      "badge": "GDPR Article 28 · Data Protection",
+      "title": "Data Processing Addendum (DPA)",
+      "introduction": "This Data Processing Addendum outlines how Serafort Inc. safeguards, isolates, and processes personal data on behalf of enterprise customers under GDPR, UK GDPR, and CCPA.",
+      "contactHeading": "Need a countersigned DPA or sub-processor list?",
+      "c1": {
+        "title": "1. Scope & Processing Roles",
+        "p0": "This Data Processing Addendum (\"DPA\") forms part of the Master Services Agreement or Terms of Service between you (\"Customer\" or \"Controller\") and Serafort Inc. (\"Serafort\" or \"Processor\") pursuant to Article 28 of the GDPR and equivalent data protection laws.",
+        "p1": "Serafort processes personal data solely on documented instructions from the Customer to provide human authentication, AI agent MCP governance, and Edge NFC physical access control services."
+      },
+      "c2": {
+        "title": "2. Kernel-Level PostgreSQL RLS Isolation & Security Measures",
+        "p0": "Serafort implements technical and organizational safeguards aligned with SOC 2 Type II and ISO 27001 controls to protect Customer data against unauthorized access, alteration, or disclosure.",
+        "b0": {
+          "label": "Tenant Isolation",
+          "text": "Verified tenant and agent claims are bound directly inside PostgreSQL Row-Level Security (RLS) policies prior to every transaction."
+        },
+        "b1": {
+          "label": "Encryption in Transit & at Rest",
+          "text": "All control-plane communications require TLS 1.3; stored credentials, directory metadata, and audit archives are encrypted at rest with AES-256-GCM (BYOK supported on Enterprise VPC)."
+        },
+        "b2": {
+          "label": "Tamper-Evident Auditability",
+          "text": "Security-relevant events are chained and sealed into Merkle root anchors every 60 seconds without exposing raw PII."
+        }
+      },
+      "c3": {
+        "title": "3. Authorized Sub-Processors & Regional Residency",
+        "p0": "Customer grants general authorization for Serafort to engage vetted infrastructure sub-processors bound by written data protection obligations no less protective than this DPA.",
+        "p1": "Enterprise customers may pin primary data residency to dedicated US or EU VPC regions and receive advance written notice prior to sub-processor additions."
+      },
+      "c4": {
+        "title": "4. International Transfers & Standard Contractual Clauses (SCCs)",
+        "p0": "Where personal data is transferred outside the EEA, UK, or Switzerland to a jurisdiction without an adequacy decision, the parties rely on the European Commission Standard Contractual Clauses (Module Two: Controller-to-Processor) and UK International Data Transfer Addendum."
+      },
+      "c5": {
+        "title": "5. Security Incident & Breach Notification (24-Hour SLA)",
+        "p0": "Upon confirming a personal data breach affecting Customer data, Serafort will notify designated security contacts without undue delay and within 24 hours, supplying known scope, affected systems, containment actions, and remediation steps."
+      },
+      "c6": {
+        "title": "6. Data Subject Rights, Deletion & Return",
+        "p0": "Serafort provides self-service workspace tools and APIs to assist Customers in fulfilling GDPR/CCPA access, rectification, portability, and erasure requests. Upon termination of services, Customer data is exported on request and permanently purged according to the subscribed retention window."
+      },
+      "c7": {
+        "title": "7. Audit Rights & SOC 2 Type II Verification",
+        "p0": "Serafort undergoes annual independent SOC 2 Type II audits and penetration tests. Customers may request the latest audit report and executive summaries under mutual NDA through our Contact Security form or by emailing our privacy team."
+      }
+    },
+    "widgets": {
+      "heroBanner": { "title": "Identity Plane Hero & MCP Gate" },
+      "features": { "title": "Zero-Trust Bento Capabilities" },
+      "pricingTeaser": { "title": "Zero-Trust Pricing Tiers" },
+      "about": { "title": "About the Control Plane" },
+      "stats": { "title": "Control Plane Telemetry" },
+      "cta": { "title": "Call to Action" }
+    }
   },
   "navigation": {
+    "primary": "Primary",
     "home": "Home",
     "chronosMycelium": "Chronos Mycelium",
-    "features": "Feature Comparison",
+    "features": "Features",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
-    "contact": "Contact Us",
-    "about": "About Us",
+    "contact": "Contact",
+    "about": "About",
     "pricing": "Pricing",
+    "signIn": "Sign In",
+    "getStarted": "Get Started",
+    "dashboard": "Dashboard",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
     "shortcuts": "Shortcuts",
     "addShortcut": "Add Shortcut",
     "notifications": "Notifications",
@@ -58,7 +596,8 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System",
-    "switchMode": "Switch theme mode - currently"
+    "switchMode": "Switch theme mode - currently",
+    "themeBuilder": "Theme Builder"
   },
   "language": {
     "selectLanguage": "Select Language",
@@ -71,6 +610,25 @@
     "by": "by",
     "license": "License",
     "documentation": "Documentation",
-    "support": "Support"
+    "support": "Support",
+    "tagline": "Identity & Zero-Trust Control Plane for Humans, AI Agents, and Physical Access.",
+    "copyright": "© {{year}} {{name}} Inc. All rights reserved.",
+    "columns": {
+      "product": "Product",
+      "company": "Company",
+      "legal": "Legal"
+    },
+    "links": {
+      "postgresRls": "PostgreSQL RLS",
+      "mcpAgentGates": "MCP Agent Gates",
+      "passkeysSso": "Passkeys & SSO",
+      "pricing": "Pricing",
+      "about": "About Serafort",
+      "contactSales": "Contact Sales",
+      "trustSecurity": "Trust & Security",
+      "systemStatus": "System Status",
+      "dpa": "Data Processing Addendum",
+      "soc2": "SOC 2 Report"
+    }
   }
 }

@@ -12,6 +12,7 @@ import {
   IconButton,
   alpha,
   useTheme,
+  type Theme,
   Avatar,
   Breadcrumbs,
   FormControl,
@@ -28,6 +29,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
+  Chip,
 } from '@mui/material'
 import Edit from '@mui/icons-material/Edit'
 import ContentCopy from '@mui/icons-material/ContentCopy'
@@ -43,9 +45,11 @@ import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'react-toastify'
-import { Path, useOIDCClient, useUpdateOIDCClient, useRotateClientSecret } from '@auth'
-import { buildLayoutSurfaceEffect } from '@cap/layout'
-import { getTenantThemeEffects } from '@cap/theme'
+import { useOIDCClient, useUpdateOIDCClient, useRotateClientSecret } from '../../hooks/useOidcCompliance'
+import { Path } from '../../../../routes/path'
+import { buildLayoutSurfaceEffect } from '@serafort/layout'
+import { getTenantThemeEffects } from '@serafort/theme'
+import { errorMessage } from '../../utils/errorMessage'
 
 const updateOidcSchema = z.object({
   name: z.string().min(3, 'Client Name must be at least 3 characters').max(50),
@@ -90,11 +94,11 @@ export default function OIDCClientEdit() {
 
   useEffect(() => {
     if (clientResponse?.data) {
-      const client = clientResponse.data as any
-      setValue('name', client.client_name || client.name || '')
-      setValue('redirectUris', (client.redirect_uris || client.redirectUris || []).join('\\n'))
-      setValue('grantTypes', client.grant_types || client.grantTypes || [])
-      setValue('responseTypes', client.response_types || client.responseTypes || [])
+      const client = clientResponse.data
+      setValue('name', client.client_name || '')
+      setValue('redirectUris', (client.redirect_uris || []).join('\n'))
+      setValue('grantTypes', client.grant_types || [])
+      setValue('responseTypes', client.response_types || [])
       setValue('description', client.description || '')
     }
   }, [clientResponse, setValue])
@@ -119,8 +123,8 @@ export default function OIDCClientEdit() {
           toast.success(t('auth.sso.client_updated', 'OIDC Client updated successfully'))
           navigate(Path.identity.oidcConfigBrowser)
         },
-        onError: (err: any) => {
-          toast.error(err.message || t('common.error', 'An error occurred'))
+        onError: (err: unknown) => {
+          toast.error(errorMessage(err, t('auth.common.error', 'An error occurred')))
         },
       },
     )
@@ -131,12 +135,12 @@ export default function OIDCClientEdit() {
     rotateMutation.mutate(id, {
       onSuccess: (res) => {
         setRotateDialogOpen(false)
-        setNewSecret(res.data.client_secret)
+        setNewSecret(res.data.client_secret || res.data.clientSecret || '')
         toast.success(t('auth.sso.secret_rotated', 'Client secret rotated successfully'))
       },
-      onError: (err: any) => {
+      onError: (err: unknown) => {
         setRotateDialogOpen(false)
-        toast.error(err.message || t('common.error', 'Failed to rotate secret'))
+        toast.error(errorMessage(err, t('auth.common.error', 'Failed to rotate secret')))
       },
     })
   }
@@ -144,7 +148,7 @@ export default function OIDCClientEdit() {
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text)
     toast.success(
-      t('common.copied_item', { item: label, defaultValue: `${label} copied to clipboard` }),
+      t('auth.common.copied_item', { item: label, defaultValue: `${label} copied to clipboard` }),
     )
   }
 
@@ -160,7 +164,7 @@ export default function OIDCClientEdit() {
     return (
       <Container maxWidth='md' sx={{ py: 10 }}>
         <Alert severity='error'>
-          <AlertTitle>{t('common.error', 'Error')}</AlertTitle>
+          <AlertTitle>{t('auth.common.error', 'Error')}</AlertTitle>
           {t('auth.sso.client_load_error', 'Failed to load client details.')}
         </Alert>
         <Button
@@ -169,7 +173,7 @@ export default function OIDCClientEdit() {
           startIcon={<ArrowBack />}
           sx={{ mt: 3 }}
         >
-          {t('common.back_to_list', 'Back to OIDC Clients')}
+          {t('auth.common.back_to_list', 'Back to OIDC Clients')}
         </Button>
       </Container>
     )
@@ -193,18 +197,19 @@ export default function OIDCClientEdit() {
           startIcon={<ArrowBack />}
           sx={{
             mb: 2,
+            minHeight: 44,
             color: 'text.secondary',
             '&:hover': { color: 'primary.main', bgcolor: 'transparent' },
           }}
         >
-          {t('common.back_to_list', 'Back to OIDC Clients')}
+          {t('auth.common.back_to_list', 'Back to OIDC Clients')}
         </Button>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Avatar
             sx={{
               width: 64,
               height: 64,
-              borderRadius: '20px',
+              borderRadius: 'var(--sf-radius-lg, 24px)',
               bgcolor: 'primary.main',
               boxShadow: (theme) => `0 12px 24px ${alpha(theme.palette.primary.main, 0.2)}`,
             }}
@@ -212,7 +217,7 @@ export default function OIDCClientEdit() {
             <Edit sx={{ fontSize: '2rem' }} />
           </Avatar>
           <Box>
-            <Typography variant='h4' sx={{ fontWeight: 900, letterSpacing: '-0.027em' }}>
+            <Typography variant='h4' sx={{ fontWeight: 800, letterSpacing: '-0.027em' }}>
               {t('auth.sso.edit_oidc_client', 'Edit Client Details')}
             </Typography>
             <Breadcrumbs separator={<ChevronRight sx={{ fontSize: 12, color: 'text.disabled' }} />}>
@@ -230,10 +235,10 @@ export default function OIDCClientEdit() {
       {/* Secret Rotation Alert (if rotated) */}
       {newSecret && (
         <Card
-          sx={(theme: any) => ({
+          sx={(theme: Theme) => ({
             p: 4,
             mb: 4,
-            borderRadius: 4,
+            borderRadius: 'var(--sf-radius-lg, 16px)',
             border: '1px solid ' + theme.palette.warning.main,
             ...buildLayoutSurfaceEffect(getTenantThemeEffects(theme), theme),
           })}
@@ -265,7 +270,7 @@ export default function OIDCClientEdit() {
                   color: 'error.main',
                   bgcolor: alpha(theme.palette.error.main, 0.1),
                   p: 1.5,
-                  borderRadius: 2,
+                  borderRadius: 'var(--sf-radius-md, 8px)',
                   border: '1px solid',
                   borderColor: alpha(theme.palette.error.main, 0.3),
                   flexGrow: 1,
@@ -276,8 +281,15 @@ export default function OIDCClientEdit() {
               </Typography>
               <Tooltip title='Copy Secret'>
                 <IconButton
+                  aria-label='Copy Secret'
                   onClick={() => handleCopy(newSecret, 'Client Secret')}
-                  sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }}
+                  sx={{
+                    minWidth: 44,
+                    minHeight: 44,
+                    bgcolor: 'background.paper',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                  }}
                 >
                   <ContentCopy />
                 </IconButton>
@@ -288,8 +300,8 @@ export default function OIDCClientEdit() {
       )}
 
       <Card
-        sx={(theme: any) => ({
-          borderRadius: 4,
+        sx={(theme: Theme) => ({
+          borderRadius: 'var(--sf-radius-lg, 16px)',
           mb: 4,
           border: '1px solid ' + theme.palette.divider,
           ...buildLayoutSurfaceEffect(getTenantThemeEffects(theme), theme),
@@ -302,7 +314,7 @@ export default function OIDCClientEdit() {
               mb: 4,
               p: 2,
               bgcolor: alpha(theme.palette.primary.main, 0.02),
-              borderRadius: 2,
+              borderRadius: 'var(--sf-radius-md, 8px)',
               border: '1px solid',
               borderColor: alpha(theme.palette.primary.main, 0.1),
             }}
@@ -319,18 +331,19 @@ export default function OIDCClientEdit() {
                   color: 'text.primary',
                 }}
               >
-                {(clientResponse.data as any).client_id || (clientResponse.data as any).clientId}
+                {clientResponse.data.client_id}
               </Typography>
               <Tooltip title='Copy Client ID'>
                 <IconButton
                   size='small'
+                  aria-label='Copy Client ID'
                   onClick={() =>
                     handleCopy(
-                      (clientResponse.data as any).client_id ||
-                        (clientResponse.data as any).clientId,
+                      clientResponse.data.client_id || clientResponse.data.clientId || '',
                       'Client ID',
                     )
                   }
+                  sx={{ minWidth: 44, minHeight: 44 }}
                 >
                   <ContentCopy fontSize='small' />
                 </IconButton>
@@ -364,7 +377,7 @@ export default function OIDCClientEdit() {
             render={({ field }) => (
               <TextField
                 {...field}
-                label={t('common.description', 'Description')}
+                label={t('auth.common.description', 'Description')}
                 fullWidth
                 multiline
                 rows={2}
@@ -414,13 +427,49 @@ export default function OIDCClientEdit() {
               render={({ field }) => (
                 <FormControl fullWidth error={!!errors.grantTypes}>
                   <InputLabel>{t('auth.sso.grant_types', 'Grant Types')}</InputLabel>
-                  <Select {...field} multiple label={t('auth.sso.grant_types', 'Grant Types')}>
-                    <MenuItem value='authorization_code'>Authorization Code (Standard)</MenuItem>
-                    <MenuItem value='client_credentials'>
-                      Client Credentials (Machine to Machine)
+                  <Select
+                    {...field}
+                    multiple
+                    label={t('auth.sso.grant_types', 'Grant Types')}
+                    renderValue={(selected) => (
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {(selected as string[]).map((val) => {
+                          const labels: Record<string, string> = {
+                            authorization_code: 'Auth Code',
+                            client_credentials: 'M2M',
+                            implicit: 'Implicit',
+                            refresh_token: 'Refresh Token',
+                          }
+                          return (
+                            <Chip
+                              key={val}
+                              label={labels[val] || val}
+                              size='small'
+                              sx={{
+                                borderRadius: 'var(--sf-radius-xs, 4px)',
+                                fontWeight: 700,
+                                fontSize: '0.75rem',
+                                bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                color: 'primary.main',
+                              }}
+                            />
+                          )
+                        })}
+                      </Box>
+                    )}
+                  >
+                    <MenuItem value='authorization_code'>
+                      {t('auth.sso.grant_option_authorization_code', 'Authorization Code (Standard)')}
                     </MenuItem>
-                    <MenuItem value='implicit'>Implicit (Legacy)</MenuItem>
-                    <MenuItem value='refresh_token'>Refresh Token</MenuItem>
+                    <MenuItem value='client_credentials'>
+                      {t('auth.sso.grant_option_client_credentials', 'Client Credentials (Machine to Machine)')}
+                    </MenuItem>
+                    <MenuItem value='implicit'>
+                      {t('auth.sso.grant_option_implicit', 'Implicit (Legacy)')}
+                    </MenuItem>
+                    <MenuItem value='refresh_token'>
+                      {t('auth.sso.grant_option_refresh_token', 'Refresh Token')}
+                    </MenuItem>
                   </Select>
                   <FormHelperText>{errors.grantTypes?.message}</FormHelperText>
                 </FormControl>
@@ -437,6 +486,24 @@ export default function OIDCClientEdit() {
                     {...field}
                     multiple
                     label={t('auth.sso.response_types', 'Response Types')}
+                    renderValue={(selected) => (
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {(selected as string[]).map((val) => (
+                          <Chip
+                            key={val}
+                            label={val.toUpperCase()}
+                            size='small'
+                            sx={{
+                              borderRadius: 'var(--sf-radius-xs, 4px)',
+                              fontWeight: 700,
+                              fontSize: '0.75rem',
+                              bgcolor: alpha(theme.palette.action.hover, 0.08),
+                              color: 'text.primary',
+                            }}
+                          />
+                        ))}
+                      </Box>
+                    )}
                   >
                     <MenuItem value='code'>Code</MenuItem>
                     <MenuItem value='token'>Token</MenuItem>
@@ -461,10 +528,17 @@ export default function OIDCClientEdit() {
             <Button
               component={RouterLink}
               to={Path.identity.oidcConfigBrowser}
+              variant='outlined'
               color='inherit'
-              sx={{ fontWeight: 600 }}
+              sx={{
+                fontWeight: 700,
+                minHeight: 48,
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                borderColor: 'divider',
+                px: 3,
+              }}
             >
-              {t('common.cancel', 'Cancel')}
+              {t('auth.common.cancel', 'Cancel')}
             </Button>
             <Button
               type='submit'
@@ -473,13 +547,16 @@ export default function OIDCClientEdit() {
               sx={{
                 fontWeight: 700,
                 px: 4,
-                borderRadius: 2,
-                boxShadow: '0 4px 14px 0 rgba(0,118,255,0.39)',
+                minHeight: 48,
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                bgcolor: 'primary.main',
+                boxShadow: (theme) => `0 4px 14px 0 ${alpha(theme.palette.primary.main, 0.39)}`,
+                '&:hover': { bgcolor: 'primary.dark' },
               }}
             >
               {isSubmitting
-                ? t('common.saving', 'Saving...')
-                : t('common.save_changes', 'Save Changes')}
+                ? t('auth.common.saving', 'Saving...')
+                : t('auth.common.save_changes', 'Save Changes')}
             </Button>
           </Box>
         </Box>
@@ -487,8 +564,8 @@ export default function OIDCClientEdit() {
 
       {/* Danger Zone */}
       <Card
-        sx={(theme: any) => ({
-          borderRadius: 4,
+        sx={(theme: Theme) => ({
+          borderRadius: 'var(--sf-radius-lg, 16px)',
           border: '1px solid ' + theme.palette.error.main,
           ...buildLayoutSurfaceEffect(getTenantThemeEffects(theme), theme),
         })}
@@ -526,6 +603,7 @@ export default function OIDCClientEdit() {
               startIcon={<Refresh />}
               onClick={() => setRotateDialogOpen(true)}
               disabled={rotateMutation.isPending}
+              sx={{ minHeight: 44, borderRadius: 'var(--sf-radius-md, 8px)' }}
             >
               {t('auth.sso.rotate_secret', 'Rotate Secret')}
             </Button>
@@ -547,19 +625,24 @@ export default function OIDCClientEdit() {
           </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={() => setRotateDialogOpen(false)} color='inherit'>
-            {t('common.cancel', 'Cancel')}
+          <Button
+            onClick={() => setRotateDialogOpen(false)}
+            color='inherit'
+            sx={{ minHeight: 44, borderRadius: 'var(--sf-radius-md, 8px)' }}
+          >
+            {t('auth.common.cancel', 'Cancel')}
           </Button>
           <Button
             onClick={handleRotateSecret}
             color='error'
             variant='contained'
             disabled={rotateMutation.isPending}
+            sx={{ minHeight: 44, borderRadius: 'var(--sf-radius-md, 8px)' }}
             autoFocus
           >
             {rotateMutation.isPending
-              ? t('common.processing', 'Processing...')
-              : t('common.confirm', 'Confirm')}
+              ? t('auth.common.processing', 'Processing...')
+              : t('auth.common.confirm', 'Confirm')}
           </Button>
         </DialogActions>
       </Dialog>

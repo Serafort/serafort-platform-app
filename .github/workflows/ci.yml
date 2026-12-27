@@ -3,8 +3,8 @@ name: CI
 # Merge gates for the cap monorepo (plan item P0-2 in
 # boilerplate/analysis/production-launch-readiness.md).
 #
-# Every PR and every push to a release branch (main / develop) runs the full
-# matrix below.
+# Every PR and every push to a release branch (main / staging / develop) runs the
+# full matrix below.
 #
 #   Job          Status (2026-08-31)                        Notes
 #   ----------   --------------------------------------    ------------------------
@@ -24,7 +24,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, develop]
+    branches: [main, staging, develop]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -40,6 +40,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-node-pnpm
+      - name: Build workspace packages
+        run: pnpm -r --filter "./packages/**" run build
       - run: pnpm -r run type-check
 
   lint:
@@ -53,19 +55,26 @@ jobs:
         run: pnpm -r run lint
 
   build:
-    name: build (@cap/app)
+    name: build (@serafort/app)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-node-pnpm
-      - run: pnpm --filter @cap/app run build
+      - name: Build workspace packages
+        run: pnpm -r --filter "./packages/**" run build
+      - run: pnpm --filter @serafort/app run build
 
   unit:
     name: unit tests (all packages)
     runs-on: ubuntu-latest
+    env:
+      # Throwaway 32-byte hex key for Vitest (storage.service requires it at runtime).
+      VITE_STORAGE_ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-node-pnpm
+      - name: Build workspace packages
+        run: pnpm -r --filter "./packages/**" run build
       - run: pnpm -r run test
 
   circular:
@@ -162,11 +171,11 @@ jobs:
 
       - name: Install Playwright browsers
         continue-on-error: true
-        run: pnpm --filter @cap/app exec playwright install --with-deps chromium
+        run: pnpm --filter @serafort/app exec playwright install --with-deps chromium
 
       - name: Run E2E suite
         continue-on-error: true # PROMOTE: plan B2
-        run: pnpm --filter @cap/app run test:e2e
+        run: pnpm --filter @serafort/app run test:e2e
 
       - name: Upload Playwright report
         if: always()

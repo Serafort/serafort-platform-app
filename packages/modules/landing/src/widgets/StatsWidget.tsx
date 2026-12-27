@@ -1,45 +1,51 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { Box, Paper, Typography, alpha, useTheme } from '@mui/material'
-import WorkOutlineIcon from '@mui/icons-material/WorkOutline'
-import BusinessIcon from '@mui/icons-material/Business'
+import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
+import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
 import SpeedIcon from '@mui/icons-material/Speed'
+import { brandTypography } from '@serafort/theme'
 
 export const statsList = [
   {
-    number: '10,000+',
-    label: 'Active Job Listings',
-    icon: <WorkOutlineIcon />,
-  },
-  {
-    number: '500+',
-    label: 'Partner Companies',
-    icon: <BusinessIcon />,
-  },
-  {
-    number: '24/7',
-    label: 'Real-Time Monitoring',
+    number: '0.12ms',
+    label: 'Median RLS Policy Evaluation',
     icon: <SpeedIcon />,
+  },
+  {
+    number: '99.99%',
+    label: 'Enterprise Control Plane SLA',
+    icon: <VerifiedUserOutlinedIcon />,
+  },
+  {
+    number: '60s',
+    label: 'On-Chain Audit Anchor Cadence',
+    icon: <ShieldOutlinedIcon />,
   },
 ]
 
 export const StatsWidget: React.FC = () => {
+  const { t } = useTranslation()
   const theme = useTheme()
 
   return (
     <Paper
       elevation={0}
       sx={{
-        p: 5,
+        p: { xs: 3, md: 5 },
         height: '100%',
+        borderRadius: '16px',
         background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.secondary.main} 100%)`,
-        border: 'none',
+        border: 1,
+        borderColor: alpha(theme.palette.primary.main, 0.35),
         position: 'relative',
         overflow: 'hidden',
-        boxShadow: `0 20px 60px ${alpha(theme.palette.primary.main, 0.2)}`,
+        color: theme.palette.primary.contrastText,
       }}
     >
-      {/* Decorative Elements */}
+      {/* Subtle Ambient Rings */}
       <Box
+        aria-hidden='true'
         sx={{
           position: 'absolute',
           top: -50,
@@ -47,10 +53,11 @@ export const StatsWidget: React.FC = () => {
           width: 200,
           height: 200,
           borderRadius: '50%',
-          bgcolor: 'rgba(255,255,255,0.1)',
+          bgcolor: alpha(theme.palette.common.white, 0.08),
         }}
       />
       <Box
+        aria-hidden='true'
         sx={{
           position: 'absolute',
           bottom: -30,
@@ -58,7 +65,7 @@ export const StatsWidget: React.FC = () => {
           width: 150,
           height: 150,
           borderRadius: '50%',
-          bgcolor: 'rgba(255,255,255,0.08)',
+          bgcolor: alpha(theme.palette.common.white, 0.06),
         }}
       />
 
@@ -67,32 +74,28 @@ export const StatsWidget: React.FC = () => {
           variant='h5'
           gutterBottom
           sx={{
+            fontFamily: brandTypography.display.stack,
             fontWeight: 700,
             mb: 4,
-            color: 'white',
+            color: 'common.white',
           }}
         >
-          Platform Statistics
+          {t('landing.statsWidget.title', 'Control Plane Telemetry')}
         </Typography>
 
-        {/* Stat Items */}
         {statsList.map((stat, index) => (
           <Box
-            key={index}
+            key={stat.number}
             sx={{
-              mb: 4,
-              pb: index < 2 ? 4 : 0,
-              borderBottom: index < 2 ? '1px solid rgba(255,255,255,0.2)' : 'none',
+              mb: 3.5,
+              pb: index < statsList.length - 1 ? 3.5 : 0,
+              borderBottom:
+                index < statsList.length - 1
+                  ? `1px solid ${alpha(theme.palette.common.white, 0.2)}`
+                  : 'none',
             }}
           >
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-                mb: 1,
-              }}
-            >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.75 }}>
               <Box
                 sx={{
                   display: 'flex',
@@ -101,8 +104,8 @@ export const StatsWidget: React.FC = () => {
                   width: 36,
                   height: 36,
                   borderRadius: '10px',
-                  bgcolor: 'rgba(255,255,255,0.2)',
-                  color: 'white',
+                  bgcolor: alpha(theme.palette.common.white, 0.16),
+                  color: 'common.white',
                 }}
               >
                 {stat.icon}
@@ -110,23 +113,25 @@ export const StatsWidget: React.FC = () => {
               <Typography
                 variant='h3'
                 sx={{
-                  fontWeight: 800,
+                  fontFamily: brandTypography.display.stack,
+                  fontWeight: 700,
                   letterSpacing: '-1px',
-                  color: 'white',
+                  color: 'common.white',
+                  fontVariantNumeric: 'tabular-nums',
                 }}
               >
                 {stat.number}
               </Typography>
             </Box>
             <Typography
-              variant='body1'
+              variant='body2'
               sx={{
-                opacity: 0.95,
+                opacity: 0.92,
                 fontWeight: 500,
-                color: 'white',
+                color: 'common.white',
               }}
             >
-              {stat.label}
+              {t(`landing.statsWidget.items.${index}.label`, stat.label)}
             </Typography>
           </Box>
         ))}
@@ -134,31 +139,20 @@ export const StatsWidget: React.FC = () => {
         <Box
           sx={{
             mt: 4,
-            p: 3,
-            borderRadius: 2,
-            bgcolor: 'rgba(255,255,255,0.15)',
+            p: 2.5,
+            borderRadius: '12px',
+            bgcolor: alpha(theme.palette.common.white, 0.12),
             backdropFilter: 'blur(10px)',
           }}
         >
-          <Typography
-            variant='body2'
-            sx={{
-              fontWeight: 500,
-              mb: 1,
-              color: 'white',
-            }}
-          >
-            🚀 Updated in real-time
+          <Typography variant='body2' sx={{ fontWeight: 600, mb: 0.5, color: 'common.white' }}>
+            {t('landing.statsWidget.footerTitle', 'Hardware-verified in real time')}
           </Typography>
-          <Typography
-            variant='caption'
-            sx={{
-              opacity: 0.9,
-              color: 'white',
-            }}
-          >
-            Our platform continuously monitors and updates job listings to ensure you never miss an
-            opportunity
+          <Typography variant='caption' sx={{ opacity: 0.9, color: 'common.white' }}>
+            {t(
+              'landing.statsWidget.footerSubtitle',
+              'Every human session, MCP tool call, and NFC door tap is cryptographically verified and anchored.',
+            )}
           </Typography>
         </Box>
       </Box>

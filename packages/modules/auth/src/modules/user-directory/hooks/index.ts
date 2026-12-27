@@ -1,47 +1,10 @@
 export {
-  useProfiles,
-  useProfileById,
-  useProfileActiveStatus,
-  useUploadProfile,
-  useSetActiveProfile,
-  useUpdateResumeProfile,
-  useDeleteProfile,
-} from './useProfileQuery'
-export {
-  useSecurityStatus,
-  useActivityTimeline,
   useGetUser,
-  useUpdateMe,
-  useUpdatePhoto,
-  useUploadAvatar,
-  useDeleteAvatar,
-  useChangeEmail,
-  useRequestEmailChange,
   useResendVerification,
-  useChangePassword,
   useUserProfile,
-  useUpdateProfile,
   useCurrentUserQuery,
-  useDeleteAccount,
-  useActivateAccount,
-  useDeactivateAccount,
-  useSuspendAccount,
-  useUnsuspendAccount,
-  useMfaMethods,
-  useUserPasskeys,
-  useUpdatePasskey,
-  useDeletePasskey,
-  useLinkAccount,
-  useLinkedAccounts,
-  useUnlinkAccount,
-  useUserTokens,
-  useCreateToken,
-  useRevokeToken,
-  useComplianceExport,
-  useUpdatePreferences,
-  useUserPreferences,
-  useEmailChanges,
 } from './useUserQuery'
 
 export * from './useUserDirectoryQuery'
 export * from './useUserDirectoryMutations'
+export * from './useComplianceQuery'

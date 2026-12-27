@@ -11,7 +11,7 @@ import type {
   HybridPlugin,
   ComponentType,
   PluginMetadata,
-} from '@cap/shared-types'
+} from '@serafort/shared-types'
 
 /**
  * Plugin output tracking for services only
@@ -365,3 +365,5 @@ export const isComponentPlugin = (plugin: CAPPlugin): plugin is ComponentPlugin 
 
 export const isRoutePlugin = (plugin: CAPPlugin): plugin is RoutePlugin =>
   plugin.pluginType === 'route'
+
+export type { PlatformPlugin } from '@serafort/shared-types'

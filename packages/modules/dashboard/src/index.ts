@@ -2,32 +2,34 @@ import type {
   CAPModule,
   NavItemConfig,
   SearchItemConfig,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 import { dashboardRouteConfig } from "./routes/routes";
 import { DashboardPath } from "./routes/path";
 import { dashboardDictionaries, registerDictionary } from "./i18n/registry";
-import { registerModuleWidgets } from "@cap/platform-core";
+import { registerModuleWidgets } from "@serafort/platform-core";
 import { DASHBOARD_WIDGET_IDS } from "./widgets";
 
 export { dashboardRouteConfig };
 export { default as DashboardScreen } from "./screens/DashboardScreen";
 
 // Dynamically register all widgets in ./widgets/*.tsx with titleKey `dashboard.widgets.<widgetKey>.title`
-registerModuleWidgets(
-  "dashboard",
-  import.meta.glob("./widgets/*.tsx") as Record<string, () => Promise<any>>,
-  {
-    idMapping: {
-      revenueChart: DASHBOARD_WIDGET_IDS.revenueChart,
-      recentOrders: DASHBOARD_WIDGET_IDS.recentOrders,
-      weather: DASHBOARD_WIDGET_IDS.weather,
-      SplitPaneWidget: DASHBOARD_WIDGET_IDS.splitPane,
-      TabbedCanvasWidget: DASHBOARD_WIDGET_IDS.tabbedCanvas,
-      StatCard: DASHBOARD_WIDGET_IDS.statCard,
-      AiChat: DASHBOARD_WIDGET_IDS.aiChat,
+if (typeof import.meta !== 'undefined' && typeof (import.meta as any).glob === 'function') {
+  registerModuleWidgets(
+    "dashboard",
+    (import.meta as any).glob("./widgets/*.tsx") as Record<string, () => Promise<any>>,
+    {
+      idMapping: {
+        revenueChart: DASHBOARD_WIDGET_IDS.revenueChart,
+        recentOrders: DASHBOARD_WIDGET_IDS.recentOrders,
+        weather: DASHBOARD_WIDGET_IDS.weather,
+        SplitPaneWidget: DASHBOARD_WIDGET_IDS.splitPane,
+        TabbedCanvasWidget: DASHBOARD_WIDGET_IDS.tabbedCanvas,
+        StatCard: DASHBOARD_WIDGET_IDS.statCard,
+        AiChat: DASHBOARD_WIDGET_IDS.aiChat,
+      },
     },
-  },
-);
+  );
+}
 
 // I18n Registry & Dictionaries
 export {
@@ -48,7 +50,12 @@ export const dashboardNavItems: Array<NavItemConfig> = [
     icon: "tabler-dashboard",
     path: DashboardPath.dashboard,
     variant: ["vertical", "horizontal"],
-    order: 10,
+    // Below every section marker's order (all start at 10) so Dashboard is
+    // always the first item processed, landing in its own unlabeled leading
+    // group instead of getting swept into whichever section happens to be
+    // registered first - that group renders as a standalone top-level entry
+    // rather than an option nested inside a dropdown/section.
+    order: 1,
   },
 ];
 

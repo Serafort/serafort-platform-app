@@ -5,7 +5,7 @@ import {
   type UseQueryOptions,
   type UseMutationOptions,
 } from '@tanstack/react-query'
-import type { FetchResponse, HttpError } from '@cap/platform-core'
+import type { FetchResponse, HttpError } from '@serafort/platform-core'
 import oidcService from '../services/oidc.service'
 import type {
   OIDCClient,
@@ -273,6 +273,21 @@ export function useConfirmOidcInteraction(
   })
 }
 
+export function useVerifyMfaInteraction(
+  uid: string | null | undefined,
+  options?: UseMutationOptions<
+    FetchResponse<OIDCRedirectResult>,
+    HttpError,
+    OIDCMfaVerifyDTO,
+    unknown
+  >,
+) {
+  return useMutation({
+    mutationFn: (data: OIDCMfaVerifyDTO) => oidcService.verifyMfaInteraction(uid || '', data),
+    ...options,
+  })
+}
+
 export function useAbortOidcInteraction(
   uid: string | null | undefined,
   options?: UseMutationOptions<FetchResponse<OIDCRedirectResult>, HttpError, void, unknown>,
@@ -289,7 +304,7 @@ export function useAbortOidcInteraction(
 
 export function useOidcUserInfo(
   options?: Omit<
-    UseQueryOptions<FetchResponse<Record<string, any>>, HttpError>,
+    UseQueryOptions<FetchResponse<Record<string, unknown>>, HttpError>,
     'queryKey' | 'queryFn'
   >,
 ) {
@@ -302,7 +317,7 @@ export function useOidcUserInfo(
 }
 
 export function useOidcInfoIntrospect(
-  options?: UseMutationOptions<FetchResponse<Record<string, any>>, HttpError, string, unknown>,
+  options?: UseMutationOptions<FetchResponse<Record<string, unknown>>, HttpError, string, unknown>,
 ) {
   return useMutation({
     mutationFn: (token: string) => oidcService.introspectToken(token),
@@ -324,6 +339,57 @@ export function useOidcEndSession(
 ) {
   return useMutation({
     mutationFn: () => oidcService.endSession(),
+    ...options,
+  })
+}
+
+export function useOidcPar(
+  options?: UseMutationOptions<
+    FetchResponse<{ request_uri: string; expires_in: number }>,
+    HttpError,
+    Record<string, unknown>,
+    unknown
+  >,
+) {
+  return useMutation({
+    mutationFn: (data: Record<string, unknown>) => oidcService.pushedAuthorizationRequest(data),
+    ...options,
+  })
+}
+
+export function useOidcRegisterClient(
+  options?: UseMutationOptions<
+    FetchResponse<Record<string, unknown>>,
+    HttpError,
+    Record<string, unknown>,
+    unknown
+  >,
+) {
+  return useMutation({
+    mutationFn: (data: Record<string, unknown>) => oidcService.registerClientDynamic(data),
+    ...options,
+  })
+}
+
+export function useOidcBackchannelLogout(
+  options?: UseMutationOptions<
+    FetchResponse<{ message?: string }>,
+    HttpError,
+    { logout_token: string },
+    unknown
+  >,
+) {
+  return useMutation({
+    mutationFn: (data: { logout_token: string }) => oidcService.backchannelLogout(data),
+    ...options,
+  })
+}
+
+export function useSamlSso(
+  options?: UseMutationOptions<FetchResponse<Record<string, unknown>>, HttpError, Record<string, unknown>, unknown>,
+) {
+  return useMutation({
+    mutationFn: (data: Record<string, unknown>) => oidcService.samlSso(data),
     ...options,
   })
 }

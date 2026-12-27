@@ -4,7 +4,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { startAuthentication } from '@simplewebauthn/browser'
-import { IStatus, Roles, useAppStore, API_CONFIG, ENDPOINTS } from '@cap/platform-core'
+import { IStatus, useAppStore, API_CONFIG, ENDPOINTS } from '@serafort/platform-core'
 import { useSignin, useSsoDiscovery } from '../../../hooks/useAuthQuery'
 import {
   usePasskeyLogin,
@@ -16,8 +16,9 @@ import { useInterval } from '../../../hooks/useInterval'
 import { LoginRequest } from '../../../types/api.types'
 import { LoginSchema } from '../../../utils/schema'
 import { useActionLock } from '../../../hooks/useActionLock'
-import authService from '../../../services/auth.service'
 import { resolveRedirectPathForUser } from '../../../utils/resolveRedirect'
+import { normalizeAuthUser } from '../../../utils/normalizeAuthUser'
+import { parseAuthRequestError } from '../../../utils/authRequestError'
 
 // [SECURITY] F-09: previously pre-filled from VITE_DEV_LOGIN_EMAIL/PASSWORD.
 // The `import.meta.env.DEV` guard here only compiled out this *usage* in
@@ -80,6 +81,8 @@ export function useSignInFlow() {
   })
 
   const [showPassword, setShowPassword] = useState<boolean>(false)
+  // True while the sign-in service solves a proof-of-work challenge the backend asked for under attack.
+  const [isVerifyingConnection, setIsVerifyingConnection] = useState<boolean>(false)
   const [mode, setMode] = useState<'login' | 'mfa' | 'locked'>('login')
   const [pendingMfaUser, setPendingMfaUser] = useState<PendingMfaUser | null>(null)
   const [mfaCode, setMfaCode] = useState<string>('')
@@ -118,8 +121,14 @@ export function useSignInFlow() {
 
   const loginMutation = useSignin({
     onSuccess: (response: any) => {
-      if (response?.data?.mfa_required) {
-        setPendingMfaUser({ userId: response.data.userId, email: getValues('email') })
+      // /api/v1/auth/login reports the challenge as mfaRequired and puts the id
+      // on the user; the legacy route used mfa_required with a sibling userId.
+      const body = response?.data
+      if (body?.mfaRequired ?? body?.mfa_required) {
+        setPendingMfaUser({
+          userId: body.userId ?? body.user?.id,
+          email: getValues('email'),
+        })
         setMode('mfa')
         setMfaCode('')
         setTimeLeft(60)
@@ -139,30 +148,30 @@ export function useSignInFlow() {
         msg: t('auth.login.login_successful', 'Login successful!'),
       })
 
-      const userData = response?.data?.user || response?.data
-      const userRole = userData?.role as unknown as Roles | undefined
-      const redirectPath = resolveRedirectPathForUser(userRole)
+      // /api/v1/auth/login describes the user with a `roles` array of names and
+      // carries no `role` field. Normalising first derives one, so the redirect
+      // does not silently fall through to the default for every user.
+      const userData = normalizeAuthUser(body?.user ?? body)
+      const redirectPath = resolveRedirectPathForUser(userData?.role)
 
       navigate(redirectPath, { replace: true })
     },
-    onError: async (error: any) => {
-      if (error.response?.status === 423) {
+    onError: (error: unknown) => {
+      const err = parseAuthRequestError(error)
+      if (err.status === 423) {
         setMode('locked')
-        const retryAfterSeconds = parseInt(error.response.headers?.['retry-after'], 10)
-        if (retryAfterSeconds) {
-          setTimeLeft(retryAfterSeconds)
+        if (err.retryAfterSeconds) {
+          setTimeLeft(err.retryAfterSeconds)
         }
         return
       }
 
-      const attemptsRemaining = error.response?.data?.attemptsRemaining
-      if (error.response?.status === 401 && attemptsRemaining !== undefined) {
-        try {
-          await authService.trackFailedLogin({ email: getValues('email') })
-        } catch {
-          // Silent catch for tracking failure
-        }
-
+      const attemptsRemaining = err.attemptsRemaining
+      if (err.status === 401 && attemptsRemaining !== undefined) {
+        // No client-side call to record the attempt: the backend counts failures
+        // inside the sign-in handler itself. The endpoint that used to be called
+        // here was unauthenticated, which let anyone drive another account
+        // towards lockout, and was removed for that reason (backend finding A2).
         setStatus({
           open: true,
           type: 'warning',
@@ -177,8 +186,8 @@ export function useSignInFlow() {
         type: 'error',
         state: 'error',
         msg:
-          error.response?.data?.detail ||
-          error.response?.data?.message ||
+          err.detail ||
+          err.serverMessage ||
           t('auth.login.login_failed', 'Login failed. Please check your credentials.'),
       })
     },
@@ -195,20 +204,20 @@ export function useSignInFlow() {
       setMode('login')
       setMfaCode('')
       setPendingMfaUser(null)
-      const userData = useAppStore.getState().user as any
-      const userRole = userData?.role || userData?.user?.role
+      const userData = normalizeAuthUser(useAppStore.getState().user)
 
-      const redirectPath = resolveRedirectPathForUser(userRole)
+      const redirectPath = resolveRedirectPathForUser(userData?.role)
       navigate(redirectPath, { replace: true })
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const err = parseAuthRequestError(error)
       setStatus({
         open: true,
         type: 'error',
         state: 'error',
         msg:
-          error.response?.data?.detail ||
-          error.response?.data?.message ||
+          err.detail ||
+          err.serverMessage ||
           t('auth.mfa.invalid_code', 'Invalid verification code. Please try again.'),
       })
     },
@@ -222,19 +231,19 @@ export function useSignInFlow() {
         state: 'success',
         msg: t('auth.login.passkey_login_successful', 'Passkey sign in successful!'),
       })
-      const userData = useAppStore.getState().user as any
-      const userRole = (userData?.role || userData?.user?.role) as Roles
+      const userData = normalizeAuthUser(useAppStore.getState().user)
 
-      const redirectPath = resolveRedirectPathForUser(userRole)
+      const redirectPath = resolveRedirectPathForUser(userData?.role)
       navigate(redirectPath, { replace: true })
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const err = parseAuthRequestError(error)
       setStatus({
         open: true,
         type: 'error',
         state: 'error',
         msg:
-          error.response?.data?.message ||
+          err.serverMessage ||
           t('auth.login.passkey_login_failed', 'Passkey authentication failed'),
       })
     },
@@ -249,10 +258,9 @@ export function useSignInFlow() {
       state: 'success',
       msg: t('auth.login.passkey_login_successful', 'Passkey sign in successful!'),
     })
-    const userData = useAppStore.getState().user as any
-    const userRole = (userData?.role || userData?.user?.role) as Roles
+    const userData = normalizeAuthUser(useAppStore.getState().user)
 
-    const redirectPath = resolveRedirectPathForUser(userRole)
+    const redirectPath = resolveRedirectPathForUser(userData?.role)
     navigate(redirectPath, { replace: true })
   }, [navigate, t])
 
@@ -268,14 +276,15 @@ export function useSignInFlow() {
 
       const authenticationResponse = await startAuthentication({ optionsJSON: options })
       passkeyLoginMutation.mutate(authenticationResponse)
-    } catch (error: any) {
-      if (error.name !== 'NotAllowedError') {
+    } catch (error: unknown) {
+      const err = parseAuthRequestError(error)
+      if (err.name !== 'NotAllowedError') {
         setStatus({
           open: true,
           type: 'error',
           state: 'error',
           msg:
-            error.message ||
+            err.message ||
             t('auth.login.login_failed', 'Login failed. Please check your credentials.'),
         })
       }
@@ -339,7 +348,7 @@ export function useSignInFlow() {
         }
 
         try {
-          await loginMutation.mutateAsync({ data })
+          await loginMutation.mutateAsync({ data, onVerifying: setIsVerifyingConnection })
         } catch {
           // Handled by mutation onError handler
         }
@@ -376,6 +385,7 @@ export function useSignInFlow() {
     t,
     control,
     handleSubmit,
+    getValues,
     errors,
     isSubmitting,
     isValidating,
@@ -385,9 +395,11 @@ export function useSignInFlow() {
     mode,
     pendingMfaUser,
     mfaCode,
+    setMfaCode,
     timeLeft,
     countdownDisplay,
     isDiscovering,
+    isVerifyingConnection,
     isSsoProvider,
     showPasswordField,
     ssoData,

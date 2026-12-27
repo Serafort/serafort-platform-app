@@ -2,8 +2,8 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Link from '@mui/material/Link'
 import { useTranslation } from 'react-i18next'
-import { useSettings } from '@cap/platform-store'
-import { AppPaths } from '@cap/shared-types'
+import { useSettings } from '@serafort/platform-store'
+import { AppPaths } from '@serafort/shared-types'
 import { useVerticalNav } from '../../hooks/useVerticalNav'
 import { useHorizontalNav } from '../../hooks/useHorizontalNav'
 import { horizontalLayoutClasses } from '../../utils/layoutClasses'
@@ -30,15 +30,16 @@ const FooterContent = () => {
       }}
     >
       <Typography variant='body2' color='text.secondary'>
-        {`© ${new Date().getFullYear()}, ${t('footer.madeWith')} ❤️ ${t('footer.by')} `}
+        {`© ${new Date().getFullYear()} `}
         <Link
           href={AppPaths.landing.home}
           underline='hover'
-          color='primary.main'
-          sx={{ fontWeight: 600, textTransform: 'uppercase' }}
+          color='text.secondary'
+          sx={{ fontWeight: 600 }}
         >
-          CAP Framework
+          Serafort Inc.
         </Link>
+        {' • PCI-DSS Compliant • SOC 2 Type II Certified'}
       </Typography>
 
       {!isBreakpointReached && (

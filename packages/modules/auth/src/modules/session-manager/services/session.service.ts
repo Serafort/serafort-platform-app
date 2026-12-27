@@ -1,4 +1,4 @@
-import { apiClient, FetchResponse, ENDPOINTS } from '@cap/platform-core'
+import { apiClient, FetchResponse, ENDPOINTS } from '@serafort/platform-core'
 import { eventBus } from '../../../domain-kernel/src/events/event-bus'
 import { createSessionRevokedEvent } from '../../../domain-kernel/src/events/event-factory'
 import type {
@@ -57,7 +57,7 @@ export function normalizeUserSession(raw: any): UserSession {
   const isCurrent = Boolean(raw.current || raw.isCurrentSession || raw.is_current)
 
   return {
-    id: raw.id ? String(raw.id) : String(raw.token || Math.random()),
+    id: raw.id ? String(raw.id) : String(raw.token || crypto.randomUUID()),
     userId: raw.userId || raw.user_id,
     deviceName:
       raw.deviceName || raw.device_name || raw.deviceInfo || `${browser} on ${deviceType}`,
@@ -84,149 +84,6 @@ export function normalizeUserSession(raw: any): UserSession {
 }
 
 export const sessionService = {
-  /**
-   * List active sessions for the current authenticated user
-   */
-  getSessions: async (): Promise<FetchResponse<SessionsResponse>> => {
-    const response = await apiClient.get<any>(ENDPOINTS.auth.sessions)
-    const rawData = response.data
-
-    let sessionsList: UserSession[] = []
-    let currentSessionId: string | undefined = undefined
-
-    if (Array.isArray(rawData)) {
-      sessionsList = rawData.map(normalizeUserSession)
-      const current = sessionsList.find((s) => s.current || s.isCurrentSession)
-      if (current) {
-        currentSessionId = String(current.id)
-      } else if (sessionsList.length > 0) {
-        sessionsList[0].current = true
-        sessionsList[0].isCurrentSession = true
-        currentSessionId = String(sessionsList[0].id)
-      }
-    } else if (rawData && typeof rawData === 'object') {
-      const rawSessions = Array.isArray(rawData.sessions) ? rawData.sessions : []
-      sessionsList = rawSessions.map(normalizeUserSession)
-      currentSessionId = rawData.current_session_id || rawData.currentSessionId
-      if (!currentSessionId) {
-        const current = sessionsList.find((s) => s.current || s.isCurrentSession)
-        if (current) {
-          currentSessionId = String(current.id)
-        } else if (sessionsList.length > 0) {
-          sessionsList[0].current = true
-          sessionsList[0].isCurrentSession = true
-          currentSessionId = String(sessionsList[0].id)
-        }
-      }
-    }
-
-    return {
-      ...response,
-      data: {
-        sessions: sessionsList,
-        current_session_id: currentSessionId,
-        currentSessionId,
-      },
-    }
-  },
-
-  /**
-   * Terminate a single active session by ID
-   */
-  revokeSession: async (
-    sessionId: string | number,
-  ): Promise<FetchResponse<{ message: string }>> => {
-    const idStr = String(sessionId)
-    const response = await apiClient.delete<{ message: string }>(
-      ENDPOINTS.auth.revokeSession(idStr),
-    )
-
-    await eventBus.publish(
-      createSessionRevokedEvent({
-        sessionId: idStr,
-        userId: 'current-user',
-        reason: 'admin_revoked',
-        revokedAt: new Date().toISOString(),
-      }),
-    )
-
-    return response
-  },
-
-  /**
-   * Revoke all other active sessions except the current one
-   */
-  revokeAllSessions: async (): Promise<FetchResponse<{ message: string }>> => {
-    const response = await apiClient.post<{ message: string }>(ENDPOINTS.auth.revokeAllSessions)
-
-    await eventBus.publish(
-      createSessionRevokedEvent({
-        sessionId: 'all-sessions',
-        userId: 'current-user',
-        reason: 'admin_revoked',
-        revokedAt: new Date().toISOString(),
-      }),
-    )
-
-    return response
-  },
-
-  /**
-   * Get user activity audit trail / timeline
-   */
-  getActivityTimeline: async (): Promise<FetchResponse<AuditLogItem[]>> => {
-    return apiClient.get<AuditLogItem[]>(ENDPOINTS.user.activityTimeline)
-  },
-
-  /**
-   * Get security summary status (MFA, password age, active sessions count, passkeys count)
-   */
-  getSecurityStatus: async (): Promise<FetchResponse<SecurityStatusResponse>> => {
-    return apiClient.get<SecurityStatusResponse>(ENDPOINTS.user.securityStatus)
-  },
-
-  /**
-   * Update account password
-   */
-  changePassword: async (
-    payload: ChangePasswordRequest,
-  ): Promise<FetchResponse<ChangePasswordResponse>> => {
-    return apiClient.post<ChangePasswordResponse>(ENDPOINTS.user.changePassword, {
-      currentPassword: payload.currentPassword || payload.oldPassword,
-      password: payload.password || payload.newPassword,
-    })
-  },
-
-  /**
-   * Deactivate current user account
-   */
-  deactivateAccount: async (
-    payload?: DeactivateAccountRequest,
-  ): Promise<FetchResponse<DeactivateAccountResponse>> => {
-    let response: FetchResponse<DeactivateAccountResponse>
-    try {
-      response = await apiClient.post<DeactivateAccountResponse>(
-        '/api/user/deactivate',
-        payload || {},
-      )
-    } catch {
-      response = await apiClient.patch<DeactivateAccountResponse>(
-        '/api/user/deactivate',
-        payload || {},
-      )
-    }
-
-    await eventBus.publish(
-      createSessionRevokedEvent({
-        sessionId: 'current-session',
-        userId: 'current-user',
-        reason: 'user_logout',
-        revokedAt: new Date().toISOString(),
-      }),
-    )
-
-    return response
-  },
 }
 
 export default sessionService

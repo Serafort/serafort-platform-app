@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { RouteGuard } from "../enforcement/RouteGuard";
 import { policyEngine } from "../engine/engine";
-import { useAppStore } from "@cap/platform-store";
+import { useAppStore } from "@serafort/platform-store";
 
 describe("RouteGuard Component", () => {
   beforeEach(() => {

@@ -1,10 +1,8 @@
 import React from 'react'
-import { Navigate } from 'react-router-dom'
-import { AuthRouteConfig } from '@cap/platform-core'
-import GuestRoute from '../middlewares/GuestRoute'
+import { AuthRouteConfig } from '@serafort/platform-core'
 import Path from '../screens/path'
-import { createAuthRoute } from '../../../routes/routeHelpers'
-import { AppPaths } from '@cap/shared-types'
+import { createAuthRoute, createGuestRoute, createPublicRoute } from '../../../routes/routeHelpers'
+
 // ---------------------------------------------------------------------------
 // Device
 // ---------------------------------------------------------------------------
@@ -18,15 +16,10 @@ const JoinOrganization = React.lazy(() => import('../screens/organization/JoinOr
 // ---------------------------------------------------------------------------
 // Email flows
 // ---------------------------------------------------------------------------
-const InitiateEmailChange = React.lazy(() => import('../screens/email/InitiateEmailChange'))
-const EmailChangeStatus = React.lazy(() => import('../screens/email/EmailChangeStatus'))
-const EmailChangeVerificationPending = React.lazy(
-  () => import('../screens/email/EmailChangeVerificationPending'),
-)
-const EmailChangeVerification = React.lazy(() => import('../screens/email/EmailChangeVerification'))
+
+
 const EmailChangeSuccess = React.lazy(() => import('../screens/email/EmailChangeSuccess'))
 const EmailChangeFailed = React.lazy(() => import('../screens/email/EmailChangeFailed'))
-const ExportVerification = React.lazy(() => import('../screens/email/ExportVerification'))
 
 // ---------------------------------------------------------------------------
 // Recovery
@@ -60,90 +53,62 @@ const EmailVerifiedSuccess = React.lazy(
   () => import('../screens/signup/components/EmailVerifiedSuccess'),
 )
 
-const Validate = React.lazy(() => import('../screens/shared/Validate'))
+
+
+// ---------------------------------------------------------------------------
+// Social sign-in landing
+// ---------------------------------------------------------------------------
+const OAuthCallback = React.lazy(() => import('../screens/social/OAuthCallback'))
 
 // ---------------------------------------------------------------------------
 // Route config
+//
+// Each screen is registered at exactly ONE URL. This module previously mounted
+// several screens at two or three URLs each (`/forgot-password`,
+// `/auth/forgot-password` and `/auth/recovery/forgot-password` all rendered
+// ForgotPassword), which split analytics, gave password-reset emails a second
+// address to drift to, and let /auth/sign-in be registered twice.
+//
+// `Path.verifyEmailToken`, `Path.resetPasswordToken` and `Path.forgotPassword` are
+// the URLs the Authentication service puts in outbound mail -- see the note in
+// @serafort/shared-types/routes. The emailed links are token-only (`?token=`):
+// the recipient's address is never in the URL. `Path.verifyEmail` and
+// `Path.resetPassword` (address in the path) are DEPRECATED but stay registered
+// so links mailed before that change keep working for their 24h / 1h lifetime.
 // ---------------------------------------------------------------------------
 export const authCoreRouteConfig: AuthRouteConfig[] = [
   // --- Device ---
-  { path: Path.deviceCode, element: <DeviceCodeDisplay />, layout: 'noLayout' },
+  createPublicRoute(Path.deviceCode, <DeviceCodeDisplay />),
 
-  // --- Email flows (auth-guarded) ---
-  // createAuthRoute(Path.initiateEmailChange, <InitiateEmailChange />, {
-  //   requiresVerification: true,
-  //   layout: 'noLayout',
-  // }),
-  createAuthRoute(Path.emailChangeStatus, <EmailChangeStatus />, { requiresVerification: true }),
-  createAuthRoute(Path.emailChangeVerificationPending, <EmailChangeVerificationPending />, {
-    layout: 'noLayout',
-  }),
-  { path: Path.emailChangeSuccess, element: <EmailChangeSuccess /> },
-  { path: Path.emailChangeFailed, element: <EmailChangeFailed /> },
-  { path: Path.emailChangeVerification, element: <EmailChangeVerification /> },
-  createAuthRoute(Path.exportVerification, <ExportVerification />, { layout: 'noLayout' }),
-  { path: Path.resendEmailVerification, element: <CheckEmailConfirmation />, layout: 'noLayout' },
-  { path: Path.VerificationEmail, element: <EmailVerificationScreen />, layout: 'noLayout' },
+  // --- Sign in ---
+  createGuestRoute(Path.signin, <SignIn />),
 
-  // --- Organisation ---
-  { path: Path.joinOrganization, element: <JoinOrganization />, layout: 'noLayout' },
+  // --- Sign up & verification ---
+  createGuestRoute(Path.signup, <SignUp />),
+  createPublicRoute(Path.checkEmail, <CheckEmailConfirmation />),
+  createPublicRoute(Path.emailVerification, <EmailVerificationScreen />),
+  createPublicRoute(Path.verifyEmailToken, <EmailVerificationScreen />),
+  // Deprecated: links mailed before the token-only format (address in the path).
+  createPublicRoute(Path.verifyEmail, <EmailVerificationScreen />),
+  createPublicRoute(Path.verificationLinkExpired, <VerificationLinkExpired />),
+  createPublicRoute(Path.registrationSuccess, <RegistrationSuccess />),
+  createPublicRoute(Path.emailVerifiedSuccess, <EmailVerifiedSuccess />),
 
   // --- Recovery ---
-  {
-    path: Path.forgotPassword,
-    element: <GuestRoute element={<ForgotPassword />} />,
-    layout: 'noLayout',
-  },
-  {
-    path: Path.forgotPasswordAlias,
-    element: <GuestRoute element={<ForgotPassword />} />,
-    layout: 'noLayout',
-  },
-  {
-    path: Path.forgotPasswordDirect,
-    element: <GuestRoute element={<ForgotPassword />} />,
-    layout: 'noLayout',
-  },
-  {
-    path: Path.resetPassword,
-    element: <GuestRoute element={<ResetPassword />} />,
-    layout: 'noLayout',
-  },
-  {
-    path: Path.resetPasswordRecovery,
-    element: <GuestRoute element={<ResetPassword />} />,
-    layout: 'noLayout',
-  },
-  {
-    path: Path.resetPasswordDirect,
-    element: <GuestRoute element={<ResetPassword />} />,
-    layout: 'noLayout',
-  },
-  {
-    path: Path.setNewPassword,
-    element: <GuestRoute element={<ResetPassword />} />,
-    layout: 'noLayout',
-  },
-  { path: Path.passwordResetSuccess, element: <PasswordResetSuccess />, layout: 'noLayout' },
-  { path: Path.passwordResetSuccessAlias, element: <PasswordResetSuccess />, layout: 'noLayout' },
+  createGuestRoute(Path.forgotPassword, <ForgotPassword />),
+  createGuestRoute(Path.resetPasswordToken, <ResetPassword />),
+  // Deprecated: links mailed before the token-only format (address in the path).
+  createGuestRoute(Path.resetPassword, <ResetPassword />),
+  createPublicRoute(Path.passwordResetSuccess, <PasswordResetSuccess />),
+  createPublicRoute(Path.emailChangeSuccess, <EmailChangeSuccess />),
+  createPublicRoute(Path.emailChangeFailed, <EmailChangeFailed />),
 
-  // --- Sign In ---
-  { path: Path.signin, element: <GuestRoute element={<SignIn />} />, layout: 'noLayout' },
-  { path: Path.login, element: <GuestRoute element={<SignIn />} />, layout: 'noLayout' },
+  // --- Organisation ---
+  createPublicRoute(Path.joinOrganization, <JoinOrganization />),
 
-  // --- Sign Up & Verification ---
-  { path: Path.signup, element: <GuestRoute element={<SignUp />} />, layout: 'noLayout' },
-  { path: Path.signupV2, element: <Navigate to={Path.signup} replace />, layout: 'noLayout' },
-  // Legacy /auth/register — redirect to the primary sign-up flow.
-  { path: Path.registration, element: <Navigate to={Path.signup} replace />, layout: 'noLayout' },
-  { path: Path.checkEmail, element: <CheckEmailConfirmation />, layout: 'noLayout' },
-  { path: Path.emailVerification, element: <EmailVerificationScreen />, layout: 'noLayout' },
-  { path: Path.verifyEmail, element: <EmailVerificationScreen />, layout: 'noLayout' },
-  { path: Path.verifyEmailAlias, element: <EmailVerificationScreen />, layout: 'noLayout' },
-  { path: Path.verifyEmailDirect, element: <EmailVerificationScreen />, layout: 'noLayout' },
-  { path: Path.verificationLinkExpired, element: <VerificationLinkExpired />, layout: 'noLayout' },
-  { path: Path.registrationSuccess, element: <RegistrationSuccess />, layout: 'noLayout' },
-  { path: Path.emailVerifiedSuccess, element: <EmailVerifiedSuccess /> },
-  { path: Path.validate, element: <Validate />, layout: 'noLayout' },
-  { path: Path.validateDirect, element: <Validate />, layout: 'noLayout' },
-]
+  // --- Social sign-in landing ---
+  // Public on purpose: the visitor is not yet authenticated when they arrive,
+  // and this screen is what establishes the session. A guest guard would be
+  // wrong too -- the exchange logs the user in, and GuestRoute would bounce
+  // them mid-flight.
+  createPublicRoute(Path.callback, <OAuthCallback />),]

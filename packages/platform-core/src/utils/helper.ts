@@ -1,13 +1,14 @@
 import { differenceInYears, parseISO } from 'date-fns'
-import type { DemoName } from '../types/core-types'
-import type { SystemMode, Settings } from '@cap/shared-types'
-import { themeConfig } from '@cap/theme'
+import type { DemoName } from '@serafort/shared-types'
+import type { SystemMode, Settings } from '@serafort/shared-types'
+import { themeConfig } from '@serafort/theme'
 import demoConfigs from '../configs/demoConfigs'
 import { getCookie, getJsonCookie } from './cookieUtils'
 
-export const isObjectEmpty = (objectName: object) => {
-  return objectName && Object.keys(objectName).length === 0 && objectName.constructor === Object
-}
+// Moved to @serafort/shared-types (Tier 0) so the layout engine and route guards can
+// share it without importing this Tier 3 facade. Re-exported here to preserve
+// the existing `@serafort/platform-core` public surface.
+export { isObjectEmpty } from '@serafort/shared-types'
 
 /**
  * Open-redirect guard for user-supplied `redirectUrl` / `returnTo` values.

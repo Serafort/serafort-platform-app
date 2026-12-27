@@ -1,4 +1,7 @@
 import React, { useState } from 'react'
+import { motion } from 'framer-motion'
+import { buildLayoutSurfaceEffect } from '@serafort/layout'
+import { getTenantThemeEffects } from '@serafort/theme'
 import {
   Box,
   Typography,
@@ -26,7 +29,8 @@ import {
   Alert,
 } from '@mui/material'
 import Save from '@mui/icons-material/Save'
-import ArrowBack from '@mui/icons-material/ArrowBack'
+import { BackIcon as ArrowBack } from '../../components/common/DirectionalIcon'
+import { ErrorStateCard } from '../../components/common/ClusterUI'
 import Security from '@mui/icons-material/Security'
 import ContentCopy from '@mui/icons-material/ContentCopy'
 import Refresh from '@mui/icons-material/Refresh'
@@ -45,8 +49,8 @@ import {
   useOIDCClient,
   useUpdateOIDCClient,
   useRotateClientSecret,
-} from '@idaas/authentication-core/hooks/useAdminQuery'
-import { Path } from '@cap/module-auth/routes/path'
+} from '@auth/authorization-engine/hooks/useAdminQuery'
+import { Path } from '@auth/routes/path'
 import ConfirmationDialog from '@idaas/authentication-core/components/shared/Modals/ConfirmationDialog'
 
 interface TabPanelProps {
@@ -60,7 +64,7 @@ function TabPanel(props: TabPanelProps) {
   const { children, value, index, sx, ...other } = props
   return (
     <div role='tabpanel' hidden={value !== index} {...other}>
-      {value === index && <Box sx={{ py: 3, ...(sx as any) }}>{children}</Box>}
+      {value === index && <Box sx={[{ py: 3 }, ...(Array.isArray(sx) ? sx : [sx])]}>{children}</Box>}
     </div>
   )
 }
@@ -82,6 +86,8 @@ export default function ApplicationDetailView() {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
   const theme = useTheme()
+  const effects = getTenantThemeEffects(theme)
+  const surfaceEffect = buildLayoutSurfaceEffect(effects, theme)
   const { id } = useParams()
   const { data: clientResponse, isLoading } = useOIDCClient(id)
   const updateMutation = useUpdateOIDCClient()
@@ -115,10 +121,17 @@ export default function ApplicationDetailView() {
 
   if (!appData) {
     return (
-      <Box sx={{ p: 4 }}>
-        <Alert severity='error'>
-          {t('auth.admin.errorAppNotFound') || 'Application not found or failed to load.'}
-        </Alert>
+      <Box sx={{ p: 4, maxWidth: 800, mx: 'auto' }}>
+        <ErrorStateCard
+          title={t('auth.admin.errorAppNotFoundTitle', 'Application Not Found')}
+          message={t(
+            'auth.admin.errorAppNotFoundDesc',
+            'The requested OAuth client ID does not exist or was deleted.',
+          )}
+          errorCode={id ? `CLIENT_ID: ${id}` : undefined}
+          backLabel={t('auth.admin.returnToApps', 'Return to Applications')}
+          onBack={() => navigate(Path.admin.applications)}
+        />
       </Box>
     )
   }
@@ -128,7 +141,7 @@ export default function ApplicationDetailView() {
 
     updateMutation.mutate(
       {
-        id: id as any,
+        id,
         data: {
           name: formData.name,
           description: formData.description,
@@ -138,7 +151,7 @@ export default function ApplicationDetailView() {
         onSuccess: () => {
           toast.success(t('auth.admin.successUpdateApp'))
         },
-        onError: (error: any) => {
+        onError: (error) => {
           toast.error(error.message || t('auth.admin.errorUpdateApp'))
         },
       },
@@ -160,7 +173,7 @@ export default function ApplicationDetailView() {
 
   const onRotateConfirm = () => {
     if (!id) return
-    rotateSecretMutation.mutate(id as any, {
+    rotateSecretMutation.mutate(id, {
       onSuccess: () => {
         toast.success(
           t('auth.admin.successRotateSecret') || 'Client secret rotated successfully',
@@ -168,7 +181,7 @@ export default function ApplicationDetailView() {
         )
         setShowRotateConfirm(false)
       },
-      onError: (error: any) => {
+      onError: (error) => {
         toast.error(
           error.message || t('auth.admin.errorRotateSecret') || 'Failed to rotate client secret',
           {},
@@ -179,6 +192,7 @@ export default function ApplicationDetailView() {
   }
 
   return (
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
     <Box sx={{ p: { xs: 2, md: 4 }, maxWidth: 1200, mx: 'auto' }}>
       {/* Hero row: avatar + title + CTA */}
       <Box
@@ -197,7 +211,7 @@ export default function ApplicationDetailView() {
               sx={{
                 width: { xs: 56, md: 80 },
                 height: { xs: 56, md: 80 },
-                borderRadius: '24px',
+                borderRadius: 'var(--sf-radius-lg, 16px)',
                 bgcolor: 'primary.main',
                 color: 'white',
                 boxShadow: (theme) => `0 12px 24px ${alpha(theme.palette.primary.main, 0.2)}`,
@@ -224,9 +238,12 @@ export default function ApplicationDetailView() {
               <Button
                 startIcon={<ArrowBack />}
                 onClick={() => navigate(Path.admin.applications)}
+                aria-label={t('admin.developer.applications.back', 'Back to applications')}
                 sx={{
                   p: 0,
-                  minWidth: 'auto',
+                  minWidth: 44,
+                  minHeight: 44,
+                  '& .MuiButton-startIcon': { m: 0 },
                   color: 'text.secondary',
                   '&:hover': { bgcolor: 'transparent', color: 'primary.main' },
                 }}
@@ -234,7 +251,7 @@ export default function ApplicationDetailView() {
               <Typography
                 variant='h4'
                 sx={{
-                  fontWeight: 900,
+                  fontWeight: 800,
                   letterSpacing: '-0.027em',
                   fontSize: { xs: '1.5rem', md: '2.125rem' },
                 }}
@@ -252,7 +269,7 @@ export default function ApplicationDetailView() {
                   size='small'
                   color='primary'
                   variant='filled'
-                  sx={{ fontWeight: 900, height: 20, fontSize: '0.65rem' }}
+                  sx={{ fontWeight: 800, height: 22, fontSize: '0.75rem' }}
                 />
               )}
               <Chip
@@ -276,14 +293,12 @@ export default function ApplicationDetailView() {
             onClick={handleSave}
             disabled={updateMutation.isPending}
             sx={{
-              bgcolor: 'info.main',
+              bgcolor: 'primary.main',
               color: 'white',
-              boxShadow: '0 4px 14px 0 rgba(0,118,255,0.39)',
-              '&:hover': { bgcolor: 'info.dark' },
               textTransform: 'none',
               fontWeight: 700,
               flex: { xs: 1, sm: 'none' },
-              height: 44,
+              minHeight: 48,
               px: 3,
             }}
           >
@@ -431,7 +446,7 @@ export default function ApplicationDetailView() {
               sx={{
                 mt: 3,
                 p: 2,
-                borderRadius: 2,
+                borderRadius: 'var(--sf-radius-md, 8px)',
                 bgcolor: alpha(theme.palette.info.main, 0.05),
                 border: '1px solid',
                 borderColor: alpha(theme.palette.info.main, 0.1),
@@ -484,7 +499,7 @@ export default function ApplicationDetailView() {
                     sx={{
                       p: 2,
                       bgcolor: alpha(theme.palette.primary.main, 0.05),
-                      borderRadius: 2,
+                      borderRadius: 'var(--sf-radius-md, 8px)',
                       border: '1px solid',
                       borderColor: alpha(theme.palette.primary.main, 0.1),
                     }}
@@ -510,7 +525,7 @@ export default function ApplicationDetailView() {
                               onSuccess: () => {
                                 toast.success(t('auth.admin.successUpdateApp'))
                               },
-                              onError: (error: any) => {
+                              onError: (error) => {
                                 toast.error(error.message || t('auth.admin.errorUpdateApp'))
                               },
                             },
@@ -533,7 +548,13 @@ export default function ApplicationDetailView() {
                             input: {
                               endAdornment: (
                                 <InputAdornment position='end'>
-                                  <IconButton size='small'>
+                                  <IconButton
+                                    size='small'
+                                    aria-label={t('auth.admin.refreshRedirectUri', {
+                                      uri,
+                                      defaultValue: 'Refresh redirect URI {{uri}}',
+                                    })}
+                                  >
                                     <Refresh fontSize='inherit' />
                                   </IconButton>
                                 </InputAdornment>
@@ -586,10 +607,10 @@ export default function ApplicationDetailView() {
                   </Typography>
                   <Stack spacing={1}>
                     <Typography variant='body2'>
-                      â€¢ {t('auth.admin.fapi2MandatoryPkce')}
+                      • {t('auth.admin.fapi2MandatoryPkce')}
                     </Typography>
-                    <Typography variant='body2'>â€¢ {t('auth.admin.fapi2DpopRequired')}</Typography>
-                    <Typography variant='body2'>â€¢ {t('auth.admin.fapi2ParRequired')}</Typography>
+                    <Typography variant='body2'>• {t('auth.admin.fapi2DpopRequired')}</Typography>
+                    <Typography variant='body2'>• {t('auth.admin.fapi2ParRequired')}</Typography>
                   </Stack>
                 </Stack>
               </CardContent>
@@ -599,7 +620,7 @@ export default function ApplicationDetailView() {
               sx={{
                 mt: 3,
                 p: 2,
-                borderRadius: 2,
+                borderRadius: 'var(--sf-radius-md, 8px)',
                 bgcolor: alpha(theme.palette.info.main, 0.05),
                 border: '1px solid',
                 borderColor: alpha(theme.palette.info.main, 0.1),
@@ -670,6 +691,7 @@ export default function ApplicationDetailView() {
                       <TextField fullWidth value={appData.client_id} disabled />
                       <IconButton
                         onClick={() => handleCopy(appData.client_id, t('auth.admin.clientId'))}
+                        aria-label={t('auth.admin.copyClientId', 'Copy Client ID')}
                       >
                         <ContentCopy />
                       </IconButton>
@@ -702,6 +724,7 @@ export default function ApplicationDetailView() {
                           handleCopy(appData.client_secret || '', t('auth.admin.clientSecret'))
                         }
                         disabled={!appData.client_secret}
+                        aria-label={t('auth.admin.copyClientSecret', 'Copy Client Secret')}
                       >
                         <ContentCopy />
                       </IconButton>
@@ -709,6 +732,7 @@ export default function ApplicationDetailView() {
                         onClick={handleRotateSecret}
                         disabled={rotateSecretMutation.isPending}
                         color='primary'
+                        aria-label={t('auth.admin.rotateSecretTitle', 'Rotate Client Secret')}
                       >
                         {rotateSecretMutation.isPending ? (
                           <CircularProgress size={24} />
@@ -749,7 +773,7 @@ export default function ApplicationDetailView() {
               sx={{
                 mt: 3,
                 p: 2,
-                borderRadius: 2,
+                borderRadius: 'var(--sf-radius-md, 8px)',
                 bgcolor: alpha(theme.palette.info.main, 0.05),
                 border: '1px solid',
                 borderColor: alpha(theme.palette.info.main, 0.1),
@@ -914,7 +938,7 @@ export default function ApplicationDetailView() {
               sx={{
                 mt: 3,
                 p: 2,
-                borderRadius: 2,
+                borderRadius: 'var(--sf-radius-md, 8px)',
                 bgcolor: alpha(theme.palette.info.main, 0.05),
                 border: '1px solid',
                 borderColor: alpha(theme.palette.info.main, 0.1),
@@ -957,5 +981,6 @@ export default function ApplicationDetailView() {
         severity='warning'
       />
     </Box>
+    </motion.div>
   )
 }

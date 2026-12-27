@@ -1,34 +1,53 @@
 {
-  "name": "@cap/module-theme",
-  "version": "1.0.0",
+  "name": "@serafort/module-theme",
+  "version": "1.1.0",
   "type": "module",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "restricted"
+  },
   "scripts": {
+    "build": "tsup",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@cap/api-contracts": "workspace:*",
-    "@cap/module-auth": "workspace:*",
-    "@cap/platform-core": "workspace:*",
-    "@cap/platform-store": "workspace:*",
-    "@cap/theme": "workspace:*",
-    "@cap/layout": "workspace:*",
-    "@cap/shared-types": "workspace:*",
-    "@mui/material": "^7.0.0",
-    "@mui/icons-material": "^7.0.0",
-    "@tanstack/react-query": "^5.67.1",
-    "react-router-dom": "^7.18.3"
+    "@serafort/api-contracts": "workspace:*",
+    "@serafort/layout": "workspace:*",
+    "@serafort/platform-core": "workspace:*",
+    "@serafort/platform-store": "workspace:*",
+    "@serafort/shared-types": "workspace:*",
+    "@serafort/theme": "workspace:*",
+    "react-i18next": "^16.5.0"
   },
   "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "@emotion/react": ">=11.0.0",
+    "@emotion/styled": ">=11.0.0",
+    "@mui/icons-material": ">=7.0.0",
+    "@mui/material": ">=7.0.0",
+    "@tanstack/react-query": "^5.67.1",
+    "react": ">=19",
+    "react-dom": ">=19",
+    "react-router-dom": "^7.18.3"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.2",
-    "typescript": "^5.7.2",
+    "tsup": "^8.5.1",
+    "typescript": "^5.8.2",
     "vitest": "^4.0.16"
   }
 }

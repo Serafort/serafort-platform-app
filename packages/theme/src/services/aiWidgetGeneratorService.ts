@@ -3,13 +3,48 @@ import { globalWidgetRegistry } from "../registry/WidgetRegistry";
 import DynamicAiWidget, {
   type DynamicAiWidgetSpec,
 } from "../components/widgets/DynamicAiWidget";
-import type { WidgetCatalogItem } from "../components/widgets/WidgetMarketplaceDrawer";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+
+export interface WidgetCatalogItem {
+  id: string;
+  title: string;
+  description: string;
+  category: "analytics" | "commerce" | "containers" | "tools";
+  defaultSpan: number;
+  defaultHeight: number;
+  icon: React.ReactNode;
+  isContainer?: boolean;
+}
 
 /**
  * Local Template Widget Generator — Generates preview/sample widget specifications
  * locally for instant prototyping and demo purposes.
  */
+function generateSecureIdSuffix(): string {
+  try {
+    if (
+      typeof crypto !== "undefined" &&
+      typeof crypto.randomUUID === "function"
+    ) {
+      return crypto.randomUUID();
+    }
+  } catch {
+    // crypto.randomUUID() can throw outside a secure context (e.g. LAN HTTP dev server)
+  }
+
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.getRandomValues === "function"
+  ) {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  throw new Error(
+    "Secure random source unavailable; cannot generate a widget id",
+  );
+}
+
 class TemplateWidgetGeneratorService {
   private generatedCount = 0;
 
@@ -18,7 +53,7 @@ class TemplateWidgetGeneratorService {
     catalogItem: WidgetCatalogItem;
   } {
     this.generatedCount++;
-    const id = `template-widget-${Date.now()}-${this.generatedCount}`;
+    const id = `template-widget-${generateSecureIdSuffix()}-${this.generatedCount}`;
     const cleanPrompt = prompt.trim();
     const lower = cleanPrompt.toLowerCase();
 

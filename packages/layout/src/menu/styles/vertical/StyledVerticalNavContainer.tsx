@@ -1,5 +1,5 @@
 import { styled } from '@mui/material/styles'
-import { getTenantThemeEffects } from '@cap/theme'
+import { getTenantThemeEffects } from '@serafort/theme'
 import type { VerticalNavProps } from '../../components/vertical-menu/VerticalNav'
 import { verticalNavClasses } from '../../utils/menuClasses'
 import { SurfaceEffectFactory } from '../../../utils/buildLayoutSurfaceEffect'
@@ -15,6 +15,7 @@ const StyledVerticalNavContainer = styled('div')<StyledVerticalNavContainerProps
 
   return {
     position: 'relative',
+    zIndex: 10,
     blockSize: '100%',
     inlineSize: '100%',
     borderInlineEnd: `1px solid ${theme.palette?.divider || 'rgba(0,0,0,0.12)'}`,

@@ -11,7 +11,7 @@ import {
   normalizeRole,
   hasAdminRole,
   hasPlatformAccess,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 import { PolicyEffectEnum } from "../types/policy.types";
 
 describe("Multi-Plane RBAC + ABAC Architecture Matrix", () => {

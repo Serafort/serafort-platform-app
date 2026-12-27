@@ -5,8 +5,8 @@ import type { ActionImpl } from 'kbar'
 import DefaultSuggestions from './DefaultSuggestions'
 import NoResult from './NoResult'
 import SearchResultItem from './SearchResultItem'
-import type { SearchItemConfig } from '@cap/shared-types'
-import { searchTokens } from '@cap/theme'
+import type { SearchItemConfig } from '@serafort/shared-types'
+import { searchTokens } from '@serafort/theme'
 
 type Results = Array<string | ActionImpl>
 

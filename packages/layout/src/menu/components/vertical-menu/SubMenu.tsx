@@ -36,7 +36,7 @@ import StyledVerticalNavExpandIcon, {
   StyledVerticalNavExpandIconWrapper,
 } from '../../styles/vertical/StyledVerticalNavExpandIcon'
 
-import { menuTokens } from '@cap/theme'
+import { menuTokens } from '@serafort/theme'
 
 export type SubMenuProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'prefix'> &
   RootStylesType &

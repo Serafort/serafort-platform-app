@@ -5,7 +5,7 @@ import {
   FetchResponse,
   HttpError,
   requestDeduplicator,
-} from '@cap/platform-store'
+} from '@serafort/platform-store'
 
 interface UseDeduplicatedRequestOptions<T> extends FetchRequestConfig {
   /**

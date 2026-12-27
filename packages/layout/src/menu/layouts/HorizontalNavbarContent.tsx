@@ -3,7 +3,12 @@ import Box from '@mui/material/Box'
 import { useTheme } from '@mui/material/styles'
 import classnames from 'classnames'
 import { useTranslation } from 'react-i18next'
-import { horizontalLayoutClasses, layoutMenuTokens, getNavbarIconButtonHoverBg } from '@cap/theme'
+import {
+  horizontalLayoutClasses,
+  layoutMenuTokens,
+  getNavbarIconButtonHoverBg,
+} from '@serafort/theme'
+import LayoutSwitcher from '../../components/LayoutSwitcher'
 import HorizontalNavToggle from '../../components/horizontal/NavToggle'
 import { useHorizontalNav } from '../contexts/horizontalNavContext'
 import LanguageDropdown from '../shared/LanguageDropdown'
@@ -14,13 +19,13 @@ import NavSearch from '../search'
 import UserDropdown from '../shared/UserDropdown'
 import Logo from '../shared/Logo'
 import RoleIndicator from '../../components/RoleIndicator'
-import { getSearchItems } from '@cap/platform-core'
+import { useShellSearchItems } from '../../contexts/ShellAdapterContext'
 
 const NavbarContent = () => {
   const theme = useTheme()
   const { t } = useTranslation()
   const { isBreakpointReached } = useHorizontalNav()
-  const searchItems = getSearchItems()
+  const searchItems = useShellSearchItems()
 
   const shortcuts = React.useMemo(() => {
     return searchItems.slice(0, 6).map((item) => {
@@ -63,25 +68,37 @@ const NavbarContent = () => {
           display: 'flex',
           alignItems: 'center',
           gap: layoutMenuTokens.navbarContent.gap,
+          flex: 1,
+          minWidth: 0,
         }}
       >
         <HorizontalNavToggle />
-        {/* Hide Logo on Smaller screens */}
-        {!isBreakpointReached && <Logo />}
-        <NavSearch />
+        <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>
+          {isBreakpointReached ? (
+            <Logo variant='icon' iconHeight='1.5rem' />
+          ) : (
+            <Logo variant='lockup' showText={false} iconHeight='2rem' />
+          )}
+        </Box>
+        <Box sx={{ flexShrink: 1, minWidth: 0, width: '100%' }}>
+          <NavSearch />
+        </Box>
       </Box>
 
       <Box
         sx={{
           display: 'flex',
           alignItems: 'center',
-          gap: layoutMenuTokens.navbarContent.actionsGap,
+          gap: { xs: 0.5, sm: layoutMenuTokens.navbarContent.actionsGap },
+          flexShrink: 0,
         }}
       >
-        <RoleIndicator showLabel={true} size='small' />
+        <Box sx={{ display: { xs: 'none', md: 'flex' } }}>
+          <RoleIndicator showLabel={true} size='small' />
+        </Box>
         <Box
           sx={{
-            display: 'flex',
+            display: { xs: 'none', md: 'flex' },
             alignItems: 'center',
             gap: layoutMenuTokens.navbarContent.iconGroupGap,
             '& .MuiIconButton-root': {
@@ -96,10 +113,17 @@ const NavbarContent = () => {
         >
           <LanguageDropdown />
           <ModeDropdown />
+          <LayoutSwitcher />
           <ShortcutsDropdown shortcuts={shortcuts} />
           <NotificationsDropdown notifications={[]} />
         </Box>
-        <UserDropdown />
+        {/* On mobile, only show notifications and avatar on the right */}
+        <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center' }}>
+          <NotificationsDropdown notifications={[]} />
+        </Box>
+        <Box sx={{ flexShrink: 0, ml: { xs: 0.5, md: 0 } }}>
+          <UserDropdown />
+        </Box>
       </Box>
     </Box>
   )

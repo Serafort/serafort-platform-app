@@ -1,4 +1,4 @@
-import { apiClient, ENDPOINTS, type FetchResponse } from '@cap/platform-core'
+import { apiClient, ENDPOINTS, type FetchResponse } from '@serafort/platform-core'
 import type {
   SCIMConfig,
   UpdateSCIMConfigDTO,
@@ -9,32 +9,29 @@ import type {
 } from '../types/scim.types'
 
 export const scimService = {
-  getConfig: async (): Promise<FetchResponse<SCIMConfig>> => {
-    return apiClient.get<SCIMConfig>(ENDPOINTS.admin.scim.config)
-  },
 
-  updateConfig: async (
-    data: UpdateSCIMConfigDTO,
-  ): Promise<FetchResponse<{ message: string; config?: SCIMConfig }>> => {
-    return apiClient.patch(ENDPOINTS.admin.scim.config, data)
-  },
-
+  /** `ScimTokensController.index` wraps the list in `{ data }`. */
   listTokens: async (): Promise<FetchResponse<SCIMToken[]>> => {
-    return apiClient.get<SCIMToken[]>(ENDPOINTS.admin.scim.tokens.index)
+    const res = await apiClient.get<{ data: SCIMToken[] }>(ENDPOINTS.admin.scim.tokens.index)
+    return { ...res, data: res.data?.data ?? [] }
   },
 
+  /**
+   * `store` reads `request.only(['label', 'expiresAt'])` and wraps its
+   * response in `{ data }` too.
+   */
   createToken: async (
     data: CreateSCIMTokenDTO,
   ): Promise<FetchResponse<CreateSCIMTokenResponse>> => {
-    return apiClient.post<CreateSCIMTokenResponse>(ENDPOINTS.admin.scim.tokens.store, data)
+    const res = await apiClient.post<{ data: CreateSCIMTokenResponse }>(
+      ENDPOINTS.admin.scim.tokens.store,
+      data,
+    )
+    return { ...res, data: res.data?.data ?? (res.data as unknown as CreateSCIMTokenResponse) }
   },
 
   revokeToken: async (id: string | number): Promise<FetchResponse<{ message?: string }>> => {
     return apiClient.delete(ENDPOINTS.admin.scim.tokens.destroy(id))
-  },
-
-  testConnection: async (): Promise<FetchResponse<SCIMConnectionTestResponse>> => {
-    return apiClient.post<SCIMConnectionTestResponse>(ENDPOINTS.admin.scim.test)
   },
 }
 

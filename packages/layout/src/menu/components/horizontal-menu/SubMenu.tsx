@@ -40,7 +40,7 @@ import StyledHorizontalNavExpandIcon, {
 import StyledSubMenuContentWrapper from '../../styles/horizontal/StyledHorizontalSubMenuContentWrapper'
 import ChevronRight from '../../svg/ChevronRight'
 
-import { menuTokens } from '@cap/theme'
+import { menuTokens } from '@serafort/theme'
 
 export type SubMenuProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'prefix'> &
   RootStylesType &

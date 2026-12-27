@@ -1,4 +1,4 @@
-import { useTenantThemeContext } from '@cap/theme'
+import { useTenantThemeContext } from '@serafort/theme'
 
 /**
  * useLayoutTokens provides dynamic structural tokens from the tenant theme.

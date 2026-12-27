@@ -1,5 +1,12 @@
 import { test, expect } from '@playwright/test'
-import { API_BASE_URL } from './test-config'
+import { API_BASE_URL, API_V1, apiHeaders, bearer, loginAsStandardUser } from './test-config'
+
+const INVALID_CREDENTIAL = {
+  id: 'test-id',
+  rawId: 'test-raw-id',
+  response: {},
+  type: 'public-key',
+}
 
 test.describe('Passkey Registration Page', () => {
   test('should display passkey registration page', async ({ page }) => {
@@ -12,118 +19,124 @@ test.describe('API: Passkey Endpoints', () => {
   let authToken: string | undefined
 
   test.beforeAll(async ({ request }) => {
-    // Create and login a test user
-    const email = `passkey-test-${Date.now()}@example.com`
-    const password = 'TestPassword123!'
-
-    await request
-      .post(`${API_BASE_URL}/auth/register`, {
-        data: {
-          email,
-          password,
-          firstName: 'Passkey',
-          lastName: 'Test',
-        },
-      })
-      .catch(() => {})
-
-    const loginResponse = await request.post(`${API_BASE_URL}/auth/login`, {
-      data: { email, password },
-    })
-
-    const data = await loginResponse.json()
-    authToken = data.token || data.access_token || data.data?.token
+    authToken = await loginAsStandardUser(request)
   })
 
-  test('GET /api/auth/passkey/register/start - should return registration options', async ({
+  test('POST /api/v1/auth/passkey/register/options - should require authentication', async ({
     request,
   }) => {
-    if (!authToken) {
-      test.skip()
-      return
-    }
-
-    const response = await request.get(`${API_BASE_URL}/auth/passkey/register/start`, {
-      headers: { Authorization: `Bearer ${authToken}` },
+    const response = await request.post(`${API_V1}/auth/passkey/register/options`, {
+      headers: apiHeaders(),
     })
 
-    // Should return WebAuthn registration options or require auth
+    expect(response.status()).toBe(401)
+  })
+
+  test('POST /api/v1/auth/passkey/register/options - should return WebAuthn options', async ({
+    request,
+  }) => {
+    test.skip(!authToken, 'the seeded standard user could not sign in; is the database seeded?')
+
+    const response = await request.post(`${API_V1}/auth/passkey/register/options`, {
+      headers: bearer(authToken!),
+    })
+
+    expect(response.ok()).toBeTruthy()
+    const options = await response.json()
+    expect(typeof options.challenge).toBe('string')
+    expect(options.rp).toBeTruthy()
+  })
+
+  test('POST /api/v1/auth/passkey/register/verify - should reject an invalid attestation', async ({
+    request,
+  }) => {
+    test.skip(!authToken, 'the seeded standard user could not sign in; is the database seeded?')
+
+    const response = await request.post(`${API_V1}/auth/passkey/register/verify`, {
+      headers: bearer(authToken!),
+      data: INVALID_CREDENTIAL,
+    })
+
+    expect(response.ok()).toBeFalsy()
     expect(response.status()).toBeLessThan(500)
   })
 
-  test('POST /api/auth/passkey/register/finish - should require valid attestation', async ({
+  test('POST /api/v1/auth/passkey/authenticate/options - should return WebAuthn options', async ({
     request,
   }) => {
-    if (!authToken) {
-      test.skip()
-      return
-    }
-
-    const response = await request.post(`${API_BASE_URL}/auth/passkey/register/finish`, {
-      headers: { Authorization: `Bearer ${authToken}` },
-      data: {
-        // Invalid attestation response
-        id: 'test-id',
-        rawId: 'test-raw-id',
-        response: {},
-        type: 'public-key',
-      },
+    const response = await request.post(`${API_V1}/auth/passkey/authenticate/options`, {
+      headers: apiHeaders(),
+      data: {},
     })
 
-    // Should reject invalid attestation
-    expect(response.ok()).toBeFalsy()
+    expect(response.ok()).toBeTruthy()
+    expect(typeof (await response.json()).challenge).toBe('string')
   })
 
-  test('GET /api/auth/passkey/login/start - should return authentication options', async ({
+  test('POST /api/v1/auth/passkey/authenticate/verify - should reject an unknown assertion', async ({
     request,
   }) => {
-    const response = await request.get(`${API_BASE_URL}/auth/passkey/login/start`)
+    const response = await request.post(`${API_V1}/auth/passkey/authenticate/verify`, {
+      headers: apiHeaders(),
+      data: INVALID_CREDENTIAL,
+    })
 
-    // Should return WebAuthn authentication options
+    expect(response.ok()).toBeFalsy()
     expect(response.status()).toBeLessThan(500)
-  })
-
-  test('POST /api/auth/passkey/login/finish - should require valid assertion', async ({
-    request,
-  }) => {
-    const response = await request.post(`${API_BASE_URL}/auth/passkey/login/finish`, {
-      data: {
-        // Invalid assertion response
-        id: 'test-id',
-        rawId: 'test-raw-id',
-        response: {},
-        type: 'public-key',
-      },
-    })
-
-    // Should reject invalid assertion
-    expect(response.ok()).toBeFalsy()
   })
 })
 
 test.describe('API: OIDC Endpoints', () => {
-  test('GET /api/auth/.well-known/jwks.json - should return JWKS', async ({ request }) => {
-    const response = await request.get(`${API_BASE_URL}/auth/.well-known/jwks.json`)
+  test('GET /.well-known/openid-configuration - should describe the provider', async ({
+    request,
+  }) => {
+    const response = await request.get('http://localhost:3333/.well-known/openid-configuration')
 
-    expect(response.status()).toBeLessThan(500)
+    expect(response.ok()).toBeTruthy()
+    const discovery = await response.json()
+    expect(discovery.issuer).toContain('/api/auth/oidc')
+    for (const key of ['authorization_endpoint', 'token_endpoint', 'jwks_uri']) {
+      expect(typeof discovery[key]).toBe('string')
+    }
   })
 
-  test('GET /api/auth/authorize - should be accessible', async ({ request }) => {
-    const response = await request.get(`${API_BASE_URL}/auth/authorize`)
+  test('the endpoints the discovery document advertises must exist', async ({ request }) => {
+    const discovery = await (
+      await request.get('http://localhost:3333/.well-known/openid-configuration')
+    ).json()
 
-    // May require parameters but should not error
-    expect(response.status()).toBeLessThan(500)
+    // jwks_uri must serve a key set; the authorization and token endpoints must answer with an OIDC
+    // error rather than 404 (a 404 means the advertised URL is not routed to the provider at all).
+    const jwks = await request.get(discovery.jwks_uri)
+    expect(jwks.status(), `GET ${discovery.jwks_uri}`).toBe(200)
+    expect(Array.isArray((await jwks.json()).keys)).toBe(true)
+
+    const authorize = await request.get(discovery.authorization_endpoint, {
+      headers: apiHeaders(),
+      maxRedirects: 0,
+    })
+    expect(authorize.status(), `GET ${discovery.authorization_endpoint}`).not.toBe(404)
+    expect(authorize.status()).toBeLessThan(500)
+
+    const token = await request.post(discovery.token_endpoint, {
+      headers: apiHeaders(),
+      form: { grant_type: 'authorization_code', code: 'invalid-code' },
+    })
+    expect(token.status(), `POST ${discovery.token_endpoint}`).not.toBe(404)
+    expect(token.ok()).toBeFalsy()
+    expect(token.status()).toBeLessThan(500)
   })
+})
 
-  test('POST /api/auth/token - should require valid grant', async ({ request }) => {
-    const response = await request.post(`${API_BASE_URL}/auth/token`, {
-      data: {
-        grant_type: 'authorization_code',
-        code: 'invalid-code',
-      },
+// Kept for the protocol routes that still live under /api/auth.
+test.describe('API: Passwordless Endpoints', () => {
+  test('POST /api/auth/passwordless/send - should require an email', async ({ request }) => {
+    const response = await request.post(`${API_BASE_URL}/auth/passwordless/send`, {
+      headers: apiHeaders(),
+      data: {},
     })
 
-    // Should reject invalid code
     expect(response.ok()).toBeFalsy()
+    expect(response.status()).toBeLessThan(500)
   })
 })

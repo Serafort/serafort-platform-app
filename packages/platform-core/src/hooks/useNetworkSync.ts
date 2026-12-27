@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { onlineManager } from '@tanstack/react-query'
-import { useNetwork } from '@cap/platform-store'
-import { refreshManager, replayOfflineQueue } from '@cap/platform-store'
+import { useNetwork } from '@serafort/platform-store'
+import { refreshManager, replayOfflineQueue } from '@serafort/platform-store'
 
 export const useNetworkSync = () => {
   const { setOnline, setOffline } = useNetwork()

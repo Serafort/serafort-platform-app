@@ -11,7 +11,7 @@ let mockUser: any = null
 let mockHasHydrated = false
 let mockRefreshAuthFunc: any = mockRefreshAuth
 
-vi.mock('@cap/platform-core', () => ({
+vi.mock('@serafort/platform-core', () => ({
   useAuth: () => ({
     user: mockUser,
     isAuthenticated: mockIsAuthenticated,

@@ -1,5 +1,5 @@
 /**
- * @cap/module-widget-studio — AI-Powered Agentic Widget Generation Platform
+ * @serafort/module-widget-studio — AI-Powered Agentic Widget Generation Platform
  *
  * CAPModule contract for the Widget Studio feature.
  * Exports: module contract, panel/FAB components, agent orchestrator.
@@ -9,11 +9,12 @@
  *   → Widget DSL → Validation → Widget Registry → Dynamic Renderer
  *   → Tenant Theme Provider → Dashboard
  */
-import type { CAPModule } from "@cap/shared-types";
+import type { CAPModule } from "@serafort/shared-types";
 import { widgetStudioRouteConfig } from "./routes/routes";
 import { widgetStudioDictionaries } from "./i18n/registry";
-import { globalWidgetRegistry } from "@cap/platform-core";
-import { DynamicLayoutWidget } from "@cap/theme";
+import { globalWidgetRegistry, globalPluginRegistry } from "@serafort/platform-core";
+import { DynamicLayoutWidget } from "@serafort/theme";
+import WidgetStudioPanel from "./screens/WidgetStudioPanel";
 
 // Register the core dynamic layout widget used by AI
 globalWidgetRegistry.register({
@@ -21,6 +22,9 @@ globalWidgetRegistry.register({
   titleKey: "theme.widgets.dynamicLayout.title",
   Component: DynamicLayoutWidget,
 });
+
+// Register panel component in global plugin registry for plug-and-play dashboard usage
+globalPluginRegistry.registerComponent("WidgetStudioPanel", WidgetStudioPanel);
 
 // Public component exports
 export { default as WidgetStudioPanel } from "./screens/WidgetStudioPanel";
@@ -35,7 +39,53 @@ export {
   publishDraft,
   cancelPipelineRun,
 } from "./agents/AgentOrchestrator";
-export { validateWidgetDsl, APPROVED_WIDGETS } from "./agents/ValidationAgent";
+export {
+  validateWidgetDsl,
+  getApprovedWidgetIds,
+  resolveGeneratedDsl,
+  describeValidationFailure,
+  APPROVED_WIDGETS,
+} from "./agents/ValidationAgent";
+export {
+  DSL_SCHEMA_VERSION,
+  migrateWidgetDsl,
+  stampSchemaVersion,
+} from "./agents/dslSchema";
+export {
+  buildClientAuditEntry,
+  adoptServerAuditEntries,
+  isAttestedTrail,
+  resolveActor,
+} from "./agents/auditTrail";
+export {
+  detectStructuralIntent,
+  applyStructuralRefinement,
+  buildRefinementPrompt,
+  buildRefinementRequest,
+} from "./agents/refineDraft";
+export { DATA_SOURCE_PROVIDERS } from "./agents/ValidationAgent";
+export {
+  resolveDataSource,
+  describeBindingProblem,
+  dataSourceKey,
+  DataSourceError,
+  type DataSourceBinding,
+  type DataSourceResult,
+} from "./data/dataSourceRuntime";
+export { useWidgetData } from "./hooks/useWidgetData";
+export type { DataSourceProvider } from "./agents/ValidationAgent";
+export { default as RefineInput } from "./components/RefineInput";
+export {
+  startPipelineRun,
+  requestPipelineRun,
+  attachPipelineRun,
+  buildGeneratePayload,
+  executeBackendAgentPipeline,
+  cancelBackendAgentPipeline,
+  type PipelineRunOptions,
+  type PipelineRunResponse,
+  type PipelineRunResult,
+} from "./agents/pipeline";
 export {
   sanitizePrompt,
   extractJson,
@@ -63,7 +113,7 @@ export { WidgetStudioPath } from "./routes/path";
  */
 export const WidgetStudioModule: CAPModule = {
   id: "widget-studio-module",
-  version: "1.0.0",
+  version: "1.0.1",
   name: "AI Widget Studio",
   description:
     "AI-Powered Agentic Widget Generation Platform. Uses a 6-agent Gemini pipeline to produce " +

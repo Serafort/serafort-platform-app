@@ -9,8 +9,10 @@ export * from "./hooks";
 export * from "./styled";
 export * from "./styles";
 export * from "./store/themeEditorStore";
+export * from "./store/savedThemeStore";
 export * from "./store/widgetMarketplaceStore";
 export * from "./store/widgetInspectorStore";
+export { aiWidgetGeneratorService } from "./services/aiWidgetGeneratorService";
 
 export * from "./assets";
 
@@ -32,8 +34,12 @@ export * from "./assets/themes";
 export { default as coreOverrides } from "./overrides/core-overrides";
 export { default as themeConfig, type ThemeConfig } from "./config/themeConfig";
 
-// Container-size context + widget registry. These moved here from @cap/platform-core
+// Container-size context + widget registry. These moved here from @serafort/platform-core
 // (a higher tier) so the widget components in this package no longer import upward.
-// @cap/platform-core re-exports them, so its public API is unchanged.
+// @serafort/platform-core re-exports them, so its public API is unchanged.
 export * from "./contexts/ContainerSizeContext";
 export * from "./registry/WidgetRegistry";
+
+// Writing-direction (LTR/RTL) provider
+export { DirectionProvider } from "./direction/DirectionProvider";
+export type { DirectionProviderProps } from "./direction/DirectionProvider";

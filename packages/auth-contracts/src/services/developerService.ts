@@ -1,5 +1,5 @@
-import { apiClient, type FetchResponse } from "@cap/platform-store";
-import { ENDPOINTS } from "@cap/api-contracts";
+import { apiClient, type FetchResponse } from "@serafort/platform-store";
+import { ENDPOINTS } from "@serafort/api-contracts";
 
 export interface DeveloperApiKeyItem {
   id: number;
@@ -12,14 +12,67 @@ export interface DeveloperApiKeyItem {
   updatedAt?: string;
 }
 
+/**
+ * A webhook subscription as `Webhook.serialize()` returns it. Note `id` is a
+ * uuid string, not a number — the table's primary key is `uuid`.
+ */
 export interface WebhookItem {
-  id: number;
+  id: string;
+  /** Null means platform-wide — visible to every tenant. */
+  organizationId: string | null;
   url: string;
   eventTypes: string[];
   isActive: boolean;
-  secret: string;
+  /** True when auto-disabled by the retry budget, or manually paused. */
+  isDisabled: boolean;
+  maxRetries: number;
+  timeoutSeconds: number;
+  /**
+   * Governs `pre_registration` / `pre_token_minting` (the blocking Actions
+   * hook trigger points) when this endpoint is unreachable: `fail_open` logs
+   * and proceeds, `fail_closed` blocks the registration/token-mint. Has no
+   * effect on fire-and-forget notification events or on `post_login`.
+   */
+  failurePolicy: "fail_open" | "fail_closed";
+  failureCount: number;
+  lastTriggeredAt: string | null;
+  /**
+   * Set when the retry budget auto-disabled the endpoint. Null with
+   * `isActive: false` means an admin simply paused it.
+   */
+  disabledAt: string | null;
+  /**
+   * Only ever populated on the create response. Reads withhold it, so treat any
+   * value here as one-time-only.
+   */
+  secret?: string;
   createdAt: string;
   updatedAt?: string;
+}
+
+/** The catalogue of subscribable events, grouped by category. */
+export interface WebhookEventCatalog {
+  categories: Record<string, string[]>;
+}
+
+/**
+ * What actually happened when the server dialled the endpoint. Returned on a
+ * successful ping (HTTP 200) and on a failed one (HTTP 502) alike, so the
+ * console can render the transport detail either way.
+ */
+export interface WebhookTestResult {
+  ok: boolean;
+  message: string;
+  webhookUrl: string;
+  statusCode: number | null;
+  statusText: string | null;
+  durationMs: number;
+  requestHeaders: Record<string, string>;
+  responseHeaders: Record<string, string> | null;
+  responseBody: string | null;
+  error: string | null;
+  payload: unknown;
+  webhook: WebhookItem;
 }
 
 export class DeveloperService {
@@ -58,6 +111,15 @@ export class DeveloperService {
   }
 
   /**
+   * Fetch the server's catalogue of subscribable event types
+   */
+  async listWebhookEventTypes(): Promise<FetchResponse<WebhookEventCatalog>> {
+    return apiClient.get<WebhookEventCatalog>(
+      ENDPOINTS.developer.webhookEventTypes,
+    );
+  }
+
+  /**
    * Get single webhook by ID
    */
   async getWebhook(id: number | string): Promise<FetchResponse<WebhookItem>> {
@@ -71,12 +133,17 @@ export class DeveloperService {
     url: string;
     eventTypes: string[];
     isActive?: boolean;
+    failurePolicy?: "fail_open" | "fail_closed";
   }): Promise<FetchResponse<WebhookItem>> {
     return apiClient.post<WebhookItem>(ENDPOINTS.developer.webhooks, data);
   }
 
   /**
    * Update existing webhook configuration
+   *
+   * The backend only registers `PATCH /api/admin/webhooks/:id`
+   * (`webhooks_controller.update`) — there is no `PUT` route for this
+   * resource, so a `PUT` request 404s and every edit silently fails.
    */
   async updateWebhook(
     id: number | string,
@@ -84,9 +151,10 @@ export class DeveloperService {
       url?: string;
       eventTypes?: string[];
       isActive?: boolean;
+      failurePolicy?: "fail_open" | "fail_closed";
     },
   ): Promise<FetchResponse<WebhookItem>> {
-    return apiClient.put<WebhookItem>(
+    return apiClient.patch<WebhookItem>(
       ENDPOINTS.developer.webhookById(id),
       data,
     );
@@ -104,14 +172,11 @@ export class DeveloperService {
    */
   async testWebhook(
     id: number | string,
-  ): Promise<
-    FetchResponse<{ message: string; webhookUrl: string; payload: unknown }>
-  > {
-    return apiClient.post<{
-      message: string;
-      webhookUrl: string;
-      payload: unknown;
-    }>(ENDPOINTS.developer.testWebhook(id), {});
+  ): Promise<FetchResponse<WebhookTestResult>> {
+    return apiClient.post<WebhookTestResult>(
+      ENDPOINTS.developer.testWebhook(id),
+      {},
+    );
   }
 }
 

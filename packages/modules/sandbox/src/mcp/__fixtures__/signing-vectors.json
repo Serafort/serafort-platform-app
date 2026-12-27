@@ -1,0 +1,163 @@
+{
+  "identity": {
+    "privateJwk": {
+      "crv": "Ed25519",
+      "d": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+      "x": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+      "kty": "OKP"
+    },
+    "publicJwk": {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ"
+    },
+    "did": "did:key:z6MkneMkZqwqRiU5mJzSG3kDwzt9P8C59N4NGTfBLfSGE7c7"
+  },
+  "rawToken": "sft_agt_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "cases": [
+    {
+      "name": "execute a read tool",
+      "method": "POST",
+      "path": "/api/v1/mcp/execute",
+      "body": {
+        "tool": "agent.introspect_token",
+        "intent": "agent:introspect",
+        "params": {}
+      },
+      "hasBody": true,
+      "now": 1790000000000,
+      "nonce": "nonce-0",
+      "canonical": "{\"intent\":\"agent:introspect\",\"params\":{},\"tool\":\"agent.introspect_token\"}",
+      "message": "serafort-mcp-sig-v1\ndid:key:z6MkneMkZqwqRiU5mJzSG3kDwzt9P8C59N4NGTfBLfSGE7c7\n978191ea5e9161f205e325540162d57ff7839e05be42a153dd010daffd840e37\n1790000000000\nnonce-0\nPOST\n/api/v1/mcp/execute\n545a55f3dc37f801008edfd6b722d65bd32acfc6894006880163eea018eaa3d7",
+      "headers": {
+        "x-serafort-timestamp": "1790000000000",
+        "x-serafort-nonce": "nonce-0",
+        "x-serafort-signature": "EFUSriuOVEDRbyv2aqIN3Ootst33s4v2pxyySPSCO-szvqJpPx8dImel7WPKMB3AF4uquRLbwB1dyo7VntsVCQ"
+      }
+    },
+    {
+      "name": "nested objects with unsorted keys, unicode, numbers and booleans",
+      "method": "POST",
+      "path": "/api/v1/mcp/execute",
+      "body": {
+        "z": 1,
+        "a": {
+          "y": [
+            3,
+            2,
+            1
+          ],
+          "b": null,
+          "c": "héllo ✓ 日本",
+          "d": 1.5,
+          "e": 0,
+          "f": true
+        },
+        "m": [
+          {
+            "q": 1,
+            "p": 2
+          }
+        ]
+      },
+      "hasBody": true,
+      "now": 1790000001000,
+      "nonce": "nonce-1",
+      "canonical": "{\"a\":{\"b\":null,\"c\":\"héllo ✓ 日本\",\"d\":1.5,\"e\":0,\"f\":true,\"y\":[3,2,1]},\"m\":[{\"p\":2,\"q\":1}],\"z\":1}",
+      "message": "serafort-mcp-sig-v1\ndid:key:z6MkneMkZqwqRiU5mJzSG3kDwzt9P8C59N4NGTfBLfSGE7c7\n978191ea5e9161f205e325540162d57ff7839e05be42a153dd010daffd840e37\n1790000001000\nnonce-1\nPOST\n/api/v1/mcp/execute\nc0b70e7e02deac497f74945f2a67694a586cd823f66b971bfdec9fa700f383db",
+      "headers": {
+        "x-serafort-timestamp": "1790000001000",
+        "x-serafort-nonce": "nonce-1",
+        "x-serafort-signature": "bZwUhHm0UrjdeTL4Uk_jJiXapPK_BUCj6Pd07CuDUWWJQ8WDvyeNKnqApmK9LSi78ysuBtjzmKTGHMOQ_aoZDw"
+      }
+    },
+    {
+      "name": "staged production change",
+      "method": "POST",
+      "path": "/api/v1/mcp/execute",
+      "body": {
+        "tool": "policy.apply_prod",
+        "intent": "policy:apply",
+        "reason": "Tighten \"production\" access",
+        "params": {
+          "policyId": "p1",
+          "rules": [
+            {
+              "effect": "deny",
+              "roles": [
+                "user"
+              ],
+              "actions": [
+                "read"
+              ],
+              "resources": [
+                "customer_data"
+              ]
+            }
+          ],
+          "changesetId": "00000000-0000-4000-8000-000000000000"
+        }
+      },
+      "hasBody": true,
+      "now": 1790000002000,
+      "nonce": "nonce-2",
+      "canonical": "{\"intent\":\"policy:apply\",\"params\":{\"changesetId\":\"00000000-0000-4000-8000-000000000000\",\"policyId\":\"p1\",\"rules\":[{\"actions\":[\"read\"],\"effect\":\"deny\",\"resources\":[\"customer_data\"],\"roles\":[\"user\"]}]},\"reason\":\"Tighten \\\"production\\\" access\",\"tool\":\"policy.apply_prod\"}",
+      "message": "serafort-mcp-sig-v1\ndid:key:z6MkneMkZqwqRiU5mJzSG3kDwzt9P8C59N4NGTfBLfSGE7c7\n978191ea5e9161f205e325540162d57ff7839e05be42a153dd010daffd840e37\n1790000002000\nnonce-2\nPOST\n/api/v1/mcp/execute\n0e0b3d7740f0516b69ea72ca1b4114cd5fdad454d7e3e9e55844b1f1ae16d5cb",
+      "headers": {
+        "x-serafort-timestamp": "1790000002000",
+        "x-serafort-nonce": "nonce-2",
+        "x-serafort-signature": "gNGJVBGpQuK55tYIQ6R7ZqX417r9IUfinOAyO_D3eiFZJvAxkbrGOWEFBLb06xJXmvJbZgGVUtsJWshc8yG0Dg"
+      }
+    },
+    {
+      "name": "GET without a body",
+      "method": "GET",
+      "path": "/api/v1/mcp/tools",
+      "body": null,
+      "hasBody": false,
+      "now": 1790000003000,
+      "nonce": "nonce-3",
+      "canonical": "{}",
+      "message": "serafort-mcp-sig-v1\ndid:key:z6MkneMkZqwqRiU5mJzSG3kDwzt9P8C59N4NGTfBLfSGE7c7\n978191ea5e9161f205e325540162d57ff7839e05be42a153dd010daffd840e37\n1790000003000\nnonce-3\nGET\n/api/v1/mcp/tools\n44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "headers": {
+        "x-serafort-timestamp": "1790000003000",
+        "x-serafort-nonce": "nonce-3",
+        "x-serafort-signature": "F-9Z-fhmnsTscPCUpByiQ_-3ukn4f6cLa_SnAhxHCy8SGFKJTTSnvbYxj5jSdxikueq7WFJieDMmyuDK9tzlAQ"
+      }
+    },
+    {
+      "name": "empty object body",
+      "method": "POST",
+      "path": "/api/v1/mcp/execute",
+      "body": {},
+      "hasBody": true,
+      "now": 1790000004000,
+      "nonce": "nonce-4",
+      "canonical": "{}",
+      "message": "serafort-mcp-sig-v1\ndid:key:z6MkneMkZqwqRiU5mJzSG3kDwzt9P8C59N4NGTfBLfSGE7c7\n978191ea5e9161f205e325540162d57ff7839e05be42a153dd010daffd840e37\n1790000004000\nnonce-4\nPOST\n/api/v1/mcp/execute\n44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "headers": {
+        "x-serafort-timestamp": "1790000004000",
+        "x-serafort-nonce": "nonce-4",
+        "x-serafort-signature": "e5rQgCMdleqK1hPm-4jIt04yFpWZu9zmJr5GNa-EttcPJM2-DINLaH9bUZq0j37i2RMLfB72rNERyemHaxaXDA"
+      }
+    },
+    {
+      "name": "lowercase method is upper-cased in the message",
+      "method": "post",
+      "path": "/api/v1/mcp/execute",
+      "body": {
+        "tool": "x"
+      },
+      "hasBody": true,
+      "now": 1790000005000,
+      "nonce": "nonce-5",
+      "canonical": "{\"tool\":\"x\"}",
+      "message": "serafort-mcp-sig-v1\ndid:key:z6MkneMkZqwqRiU5mJzSG3kDwzt9P8C59N4NGTfBLfSGE7c7\n978191ea5e9161f205e325540162d57ff7839e05be42a153dd010daffd840e37\n1790000005000\nnonce-5\nPOST\n/api/v1/mcp/execute\nd97c971ce25c92f4cb77b0d468cce08df2d81a1e1e0400719de41d5f18ba3662",
+      "headers": {
+        "x-serafort-timestamp": "1790000005000",
+        "x-serafort-nonce": "nonce-5",
+        "x-serafort-signature": "_YBVZabsaVHOBQ_4TZ94gIz_8VgL7Sfr9I0InCmMa-4YzGTKjoXM-Zby0FQU6qTVl90COgdNNtVZ0A2sWXO5AA"
+      }
+    }
+  ]
+}

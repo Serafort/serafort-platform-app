@@ -9,16 +9,17 @@ import { useMedia } from 'react-use'
 import { KBarProvider, KBarPortal, KBarPositioner, KBarSearch, useKBar, type KBarState } from 'kbar'
 import SearchResults from './SearchResults'
 import StyledKBarAnimator from './StyledKBarAnimator'
-import type { ChildrenType } from '@cap/shared-types'
-import { useSettings } from '@cap/platform-store'
-import { i18n as i18nConfig, getSearchItems } from '@cap/platform-core'
+import type { ChildrenType } from '@serafort/shared-types'
+import { useSettings } from '@serafort/platform-store'
+import { i18n as i18nConfig } from '@serafort/shared-types'
+import { useShellSearchItems } from '../../contexts/ShellAdapterContext'
 import { useVerticalNav } from '../../hooks/useVerticalNav'
 import {
   zIndexScale,
   searchTokens,
   getSearchBackdropBgColor,
   getTenantThemeEffects,
-} from '@cap/theme'
+} from '@serafort/theme'
 
 export type Locale = (typeof i18nConfig)['locales'][number]
 
@@ -66,7 +67,7 @@ const NavSearch = () => {
   const isGlassEffect = getTenantThemeEffects(theme).globalType === 'glass'
   const { lang: locale } = useParams<{ lang?: string }>()
 
-  const dynamicSearchData = getSearchItems()
+  const dynamicSearchData = useShellSearchItems()
 
   const searchActions = dynamicSearchData.map((item) => {
     const rawName = item.name || ''
@@ -90,17 +91,25 @@ const NavSearch = () => {
       url: undefined,
       perform: () =>
         item.url.startsWith('http')
-          ? window.open(item.url, '_blank')
+          ? window.open(item.url, '_blank', 'noopener,noreferrer')
           : navigate(getLocalizedUrl(item.url, locale || '')),
     }
   })
+
+  const isSearchCollapsed = isBreakpointReached || isSmallScreen
 
   return (
     <KBarProvider actions={searchActions}>
       <ComponentWithUseKBar
         triggerClick
-        sx={{ display: 'flex', cursor: 'pointer' }}
-        {...((settings.layout === 'horizontal' || isBreakpointReached) && {
+        sx={{
+          display: 'flex',
+          flex: isSearchCollapsed ? '0 0 auto' : 1,
+          minWidth: 0,
+          cursor: 'pointer',
+          justifyContent: isSearchCollapsed ? 'center' : 'flex-start',
+        }}
+        {...(isSearchCollapsed && {
           icon: (
             <IconButton aria-label='Open search' sx={{ color: 'text.primary' }}>
               <Search />
@@ -108,7 +117,30 @@ const NavSearch = () => {
           ),
         })}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: searchTokens.header.gap }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: searchTokens.header.gap,
+            inlineSize: '100%',
+            paddingInline: '0.5rem 1rem',
+            // A box-shadow blurs around every edge of the shape, including
+            // left/right, no matter what the y-offset is - a border only
+            // ever renders on the edge it's named for, so it's the only way
+            // to get a shadow-like cue confined to just the bottom.
+            borderBottom: (theme) =>
+              theme.palette.mode === 'dark'
+                ? '2px solid rgba(0, 0, 0, 0.5)'
+                : '2px solid rgba(15, 23, 42, 0.12)',
+            transition: 'border-color 150ms ease',
+            '&:hover': {
+              borderBottomColor: (theme) =>
+                theme.palette.mode === 'dark'
+                  ? 'rgba(0, 0, 0, 0.7)'
+                  : 'rgba(15, 23, 42, 0.22)',
+            },
+          }}
+        >
           <IconButton aria-label='Open search' sx={{ color: 'text.primary' }}>
             <Search />
           </IconButton>
@@ -164,6 +196,7 @@ const NavSearch = () => {
                 sx={{ display: 'flex', cursor: 'pointer' }}
                 icon={
                   <Close
+                    aria-label='Close search'
                     sx={{ fontSize: searchTokens.header.closeIconFontSize, color: 'text.primary' }}
                   />
                 }

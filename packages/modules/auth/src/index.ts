@@ -1,5 +1,6 @@
 import React from 'react'
-import type { CAPModule } from '@cap/shared-types'
+import { UNIMPLEMENTED_PATHS } from '@serafort/shared-types'
+import type { CAPModule } from '@serafort/shared-types'
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
 import VpnKeyOutlinedIcon from '@mui/icons-material/VpnKeyOutlined'
 import ExtensionOutlinedIcon from '@mui/icons-material/ExtensionOutlined'
@@ -14,6 +15,8 @@ import HubOutlinedIcon from '@mui/icons-material/HubOutlined'
 import TerminalOutlinedIcon from '@mui/icons-material/TerminalOutlined'
 import MonitorHeartOutlinedIcon from '@mui/icons-material/MonitorHeartOutlined'
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
+import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined'
+import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PasswordOutlinedIcon from '@mui/icons-material/PasswordOutlined'
 import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined'
@@ -22,6 +25,7 @@ import WebhookOutlinedIcon from '@mui/icons-material/WebhookOutlined'
 import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined'
 import PersonAddAltOutlinedIcon from '@mui/icons-material/PersonAddAltOutlined'
 import LockResetOutlinedIcon from '@mui/icons-material/LockResetOutlined'
+import CreditCardOutlinedIcon from '@mui/icons-material/CreditCardOutlined'
 
 import { authRouteConfig, authRoutes } from './routes/routes'
 import Path, {
@@ -52,8 +56,11 @@ export {
   UserDirectoryPath,
 }
 export { createAdminRoute, createAuthRoute } from './routes/routeHelpers'
+export { useActiveOrganizationId } from './modules/authentication-core/hooks/useActiveOrganizationId'
+export * from './modules/authentication-core/components/shared/admin'
+export { default as AuthConfirmDrawer, type AuthConfirmDrawerProps } from './modules/authentication-core/components/shared/auth/AuthConfirmDrawer'
 import { authRegistry } from './registry/AuthRegistry'
-import { registerDictionary, getMergedDictionary } from '@cap/platform-core'
+import { registerDictionary, getMergedDictionary } from '@serafort/platform-core'
 
 import enAuthCore from './modules/authentication-core/data/dictionaries/en.json'
 import arAuthCore from './modules/authentication-core/data/dictionaries/ar.json'
@@ -99,22 +106,14 @@ import { MFATOTPPlugin } from './plugins/MFATOTPPlugin'
 
 // Core Exports (Prioritized)
 export * from './modules/authentication-core/types/api.types'
-export * from './modules/authentication-core/types/auth.types'
 export * from './modules/authentication-core/utils/schema'
 export * from './modules/authentication-core'
+export * from './modules/authorization-engine/hooks'
 
 // Sub-module selective exports to avoid collisions
 export {
-  ActiveSessions,
-  ActiveSessionsManagement,
-  UserActivityTimeline,
-  AccountOverview,
-  ChangePassword,
-  DesactivateAccount,
   sessionService,
   SESSION_QUERY_KEYS,
-  useChangePasswordMutation,
-  useDeactivateAccountMutation,
   normalizeUserSession,
 } from './modules/session-manager'
 export {
@@ -125,21 +124,8 @@ export {
   useDeleteWebhook,
   useTestWebhook,
   useRoles,
-  useRoleStats,
-  useRolePermissions,
-  useRole,
   useCreateRole,
-  useUpdateRole,
-  useDeleteRole,
-  useDuplicateRole,
-  useSyncRolePermissions,
-  useSyncRoleParents,
   usePermissions,
-  useCreatePermission,
-  useUpdatePermission,
-  useDeletePermission,
-  useGrantPermission,
-  useRevokePermission,
   useAccessPolicies,
   useSaveAccessPolicies,
   useSimulatePolicy,
@@ -147,33 +133,11 @@ export {
   useDecompilePolicy,
   useDefaultPolicySet,
   useEvaluatePolicy,
-  useMemberOverrides,
-  useAddMemberOverride,
-  useRemoveMemberOverride,
   useDeveloperApiKeys,
   useCreateDeveloperApiKey,
   useRevokeDeveloperApiKey,
   useClientBranding,
   useUpdateClientBranding,
-  useUpdateUserStatus,
-  useSSFConfig,
-  useUpdateSSFConfig,
-  useTestSSFStream,
-  useBroadcastSSFEvent,
-  useSSFHistory,
-  useSAMLConfig,
-  useUpdateSAMLConfig,
-  useSAMLMetadata,
-  useFetchRemoteMetadata,
-  useRemoteMetadata,
-  useRecentSAMLEntities,
-  useJWKSKeys,
-  useRotateJWKSKeys,
-  useDeleteJWKSKey,
-  useCreateJWKSKey,
-  useGetJWKSKeyDetail,
-  useCheckDomain,
-  RoleIndicator,
   AdminRoute,
   adminService,
   authorizationService,
@@ -187,20 +151,11 @@ export { AuthRoute, GuestRoute } from './modules/authentication-core'
 
 // Platform Cluster Exports
 export {
-  AdminOverviewDashboard,
-  AuthEventsMonitor,
-  RealTimeAuthEventsMonitor,
-  RealTimeAuthEventsMonitorV2,
+  UnifiedAuthEventsConsole,
   SystemHealthDashboard,
   SecurityHealthCheck,
-  MFAUsageAnalytics,
-  EmailTestingDashboard,
-  EmailTemplatePreview,
-  ExportAuditTrail,
   ApplicationDashboard,
   ApplicationDetailView,
-  APIExplorerDashboard,
-  ScopesRegistry,
   WebhookManagement,
   ModuleManagementDashboard,
   CsrfErrorScreen,
@@ -211,69 +166,46 @@ export {
   BrowserNotSupported,
   adminMonitoringService,
   developerService,
-  useAdminOverviewQuery,
-  useAdminSessionStatsQuery,
-  useAdminTrendsQuery,
-  useAdminMfaStatsQuery,
   useAdminAuditLogsQuery,
   useAdminAlertsQuery,
-  useAcknowledgeAlertMutation,
-  useResolveAlertMutation,
-  useEmailTemplatesQuery,
-  useEmailTemplateByIdQuery,
-  useEmailTemplatePreviewMutation,
-  useSendTestEmailMutation,
-  useExportAuditTrailMutation,
-  useClientsQuery,
-  useClientDetailQuery,
-  useCreateClientMutation,
-  useUpdateClientMutation,
-  useDeleteClientMutation,
-  useRotateClientSecretMutation,
-  useScopesQuery,
-  useCreateScopeMutation,
-  useUpdateScopeMutation,
-  useDeleteScopeMutation,
-  useWebhooksQuery,
-  useWebhookDetailQuery,
-  useCreateWebhookMutation,
-  useUpdateWebhookMutation,
-  useDeleteWebhookMutation,
-  useTestWebhookMutation,
   useAuthEventsStream,
 } from './modules/platform-cluster'
 export * from './modules/mfa-orchestrator'
 export * from './modules/identity-broker/screens'
+export {
+  useSSFConfig,
+  useUpdateSSFConfig,
+  useTestSSFStream,
+  useBroadcastSSFEvent,
+  useSSFHistory,
+  useSAMLConfig,
+  useUpdateSAMLConfig,
+  useSAMLMetadata,
+  useUploadSAMLMetadata,
+  useFetchRemoteMetadata,
+  useRemoteMetadata,
+  useRecentSAMLEntities,
+  useJWKSKeys,
+  useRotateJWKSKeys,
+  useDeleteJWKSKey,
+  useCreateJWKSKey,
+  useGetJWKSKeyDetail,
+} from './modules/identity-broker/hooks'
 export * from './modules/passwordless-service'
 export * from './modules/developer-console'
+export * from './modules/billing'
 export { apiExplorerService } from './modules/platform-cluster'
 export type {
   SandboxExecutionResult,
   OpenAPISpec,
   OpenAPIPathItem,
 } from './modules/platform-cluster'
-export type { AccessPolicy, AccessPolicyRule } from '@cap/shared-types'
+export type { AccessPolicy, AccessPolicyRule } from '@serafort/shared-types'
 export type { AuthAccessPolicy } from './domain-kernel/src/types/authorization'
 
 // User Directory - Export everything EXCEPT the ones that collide with authentication-core
 export {
-  useProfiles,
-  useProfileById,
-  useProfileActiveStatus,
-  useUploadProfile,
-  useSetActiveProfile,
-  useUpdateResumeProfile,
-  useDeleteProfile,
-  useUserPreferences,
-  useUpdatePreferences,
-  useSecurityStatus,
-  useActivityTimeline,
   useGetUser,
-  useUserPasskeys,
-  useLinkedAccounts,
-  useUserTokens,
-  useChangeEmail,
-  useChangePassword,
 } from './modules/user-directory'
 
 export { useSessionGuard } from './modules/session-manager/middlewares/useSessionGuard'
@@ -281,13 +213,29 @@ export { useSessionGuard } from './modules/session-manager/middlewares/useSessio
 export { idaasFacade } from './idaas-facade/src'
 export type { IIdaasFacade } from './idaas-facade/src'
 
+/**
+ * Menu and search entries that lead to a screen parked in `_retired/` (its route is listed in
+ * UNIMPLEMENTED_PATHS) are left out, so nothing in the shell links to a 404. Routing the screen again and
+ * deleting its UNIMPLEMENTED_PATHS entry brings its entry back without touching this file.
+ */
+const withoutRetiredScreens = <T extends { path?: string; url?: string }>(items: T[]): T[] =>
+  items.filter(
+    (item) =>
+      !(item.path && item.path in UNIMPLEMENTED_PATHS) &&
+      !(item.url && item.url in UNIMPLEMENTED_PATHS),
+  )
+
 export const AuthModule: CAPModule = {
   id: 'auth-module',
   version: '1.0.0',
+  name: 'Authentication & Platform Cluster',
+  description:
+    'IDaaS authentication, MFA and passkeys, the authorization engine, the user and organization ' +
+    'directory, the developer console and the platform governance screens.',
   routes: authRouteConfig,
   i18n: { en, ar, fr },
   plugins: [],
-  navItems: [
+  navItems: withoutRetiredScreens([
     // --- ACCOUNT & SECURITY SECTION (USER) ---
     {
       id: 'auth-account-section',
@@ -332,7 +280,7 @@ export const AuthModule: CAPModule = {
       id: 'auth-mfa',
       label: 'navigation.twoSteps',
       icon: React.createElement(SecurityOutlinedIcon),
-      path: Path.mfa.mfa.dashboard,
+      path: Path.mfa.mfa.management,
       variant: ['vertical', 'horizontal'],
       order: 15,
     },
@@ -470,6 +418,15 @@ export const AuthModule: CAPModule = {
       variant: ['vertical', 'horizontal'],
       order: 42,
     },
+    {
+      id: 'auth-billing',
+      label: 'navigation.billing',
+      icon: React.createElement(CreditCardOutlinedIcon),
+      path: Path.billing.overview,
+      roles: ['admin'],
+      variant: ['vertical', 'horizontal'],
+      order: 43,
+    },
 
     // --- MONITORING & DEVELOPER SECTION (ADMIN) ---
     {
@@ -499,6 +456,33 @@ export const AuthModule: CAPModule = {
       order: 52,
     },
     {
+      id: 'auth-security-alerts',
+      label: 'navigation.securityAlerts',
+      icon: React.createElement(NotificationsActiveOutlinedIcon),
+      path: Path.platformCluster.monitor.alerts,
+      roles: ['admin'],
+      variant: ['vertical', 'horizontal'],
+      order: 52.1,
+    },
+    {
+      id: 'auth-anomalies',
+      label: 'navigation.anomalyDetection',
+      icon: React.createElement(InsightsOutlinedIcon),
+      path: Path.platformCluster.monitor.anomalies,
+      roles: ['admin'],
+      variant: ['vertical', 'horizontal'],
+      order: 52.2,
+    },
+    {
+      id: 'auth-admin-sessions',
+      label: 'navigation.adminSessions',
+      icon: React.createElement(DevicesOutlinedIcon),
+      path: Path.platformCluster.monitor.sessions,
+      roles: ['admin'],
+      variant: ['vertical', 'horizontal'],
+      order: 52.3,
+    },
+    {
       id: 'auth-developer-console',
       label: 'navigation.developerConsole',
       icon: React.createElement(TerminalOutlinedIcon),
@@ -525,8 +509,8 @@ export const AuthModule: CAPModule = {
       variant: ['vertical', 'horizontal'],
       order: 55,
     },
-  ],
-  searchItems: [
+  ]),
+  searchItems: withoutRetiredScreens([
     // Account & User Searches
     {
       id: 'auth-profile',
@@ -566,7 +550,7 @@ export const AuthModule: CAPModule = {
     {
       id: 'auth-mfa',
       name: 'navigation.twoSteps',
-      url: Path.mfa.mfa.dashboard,
+      url: Path.mfa.mfa.management,
       icon: React.createElement(SecurityOutlinedIcon),
       section: 'navigation.security',
     },
@@ -714,7 +698,7 @@ export const AuthModule: CAPModule = {
       icon: React.createElement(ExtensionOutlinedIcon),
       section: 'navigation.systemPlatform',
     },
-  ],
+  ]),
 }
 
 export const initAuthPlugins = (plugins: any[]) => {

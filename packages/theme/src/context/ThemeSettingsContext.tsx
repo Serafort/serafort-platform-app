@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo } from "react";
-import type { Settings } from "@cap/shared-types";
+import type { Settings } from "@serafort/shared-types";
 import { DEFAULT_THEME_CONFIG } from "../types";
 
 const DEFAULT_THEME_SETTINGS: Required<Settings> = {

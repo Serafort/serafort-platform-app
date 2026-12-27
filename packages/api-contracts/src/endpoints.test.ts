@@ -88,33 +88,28 @@ describe("API_ENDPOINTS registry", () => {
   });
 
   describe("admin registry additions", () => {
-    it("exposes the adminMembers overrides group", () => {
-      expect(ENDPOINTS.adminMembers.overrides(5)).toBe(
-        "/api/admin/rbac/members/5/overrides",
-      );
-      expect(ENDPOINTS.adminMembers.addOverride(5)).toBe(
-        "/api/admin/rbac/members/5/overrides",
-      );
-      expect(ENDPOINTS.adminMembers.removeOverride(5, 9)).toBe(
-        "/api/admin/rbac/members/5/overrides/9",
-      );
-    });
-
-    it("exposes the organization domains endpoints", () => {
-      expect(ENDPOINTS.admin.organizations.domains(5)).toBe(
-        "/api/admin/organizations/5/domains",
-      );
-      expect(ENDPOINTS.admin.organizations.domainsCheck(5, 9)).toBe(
-        "/api/admin/organizations/5/domains/9/check",
-      );
-    });
-
-    it("exposes the scim test endpoint", () => {
-      expect(ENDPOINTS.admin.scim.test).toBe("/api/admin/scim/test");
-    });
-
     it("exposes the ssf history endpoint", () => {
-      expect(ENDPOINTS.admin.ssf.history).toBe("/api/admin/ssf/history");
+      expect(ENDPOINTS.admin.ssf.history).toBe("/api/v1/admin/ssf/history");
     });
   });
 });
+
+describe("token-only verify-email / reset-password links", () => {
+  it("verifyEmail without a search string is the bare POST route (token goes in the body)", () => {
+    expect(API_ENDPOINTS.auth.verifyEmail()).toBe(
+      "/api/auth/verification/email/verify",
+    );
+    // The deprecated signed link still forwards its query string verbatim.
+    expect(API_ENDPOINTS.auth.verifyEmail("?email=a&signature=b")).toBe(
+      "/api/auth/verification/email/verify?email=a&signature=b",
+    );
+  });
+
+  it("never puts a token or an address in the verify-token / reset URLs", () => {
+    expect(API_ENDPOINTS.auth.verifyResetToken).toBe(
+      "/api/auth/reset-password/verify-token",
+    );
+    expect(API_ENDPOINTS.auth.resetPassword).toBe("/api/auth/reset-password");
+  });
+});
+

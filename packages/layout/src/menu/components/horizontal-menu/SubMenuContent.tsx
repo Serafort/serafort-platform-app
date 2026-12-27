@@ -1,6 +1,6 @@
 import React from 'react'
 import PerfectScrollbar from 'react-perfect-scrollbar'
-import { getSubmenuMaxBlockSize } from '@cap/theme'
+import { getSubmenuMaxBlockSize } from '@serafort/theme'
 import type { ChildrenType, RootStylesType } from '../../types'
 import StyledHorizontalSubMenuContent from '../../styles/horizontal/StyledHorizontalSubMenuContent'
 

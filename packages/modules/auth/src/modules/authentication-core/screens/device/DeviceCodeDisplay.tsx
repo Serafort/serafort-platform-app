@@ -1,189 +1,185 @@
-﻿import React, { useState, useEffect } from 'react'
-import {
-  Box,
-  Typography,
-  TextField,
-  Button,
-  Alert,
-  Stack,
-  CircularProgress,
-  IconButton,
-  Avatar,
-  alpha,
-  useTheme,
-} from '@mui/material'
+import React, { useState, useEffect, useCallback } from 'react'
+import { Box, Alert, Stack, Button, CircularProgress } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import Devices from '@mui/icons-material/Devices'
-import ArrowBack from '@mui/icons-material/ArrowBack'
-import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline'
+import ShieldOutlined from '@mui/icons-material/ShieldOutlined'
 import { useNavigate } from 'react-router-dom'
 import { useDeviceAuth } from '@idaas/authentication-core/hooks'
-import { motion } from 'framer-motion'
+import { parseAuthRequestError } from '../../utils/authRequestError'
+import {
+  AuthPageLayout,
+  AuthCard,
+  AuthCardHeader,
+  AuthCodeInput,
+  AuthBackLink,
+} from '../../components/shared/auth'
+import { Path } from '../../../../routes/path'
+
+/** RFC 8628 user codes are eight characters, conventionally shown as XXXX-XXXX. */
+const CODE_LENGTH = 8
+const CODE_GROUPS = [4, 4]
 
 const DeviceCodeDisplay = () => {
   const { t } = useTranslation('auth')
-  const theme = useTheme()
   const navigate = useNavigate()
   const [code, setCode] = useState('')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const { mutate: verifyCode, isPending } = useDeviceAuth()
 
-  // Auto-format: XXXX-XXXX
-  useEffect(() => {
-    if (code) {
-      const cleaned = code.replace(/[^A-Z0-9]/gi, '').toUpperCase()
-      let formatted = cleaned
-      if (cleaned.length > 4) formatted = `${cleaned.slice(0, 4)}-${cleaned.slice(4, 8)}`
-      if (formatted !== code) setCode(formatted)
-    }
-  }, [code])
+  const isComplete = code.length === CODE_LENGTH
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+  const submitCode = useCallback((value: string) => {
     setErrorMessage(null)
-    const cleanedCode = code.replace(/-/g, '')
-    if (cleanedCode.length !== 8) return
 
-    verifyCode(cleanedCode, {
-      onSuccess: (response: any) => {
+    verifyCode(value, {
+      onSuccess: (response) => {
         if (response.data.success && response.data.redirectUrl) {
           window.location.href = response.data.redirectUrl
         } else {
           setErrorMessage(t('device.errorGeneric', 'Verification failed. Please check the code.'))
         }
       },
-      onError: (err: any) => {
+      onError: (err) => {
         setErrorMessage(
-          err.response?.data?.error === 'invalid_user_code'
+          parseAuthRequestError(err).errorCode === 'invalid_user_code'
             ? t('device.invalidCode', 'Invalid or expired code. Please try again.')
             : t('device.errorGeneric', 'Verification failed.'),
         )
       },
     })
+  }, [t, verifyCode])
+
+  // Automatic clipboard inspection: pasting or switching to tab with an 8-char code auto-fills and submits
+  useEffect(() => {
+    const handleWindowFocus = async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText && !code) {
+          const text = await navigator.clipboard.readText()
+          const sanitized = text.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()
+          if (sanitized.length === CODE_LENGTH) {
+            setCode(sanitized)
+            submitCode(sanitized)
+          }
+        }
+      } catch {
+        // Clipboard read permission might not be granted; silent fallback
+      }
+    }
+    window.addEventListener('focus', handleWindowFocus)
+    return () => window.removeEventListener('focus', handleWindowFocus)
+  }, [code, submitCode])
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!isComplete || isPending) return
+    submitCode(code)
   }
 
   return (
-    <Box
-      className='animate-scale-in'
-      component={motion.div}
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-      sx={{ width: '100%', maxWidth: 480, mx: 'auto', p: { xs: 3, md: 5 } }}
-    >
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-        <IconButton onClick={() => navigate(-1)} sx={{ color: 'text.secondary', mr: 1 }}>
-          <ArrowBack />
-        </IconButton>
-      </Box>
-
-      <Box sx={{ textAlign: 'center', mb: 4 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-          <Avatar
-            variant='square'
-            sx={{
-              width: 56,
-              height: 56,
-              bgcolor: 'transparent',
-              color: 'primary.main',
-              borderRadius: '24px',
-              border: '2px solid',
-              borderColor: alpha(theme.palette.primary.main, 0.2),
-            }}
-          >
-            <Devices sx={{ fontSize: 32 }} />
-          </Avatar>
-        </Box>
-        <Typography variant='h4' sx={{ fontWeight: 900, mb: 1, letterSpacing: '-0.027em' }}>
-          {t('device.activateTitle', 'Activate Device')}
-        </Typography>
-        <Typography variant='body1' color='text.secondary' sx={{ fontWeight: 500 }}>
-          {t(
+    <AuthPageLayout maxWidth={480}>
+      <AuthCard padding='standard'>
+        <AuthCardHeader
+          icon={<Devices sx={{ fontSize: 32 }} />}
+          title={t('device.activateTitle', 'Activate Device')}
+          subtitle={t(
             'device.enterCodeHelp',
             'Enter the code displayed on your other device to securely link it to your account.',
           )}
-        </Typography>
-      </Box>
+        />
 
-      {errorMessage && (
-        <Alert
-          severity='error'
-          sx={{ mb: 3, borderRadius: 2, '& .MuiAlert-message': { fontWeight: 600 } }}
-        >
-          {errorMessage}
-        </Alert>
-      )}
+        {errorMessage && (
+          <Alert
+            severity='error'
+            role='alert'
+            aria-live='polite'
+            sx={{ mb: 3, borderRadius: 'var(--sf-radius-md, 8px)', '& .MuiAlert-message': { fontWeight: 600 } }}
+          >
+            {errorMessage}
+          </Alert>
+        )}
 
-      <form onSubmit={handleSubmit} noValidate>
-        <Stack spacing={3}>
-          <Box>
-            <Typography
-              variant='caption'
-              sx={{
-                fontWeight: 800,
-                textTransform: 'uppercase',
-                ml: 1,
-                mb: 1,
-                display: 'block',
-                color: 'text.secondary',
-              }}
-            >
-              {t('device.codeLabel', 'Device Code')}
-            </Typography>
-            <TextField
+        <form onSubmit={handleSubmit} noValidate>
+          <Stack spacing={3}>
+            <Box>
+              <AuthCodeInput
+                id='device-code'
+                value={code}
+                onChange={setCode}
+                // Submitting as soon as the eighth character lands keeps the
+                // flow inside the Doherty threshold: the user finishes typing
+                // and the result is already on its way.
+                onComplete={submitCode}
+                length={CODE_LENGTH}
+                groups={CODE_GROUPS}
+                mode='alphanumeric'
+                disabled={isPending}
+                error={Boolean(errorMessage)}
+                autoFocus
+                label={t('device.codeLabel', 'Device Code')}
+                boxLabel={(position, total) =>
+                  t('device.codeBoxLabel', {
+                    position,
+                    total,
+                    defaultValue: 'Device code character {{position}} of {{total}}',
+                  })
+                }
+              />
+            </Box>
+
+            <Button
+              type='submit'
               fullWidth
-              placeholder='0000-0000'
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              variant='outlined'
-              autoFocus
-              autoComplete='off'
-              inputProps={{
-                maxLength: 9,
-                style: {
-                  textAlign: 'center',
-                  fontSize: '1.75rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.15em',
+              variant='contained'
+              size='large'
+              disabled={isPending || !isComplete}
+              endIcon={
+                isPending ? <CircularProgress size={20} color='inherit' /> : undefined
+              }
+              sx={{
+                minHeight: 48,
+                borderRadius: 'var(--sf-radius-lg, 12px)',
+                fontWeight: 700,
+                fontSize: '1rem',
+                textTransform: 'none',
+                bgcolor: 'primary.main',
+                color: '#FFFFFF',
+                '&.Mui-disabled': {
+                  bgcolor: 'action.disabledBackground',
+                  color: 'text.disabled',
+                  border: '1px solid',
+                  borderColor: 'divider',
                 },
               }}
-              slotProps={{ input: { sx: { borderRadius: 3, bgcolor: 'background.paper' } } }}
-            />
-          </Box>
+            >
+              {isPending ? t('common.verifying', 'Verifying...') : t('device.continue', 'Continue')}
+            </Button>
+          </Stack>
+        </form>
 
-          <Button
-            type='submit'
-            fullWidth
-            variant='contained'
-            size='large'
-            disabled={isPending || code.replace(/-/g, '').length !== 8}
-            endIcon={
-              isPending ? <CircularProgress size={20} color='inherit' /> : <CheckCircleOutline />
-            }
-            sx={{
-              py: 1.5,
-              borderRadius: 3,
-              fontWeight: 800,
-              fontSize: '1rem',
-              textTransform: 'none',
-              bgcolor: 'primary.main',
-              boxShadow: (t) => `0 4px 14px ${alpha(t.palette.primary.main, 0.4)}`,
-              '&:hover': { bgcolor: 'primary.dark', transform: 'translateY(-1px)' },
-            }}
-          >
-            {t('device.continue', 'Continue')}
-          </Button>
-        </Stack>
-      </form>
+        <Box sx={{ mt: 1 }}>
+          <AuthBackLink label={t('common.returnToSignIn', 'Return to Sign In')} onClick={() => navigate(Path.auth.signin)} />
+        </Box>
 
-      <Typography
-        variant='caption'
-        color='text.disabled'
-        sx={{ mt: 4, display: 'block', textAlign: 'center' }}
-      >
-        {t('device.securityWarning', 'Never share your activation code with anyone.')}
-      </Typography>
-    </Box>
+        {/* Integrated Card Security Note */}
+        <Box
+          sx={{
+            mt: 3,
+            pt: 2,
+            borderTop: '1px solid',
+            borderColor: 'divider',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 1,
+            color: 'text.secondary',
+            fontSize: '0.8125rem',
+          }}
+        >
+          <ShieldOutlined sx={{ fontSize: 16, color: 'text.disabled', flexShrink: 0 }} />
+          <span>{t('device.securityWarning', 'Never share your activation code with anyone.')}</span>
+        </Box>
+      </AuthCard>
+    </AuthPageLayout>
   )
 }
 

@@ -4,9 +4,9 @@ import {
   menuTokens,
   getHorizontalMenuItemActiveGradient,
   getHorizontalSubmenuContentStyles,
-} from '@cap/theme'
+} from '@serafort/theme'
 import type { MenuItemStyles, MenuItemStylesParams } from '../../../menu/types'
-import type { Settings } from '@cap/platform-core'
+import type { Settings } from '@serafort/shared-types'
 import { menuClasses } from '../../../menu/utils/menuClasses'
 
 const menuItemStyles = (settings: Settings, theme: Theme): MenuItemStyles => ({

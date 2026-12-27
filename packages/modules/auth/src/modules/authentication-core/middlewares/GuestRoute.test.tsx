@@ -13,7 +13,7 @@ vi.mock('react-router-dom', () => ({
 }))
 
 const mockUpdateLayoutOverride = vi.fn()
-vi.mock('@cap/platform-core', async (importOriginal) => {
+vi.mock('@serafort/platform-core', async (importOriginal) => {
   const actual: any = await importOriginal()
   return {
     ...actual,
@@ -105,5 +105,11 @@ describe('GuestRoute', () => {
     renderRoute({ redirectTo: '/fallback' })
     const nav = screen.getByTestId('navigate')
     expect(nav.getAttribute('data-to')).toBe('/fallback')
+  })
+
+  it('does not mutate layoutOverride (owned solely by LayoutRouteWrapper)', () => {
+    guard()
+    renderRoute({ layout: 'public' })
+    expect(mockUpdateLayoutOverride).not.toHaveBeenCalled()
   })
 })

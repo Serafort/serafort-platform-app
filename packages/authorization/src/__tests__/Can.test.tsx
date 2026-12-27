@@ -3,7 +3,7 @@ import React from "react";
 import { render, screen } from "@testing-library/react";
 import { Can } from "../enforcement/Can";
 import { policyEngine } from "../engine/engine";
-import { useAppStore } from "@cap/platform-store";
+import { useAppStore } from "@serafort/platform-store";
 
 describe("Can Component", () => {
   beforeEach(() => {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { MenuTreeAdapter, DEFAULT_MAX_ITEMS_PER_SECTION } from '../MenuTreeAdapter'
-import type { NavItemConfig } from '@cap/shared-types'
+import type { NavItemConfig } from '@serafort/shared-types'
 
 describe('MenuTreeAdapter', () => {
   it('translates navigation keys with prefix stripping', () => {

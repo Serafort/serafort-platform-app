@@ -1,7 +1,7 @@
 // FILE: packages/modules/auth/src/screens/auth/sso/JWKSManagement.tsx
 // PATTERN: Aligned to OrganizationProfile.tsx design system
-// FIXES: Containerâ†’Box, motion entry, card variants, empty state, audit card
-// AUDIT: CRITICAL âœ“  HIGH âœ“  MEDIUM âœ“
+// FIXES: Container→Box, motion entry, card variants, empty state, audit card
+// AUDIT: CRITICAL ✓  HIGH ✓  MEDIUM ✓
 
 import React from 'react'
 import {
@@ -40,6 +40,7 @@ import Security from '@mui/icons-material/Security'
 import InfoOutlined from '@mui/icons-material/InfoOutlined'
 import ArrowBack from '@mui/icons-material/ArrowBack'
 import CloseIcon from '@mui/icons-material/Close'
+import Check from '@mui/icons-material/Check'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -49,15 +50,34 @@ import {
   useDeleteJWKSKey,
   useCreateJWKSKey,
   useGetJWKSKeyDetail,
-  CreateJWKSKeyRequest,
-} from '@auth'
+} from '../../hooks/useJWKSQuery'
+import type { CreateJWKSKeyRequest, JWKSKey } from '../../../authorization-engine/services/adminService'
+import { AppPaths } from '@serafort/shared-types'
+
+type StatusColor = 'success' | 'error' | 'info'
+
+const STATUS_ORDER = ['active', 'standby', 'revoked']
+
+const getStatusColor = (status?: string): StatusColor =>
+  status === 'active' ? 'success' : status === 'revoked' ? 'error' : 'info'
+
+const captionSx = {
+  fontWeight: 700,
+  textTransform: 'uppercase',
+  letterSpacing: '0.075em',
+  color: 'text.secondary',
+  display: 'block',
+  whiteSpace: 'nowrap',
+} as const
 
 export default function JWKSManagement() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const theme = useTheme()
   const navigate = useNavigate()
   const [isAddModalOpen, setIsAddModalOpen] = React.useState(false)
   const [detailKid, setDetailKid] = React.useState<string | null>(null)
+  const [deleteKid, setDeleteKid] = React.useState<string | null>(null)
+  const [isRotateConfirmOpen, setIsRotateConfirmOpen] = React.useState(false)
   const [formData, setFormData] = React.useState<CreateJWKSKeyRequest>({
     kid: '',
     privateKey: '',
@@ -71,6 +91,20 @@ export default function JWKSManagement() {
   // Queries & Mutations
   const { data: keysResponse, isLoading } = useJWKSKeys()
   const keys = keysResponse?.data || []
+  // Active signing key first, then standby, then revoked.
+  const sortedKeys = React.useMemo(
+    () => [...keys].sort((a, b) => STATUS_ORDER.indexOf(a.status ?? '') - STATUS_ORDER.indexOf(b.status ?? '')),
+    [keys],
+  )
+  const deleteTarget = keys.find((k: JWKSKey) => k.kid === deleteKid)
+
+  // The list endpoint sends date-only ISO strings, or the literal 'Never'.
+  const formatDate = (value?: string) => {
+    if (!value || value === 'Never') return t('auth.common.never', 'Never')
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return value
+    return new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' }).format(date)
+  }
 
   const { data: keyDetailResponse, isLoading: isDetailLoading } = useGetJWKSKeyDetail(detailKid)
   const keyDetail = keyDetailResponse?.data || null
@@ -79,8 +113,8 @@ export default function JWKSManagement() {
     onSuccess: () => {
       toast.success(t('auth.sso.keys_rotated', 'Keys rotated successfully'))
     },
-    onError: (error) => {
-      toast.error(error.message || 'Failed to rotate keys')
+    onError: (error: any) => {
+      toast.error(error.message || t('auth.sso.rotate_failed', 'Failed to rotate keys'))
     },
   })
 
@@ -88,8 +122,8 @@ export default function JWKSManagement() {
     onSuccess: () => {
       toast.success(t('auth.sso.key_deleted', 'Key deleted successfully'))
     },
-    onError: (error) => {
-      toast.error(error.message || 'Failed to delete key')
+    onError: (error: any) => {
+      toast.error(error.message || t('auth.sso.delete_key_failed', 'Failed to delete key'))
     },
   })
 
@@ -107,29 +141,39 @@ export default function JWKSManagement() {
         expiresAt: '',
       })
     },
-    onError: (error) => {
-      toast.error(error.message || 'Failed to create key')
+    onError: (error: any) => {
+      toast.error(error.message || t('auth.sso.create_key_failed', 'Failed to create key'))
     },
   })
 
-  const onRotate = () => rotateMutation.mutate()
-  const onDeleteKey = (kid: string) => deleteMutation.mutate(kid)
+  const onRotate = () => setIsRotateConfirmOpen(true)
+  const confirmRotate = () => {
+    setIsRotateConfirmOpen(false)
+    rotateMutation.mutate()
+  }
+  const confirmDelete = () => {
+    if (!deleteKid) return
+    deleteMutation.mutate(deleteKid, { onSettled: () => setDeleteKid(null) })
+  }
   const onAddKey = () => setIsAddModalOpen(true)
-  const onViewHistory = () => navigate('/admin/audit-logs?action=JWKS')
+  const onViewHistory = () => navigate(`${AppPaths.admin.exportAudit}?action=JWKS`)
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     createMutation.mutate(formData)
   }
 
+  const [copiedKid, setCopiedKid] = React.useState<string | null>(null)
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text)
-    toast.success(t('common.copied', 'Copied to clipboard'))
+    setCopiedKid(text)
+    toast.success(t('auth.common.copied', 'Copied to clipboard'))
+    setTimeout(() => setCopiedKid(null), 2000)
   }
 
   return (
     <Box sx={{ p: { xs: 2, md: 4 }, maxWidth: 1200, mx: 'auto' }} className='animate-scale-in'>
-      {/* â”€â”€ Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Header ───────────────────────────────────────────── */}
       <Box
         sx={{
           mb: 4,
@@ -146,7 +190,7 @@ export default function JWKSManagement() {
               sx={{
                 width: { xs: 56, md: 80 },
                 height: { xs: 56, md: 80 },
-                borderRadius: '24px',
+                borderRadius: 'var(--sf-radius-lg, 24px)',
                 bgcolor: 'info.main',
                 boxShadow: (t) => `0 12px 24px ${alpha(t.palette.info.main, 0.2)}`,
               }}
@@ -169,21 +213,23 @@ export default function JWKSManagement() {
           </Box>
           <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-              <Button
+              <IconButton
                 onClick={() => navigate(-1)}
+                aria-label={t('auth.common.back', 'Back')}
                 sx={{
-                  p: 0,
-                  minWidth: 'auto',
+                  p: 1,
+                  minWidth: 44,
+                  minHeight: 44,
                   color: 'text.secondary',
                   '&:hover': { bgcolor: 'transparent', color: 'primary.main' },
                 }}
               >
                 <ArrowBack />
-              </Button>
+              </IconButton>
               <Typography
                 variant='h4'
                 sx={{
-                  fontWeight: 900,
+                  fontWeight: 800,
                   letterSpacing: '-0.027em',
                   fontSize: { xs: '1.5rem', md: '2.125rem' },
                 }}
@@ -200,7 +246,7 @@ export default function JWKSManagement() {
                 size='small'
                 color='info'
                 variant='outlined'
-                sx={{ fontWeight: 700, height: 20 }}
+                sx={{ fontWeight: 700, height: 20, borderRadius: 'var(--sf-radius-xs, 4px)' }}
               />
             </Stack>
           </Box>
@@ -213,11 +259,12 @@ export default function JWKSManagement() {
         >
           <Button
             variant='outlined'
-            startIcon={<Refresh />}
+            startIcon={rotateMutation.isPending ? <CircularProgress size={16} /> : <Refresh />}
             onClick={onRotate}
+            disabled={rotateMutation.isPending || keys.length === 0}
             sx={{
-              height: 44,
-              borderRadius: '12px',
+              minHeight: 44,
+              borderRadius: 'var(--sf-radius-md, 8px)',
               textTransform: 'none',
               fontWeight: 700,
               flex: { xs: 1, sm: 'none' },
@@ -230,15 +277,15 @@ export default function JWKSManagement() {
             startIcon={<Add />}
             onClick={onAddKey}
             sx={{
-              bgcolor: 'info.main',
+              bgcolor: 'primary.main',
               color: 'white',
-              boxShadow: '0 4px 14px 0 rgba(0,118,255,0.39)',
-              '&:hover': { bgcolor: 'info.dark' },
+              boxShadow: (theme) => `0 4px 14px 0 ${alpha(theme.palette.primary.main, 0.39)}`,
+              '&:hover': { bgcolor: 'primary.dark' },
               textTransform: 'none',
               fontWeight: 700,
               flex: { xs: 1, sm: 'none' },
-              height: 44,
-              borderRadius: '12px',
+              minHeight: 44,
+              borderRadius: 'var(--sf-radius-md, 8px)',
               px: 3,
             }}
           >
@@ -247,12 +294,12 @@ export default function JWKSManagement() {
         </Stack>
       </Box>
 
-      {/* â”€â”€ Warning Alert â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Warning Alert ─────────────────────────────────────── */}
       <Alert
         severity='warning'
         icon={<Security />}
         sx={{
-          borderRadius: 4,
+          borderRadius: 'var(--sf-radius-md, 10px)',
           mb: 4,
           border: '1px solid',
           borderColor: alpha(theme.palette.warning.main, 0.2),
@@ -266,23 +313,23 @@ export default function JWKSManagement() {
         )}
       </Alert>
 
-      {/* â”€â”€ Key Cards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Key Cards ─────────────────────────────────────────── */}
       {isLoading ? (
         <Stack spacing={3}>
           {[1, 2].map((i) => (
-            <Skeleton key={i} variant='rounded' height={120} sx={{ borderRadius: 4 }} />
+            <Skeleton key={i} variant='rounded' height={120} sx={{ borderRadius: 'var(--sf-radius-lg, 16px)' }} />
           ))}
         </Stack>
       ) : keys.length === 0 ? (
         <Card
           sx={{
-            borderRadius: '24px',
+            borderRadius: 'var(--sf-radius-lg, 16px)',
             border: '1px solid',
             borderColor: alpha(theme.palette.divider, 0.08),
             boxShadow: 'none',
             textAlign: 'center',
             py: 10,
-            background: alpha('#000', 0.2),
+            bgcolor: (th) => th.palette.background.paper,
             backdropFilter: 'blur(24px)',
             position: 'relative',
             overflow: 'hidden',
@@ -312,14 +359,14 @@ export default function JWKSManagement() {
               color: 'primary.main',
               mb: 3,
               mx: 'auto',
-              borderRadius: '20px',
+              borderRadius: 'var(--sf-radius-lg, 20px)',
             }}
           >
             <Key sx={{ fontSize: 40 }} />
           </Avatar>
           <Typography
             variant='h5'
-            sx={{ fontWeight: 900, mb: 1.5, fontFamily: 'Outfit, sans-serif' }}
+            sx={{ fontWeight: 800, mb: 1.5, fontFamily: 'Outfit, sans-serif' }}
           >
             {t('auth.sso.no_keys', 'No Keys Configured')}
           </Typography>
@@ -338,16 +385,16 @@ export default function JWKSManagement() {
             startIcon={<Add />}
             onClick={onAddKey}
             sx={{
-              bgcolor: 'info.main',
-              boxShadow: `0 8px 32px 0 ${alpha(theme.palette.info.main, 0.3)}`,
+              bgcolor: 'primary.main',
+              boxShadow: (theme) => `0 8px 32px 0 ${alpha(theme.palette.primary.main, 0.3)}`,
               '&:hover': {
-                bgcolor: 'info.dark',
-                boxShadow: `0 12px 40px 0 ${alpha(theme.palette.info.main, 0.45)}`,
+                bgcolor: 'primary.dark',
+                boxShadow: (theme) => `0 12px 40px 0 ${alpha(theme.palette.primary.main, 0.45)}`,
               },
               textTransform: 'none',
               fontWeight: 800,
-              height: 48,
-              borderRadius: '14px',
+              minHeight: 48,
+              borderRadius: 'var(--sf-radius-md, 8px)',
               px: 4,
             }}
           >
@@ -355,237 +402,277 @@ export default function JWKSManagement() {
           </Button>
         </Card>
       ) : (
-        <Grid container spacing={3}>
-          {keys.map((key) => (
-            <Grid key={key.kid} size={{ xs: 12, xl: 6 }}>
+        <Stack spacing={2}>
+          {sortedKeys.map((key) => {
+            const statusColor = getStatusColor(key.status)
+
+            // Dynamic health calculation based on expiration time delta
+            let health = 100
+            let healthColor: 'success' | 'warning' | 'error' = 'success'
+            let healthBadgeLabel: string | null = null
+            let isExpired = false
+
+            if (key.status === 'revoked') {
+              health = 0
+              healthColor = 'error'
+              healthBadgeLabel = 'REVOKED'
+            } else if (key.expires && key.expires !== 'Never') {
+              const expTime = new Date(key.expires).getTime()
+              if (!Number.isNaN(expTime)) {
+                const now = Date.now()
+                const diffMs = expTime - now
+                const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24))
+                if (diffDays <= 0) {
+                  health = 0
+                  healthColor = 'error'
+                  healthBadgeLabel = 'EXPIRED'
+                  isExpired = true
+                } else if (diffDays <= 30) {
+                  health = Math.max(5, Math.min(90, Math.round((diffDays / 30) * 100)))
+                  healthColor = 'warning'
+                  healthBadgeLabel = 'EXPIRING SOON'
+                } else {
+                  health = key.health ?? 100
+                  healthColor = 'success'
+                  healthBadgeLabel = key.status === 'active' ? 'ACTIVE' : null
+                }
+              }
+            } else {
+              health = key.health ?? 100
+              healthColor = 'success'
+              healthBadgeLabel = key.status === 'active' ? 'ACTIVE' : null
+            }
+
+            return (
               <Card
+                key={key.kid}
                 sx={{
-                  borderRadius: '24px',
+                  borderRadius: 'var(--sf-radius-lg, 16px)',
                   border: '1px solid',
-                  borderColor: alpha(theme.palette.primary.main, 0.1),
+                  borderColor: isExpired
+                    ? alpha(theme.palette.error.main, 0.4)
+                    : key.status === 'active'
+                      ? alpha(theme.palette.success.main, 0.35)
+                      : alpha(theme.palette.primary.main, 0.1),
                   boxShadow: 'none',
-                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                  background: `linear-gradient(135deg, ${alpha(theme.palette.background.paper, 0.05)} 0%, ${alpha('#000', 0.2)} 100%)`,
-                  backdropFilter: 'blur(24px)',
-                  position: 'relative',
-                  overflow: 'hidden',
+                  transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
+                  bgcolor: isExpired
+                    ? alpha(theme.palette.error.main, 0.03)
+                    : (th) => th.palette.background.paper,
                   '&:hover': {
-                    borderColor: theme.palette.primary.main,
-                    transform: 'translateY(-4px)',
-                    boxShadow: `0 12px 40px -12px ${alpha(theme.palette.primary.main, 0.25)}`,
+                    borderColor: isExpired ? theme.palette.error.main : theme.palette.primary.main,
+                    boxShadow: `0 8px 24px -12px ${alpha(isExpired ? theme.palette.error.main : theme.palette.primary.main, 0.25)}`,
                   },
                 }}
               >
-                <CardContent sx={{ p: 3 }}>
-                  <Grid container spacing={3} alignItems='center'>
+                <CardContent sx={{ p: { xs: 2, md: 3 }, '&:last-child': { pb: { xs: 2, md: 3 } } }}>
+                  <Box
+                    sx={{
+                      display: 'grid',
+                      // Fixed column widths so health/dates line up from card to card.
+                      gridTemplateColumns: {
+                        xs: 'minmax(0, 1fr)',
+                        sm: 'minmax(0, 1fr) 228px',
+                        lg: 'minmax(0, 1fr) 180px 228px 148px',
+                      },
+                      gridTemplateAreas: {
+                        xs: '"id" "health" "dates" "actions"',
+                        sm: '"id actions" "health dates"',
+                        lg: '"id health dates actions"',
+                      },
+                      columnGap: 4,
+                      rowGap: 2,
+                      alignItems: 'center',
+                    }}
+                  >
                     {/* Key Identity */}
-                    <Grid size={{ xs: 12, sm: 4 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <Avatar
-                          sx={{
-                            width: 48,
-                            height: 48,
-                            backgroundColor: alpha(theme.palette.primary.main, 0.08),
-                            color: 'primary.main',
-                            borderRadius: '14px',
-                          }}
-                        >
-                          <Key />
-                        </Avatar>
-                        <Box>
-                          <Typography variant='subtitle1' sx={{ fontWeight: 800 }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 2,
+                        minWidth: 0,
+                        gridArea: 'id',
+                      }}
+                    >
+                      <Avatar
+                        sx={{
+                          width: 48,
+                          height: 48,
+                          flexShrink: 0,
+                          bgcolor: alpha(theme.palette[statusColor].main, 0.1),
+                          color: `${statusColor}.main`,
+                          borderRadius: 'var(--sf-radius-md, 12px)',
+                        }}
+                      >
+                        <Key />
+                      </Avatar>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Tooltip title={key.kid} placement='top-start'>
+                          <Typography
+                            variant='subtitle1'
+                            noWrap
+                            sx={{ fontWeight: 800, fontFamily: 'monospace', fontSize: '0.95rem' }}
+                          >
                             {key.kid}
                           </Typography>
-                          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 0.5 }}>
+                        </Tooltip>
+                        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 0.5, flexWrap: 'wrap' }}>
+                          <Chip
+                            label={t(`auth.sso.key_status_${key.status || 'unknown'}`, (key.status || 'unknown').toUpperCase())}
+                            size='small'
+                            sx={{
+                              height: 20,
+                              fontSize: '0.65rem',
+                              fontWeight: 800,
+                              borderRadius: 'var(--sf-radius-xs, 4px)',
+                              bgcolor: alpha(theme.palette[statusColor].main, 0.15),
+                              color: `${statusColor}.main`,
+                              border: '1px solid',
+                              borderColor: alpha(theme.palette[statusColor].main, 0.2),
+                            }}
+                          />
+                          {healthBadgeLabel && healthBadgeLabel !== (key.status || '').toUpperCase() && (
                             <Chip
-                              label={(key.status || 'unknown').toUpperCase()}
+                              label={healthBadgeLabel}
                               size='small'
                               sx={{
                                 height: 20,
                                 fontSize: '0.65rem',
-                                fontWeight: 900,
-                                borderRadius: '6px',
-                                bgcolor: alpha(
-                                  key.status === 'active'
-                                    ? theme.palette.success.main
-                                    : key.status === 'revoked'
-                                      ? theme.palette.error.main
-                                      : theme.palette.info.main,
-                                  0.15,
-                                ),
-                                color:
-                                  key.status === 'active'
-                                    ? 'success.main'
-                                    : key.status === 'revoked'
-                                      ? 'error.main'
-                                      : 'info.main',
+                                fontWeight: 800,
+                                borderRadius: 'var(--sf-radius-xs, 4px)',
+                                bgcolor: alpha(theme.palette[healthColor].main, 0.15),
+                                color: `${healthColor}.main`,
                                 border: '1px solid',
-                                borderColor: alpha(
-                                  key.status === 'active'
-                                    ? theme.palette.success.main
-                                    : key.status === 'revoked'
-                                      ? theme.palette.error.main
-                                      : theme.palette.info.main,
-                                  0.2,
-                                ),
+                                borderColor: alpha(theme.palette[healthColor].main, 0.25),
                               }}
                             />
-                            <Typography
-                              variant='caption'
-                              sx={{
-                                fontWeight: 700,
-                                color: 'text.secondary',
-                                letterSpacing: '0.05em',
-                              }}
-                            >
-                              {key.alg}
-                            </Typography>
-                          </Box>
+                          )}
+                          <Typography
+                            variant='caption'
+                            sx={{ fontWeight: 700, color: 'text.secondary', letterSpacing: '0.05em' }}
+                          >
+                            {key.alg}
+                          </Typography>
                         </Box>
                       </Box>
-                    </Grid>
+                    </Box>
 
                     {/* Health */}
-                    <Grid size={{ xs: 12, sm: 3 }}>
-                      <Typography
-                        variant='caption'
-                        sx={{
-                          fontWeight: 700,
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.075em',
-                          color: 'text.secondary',
-                          display: 'block',
-                          mb: 1,
-                        }}
-                      >
+                    <Box sx={{ minWidth: 0, gridArea: 'health' }}>
+                      <Typography variant='caption' sx={{ ...captionSx, mb: 1 }}>
                         {t('auth.sso.key_health', 'Certificate Health')}
                       </Typography>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                         <LinearProgress
                           variant='determinate'
-                          value={key.health ?? 100}
+                          value={health}
+                          color={healthColor}
+                          aria-label={t('auth.sso.key_health', 'Certificate Health')}
                           sx={{
                             flexGrow: 1,
                             height: 6,
-                            borderRadius: 3,
+                            borderRadius: 'var(--sf-radius-xs, 4px)',
                             bgcolor: alpha(theme.palette.divider, 0.1),
-                            '& .MuiLinearProgress-bar': {
-                              borderRadius: 3,
-                              background:
-                                (key.health ?? 100) > 90
-                                  ? `linear-gradient(90deg, ${theme.palette.success.main} 0%, ${alpha(theme.palette.success.main, 0.7)} 100%)`
-                                  : `linear-gradient(90deg, ${theme.palette.warning.main} 0%, ${alpha(theme.palette.warning.main, 0.7)} 100%)`,
-                              boxShadow:
-                                (key.health ?? 100) > 90
-                                  ? `0 0 10px ${alpha(theme.palette.success.main, 0.5)}`
-                                  : `0 0 10px ${alpha(theme.palette.warning.main, 0.5)}`,
-                            },
+                            '& .MuiLinearProgress-bar': { borderRadius: 'var(--sf-radius-xs, 4px)' },
                           }}
                         />
                         <Typography
                           variant='body2'
-                          sx={{
-                            fontWeight: 900,
-                            minWidth: 40,
-                            color: (key.health ?? 100) > 90 ? 'success.main' : 'warning.main',
-                          }}
+                          sx={{ fontWeight: 800, color: `${healthColor}.main`, whiteSpace: 'nowrap' }}
                         >
-                          {key.health ?? 100}%
+                          {health}%
                         </Typography>
                       </Box>
-                    </Grid>
+                    </Box>
 
                     {/* Dates */}
-                    <Grid size={{ xs: 12, sm: 3 }}>
-                      <Box sx={{ display: 'flex', gap: 4 }}>
-                        {[
-                          { label: t('common.created', 'Created'), value: key.created },
-                          { label: t('common.expires', 'Expires'), value: key.expires },
-                        ].map(({ label, value }) => (
-                          <Box key={label}>
-                            <Typography
-                              variant='caption'
-                              sx={{
-                                fontWeight: 700,
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.075em',
-                                color: 'text.secondary',
-                                display: 'block',
-                                mb: 0.5,
-                              }}
-                            >
-                              {label}
-                            </Typography>
-                            <Typography variant='body2' sx={{ fontWeight: 700 }}>
-                              {value}
-                            </Typography>
-                          </Box>
-                        ))}
-                      </Box>
-                    </Grid>
+                    <Box sx={{ gridArea: 'dates', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                      {[
+                        { label: t('auth.common.created', 'Created'), value: formatDate(key.created) },
+                        { label: t('auth.common.expires', 'Expires'), value: formatDate(key.expires) },
+                      ].map(({ label, value }) => (
+                        <Box key={label}>
+                          <Typography variant='caption' sx={{ ...captionSx, mb: 0.5 }}>
+                            {label}
+                          </Typography>
+                          <Typography variant='body2' sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                            {value}
+                          </Typography>
+                        </Box>
+                      ))}
+                    </Box>
 
                     {/* Actions */}
-                    <Grid size={{ xs: 12, sm: 2 }}>
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: { xs: 'flex-start', sm: 'flex-end' },
-                          gap: 1,
-                        }}
-                      >
-                        <Tooltip title={t('auth.sso.copy_kid', 'Copy KID')}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+                        gap: 1,
+                        gridArea: 'actions',
+                      }}
+                    >
+                        <Tooltip title={copiedKid === key.kid ? t('auth.common.copied', 'Copied!') : t('auth.sso.copy_kid', 'Copy KID')}>
                           <IconButton
                             size='small'
                             onClick={() => handleCopy(key.kid)}
-                            sx={{ border: '1px solid', borderColor: 'divider' }}
+                            sx={{
+                              minWidth: 44,
+                              minHeight: 44,
+                              border: '1px solid',
+                              borderColor: copiedKid === key.kid ? 'success.main' : 'divider',
+                              color: copiedKid === key.kid ? 'success.main' : 'inherit',
+                              transition: 'all 0.2s ease',
+                            }}
                             aria-label={t('auth.sso.copy_kid', 'Copy KID')}
                           >
-                            <ContentCopy fontSize='small' />
+                            {copiedKid === key.kid ? <Check fontSize='small' /> : <ContentCopy fontSize='small' />}
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title={t('common.details', 'Details')}>
+                        <Tooltip title={t('auth.common.details', 'Details')}>
                           <IconButton
                             size='small'
                             onClick={() => setDetailKid(key.kid)}
-                            sx={{ border: '1px solid', borderColor: 'divider' }}
-                            aria-label={t('common.details', 'Details')}
+                            sx={{ minWidth: 44, minHeight: 44, border: '1px solid', borderColor: 'divider' }}
+                            aria-label={t('auth.common.details', 'Details')}
                           >
                             <InfoOutlined fontSize='small' />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title={t('common.delete', 'Delete')}>
+                        <Tooltip title={t('auth.common.delete', 'Delete')}>
                           <IconButton
                             size='small'
                             color='error'
-                            onClick={() => onDeleteKey?.(key.kid)}
+                            onClick={() => setDeleteKid(key.kid)}
                             sx={{
+                              minWidth: 44,
+                              minHeight: 44,
                               border: '1px solid',
                               borderColor: alpha(theme.palette.error.main, 0.2),
                             }}
-                            aria-label={t('common.delete', 'Delete')}
+                            aria-label={t('auth.common.delete', 'Delete')}
                           >
                             <Delete fontSize='small' />
                           </IconButton>
                         </Tooltip>
-                      </Box>
-                    </Grid>
-                  </Grid>
+                    </Box>
+                  </Box>
                 </CardContent>
               </Card>
-            </Grid>
-          ))}
-        </Grid>
+            )
+          })}
+        </Stack>
       )}
 
-      {/* â”€â”€ Audit Log Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Audit Log Card ────────────────────────────────────── */}
       <Card
         sx={{
-          borderRadius: '24px',
+          borderRadius: 'var(--sf-radius-lg, 16px)',
           border: '1px solid',
           borderColor: alpha(theme.palette.divider, 0.08),
           boxShadow: 'none',
           mt: 4,
-          background: alpha('#000', 0.2),
+          bgcolor: (th) => th.palette.background.paper,
           backdropFilter: 'blur(24px)',
         }}
       >
@@ -610,6 +697,8 @@ export default function JWKSManagement() {
               onClick={onViewHistory}
               sx={{
                 fontWeight: 700,
+                minHeight: 44,
+                borderRadius: 'var(--sf-radius-md, 8px)',
                 color: 'text.secondary',
                 textTransform: 'none',
                 '&:hover': {
@@ -624,20 +713,22 @@ export default function JWKSManagement() {
         </CardContent>
       </Card>
 
-      {/* â”€â”€ Add Key Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Add Key Modal ─────────────────────────────────────── */}
       <Dialog
         open={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
         maxWidth='md'
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: '24px',
-            background: alpha('#111', 0.95),
-            backdropFilter: 'blur(20px)',
-            border: '1px solid',
-            borderColor: (t) => alpha(t.palette.divider, 0.1),
-            boxShadow: (t) => t.shadows[24],
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: 'var(--sf-radius-lg, 16px)',
+              bgcolor: (t) => t.palette.background.paper,
+              backdropFilter: 'blur(20px)',
+              border: '1px solid',
+              borderColor: (t) => alpha(t.palette.divider, 0.1),
+              boxShadow: (t) => t.shadows[24],
+            },
           },
         }}
       >
@@ -654,14 +745,15 @@ export default function JWKSManagement() {
             <Typography
               variant='h6'
               component='div'
-              sx={{ fontWeight: 900, fontFamily: 'Outfit, sans-serif' }}
+              sx={{ fontWeight: 800, fontFamily: 'Outfit, sans-serif' }}
             >
               {t('auth.sso.add_manual_key', 'Add Manual OIDC Key')}
             </Typography>
             <IconButton
               onClick={() => setIsAddModalOpen(false)}
               size='small'
-              sx={{ color: 'text.secondary' }}
+              sx={{ color: 'text.secondary', minWidth: 44, minHeight: 44 }}
+              aria-label={t('auth.common.close', 'Close')}
             >
               <CloseIcon />
             </IconButton>
@@ -669,31 +761,31 @@ export default function JWKSManagement() {
           <DialogContent sx={{ p: 3, pt: 3 }}>
             <Stack spacing={3} sx={{ mt: 1 }}>
               <TextField
-                label='Key ID (KID)'
+                label={t('auth.sso.key_id_label', 'Key ID (KID)')}
                 fullWidth
                 required
                 value={formData.kid}
                 onChange={(e) => setFormData({ ...formData, kid: e.target.value })}
-                placeholder='e.g., prod-key-2024'
+                placeholder={t('auth.sso.key_id_placeholder', 'e.g., prod-key-2024')}
                 sx={{
                   '& .MuiOutlinedInput-root': {
-                    borderRadius: '12px',
-                    bgcolor: alpha('#000', 0.3),
+                    borderRadius: 'var(--sf-radius-md, 8px)',
+                    bgcolor: alpha(theme.palette.text.primary, 0.03),
                   },
                 }}
               />
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
-                    label='Algorithm'
+                    label={t('auth.sso.algorithm', 'Algorithm')}
                     select
                     fullWidth
                     value={formData.algorithm}
                     onChange={(e) => setFormData({ ...formData, algorithm: e.target.value })}
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        borderRadius: '12px',
-                        bgcolor: alpha('#000', 0.3),
+                        borderRadius: 'var(--sf-radius-md, 8px)',
+                        bgcolor: alpha(theme.palette.text.primary, 0.03),
                       },
                     }}
                   >
@@ -705,57 +797,57 @@ export default function JWKSManagement() {
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
-                    label='Status'
+                    label={t('auth.common.status', 'Status')}
                     select
                     fullWidth
                     value={formData.status}
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
+                    onChange={(e) => setFormData({ ...formData, status: e.target.value as CreateJWKSKeyRequest['status'] })}
                     sx={{
                       '& .MuiOutlinedInput-root': {
-                        borderRadius: '12px',
-                        bgcolor: alpha('#000', 0.3),
+                        borderRadius: 'var(--sf-radius-md, 8px)',
+                        bgcolor: alpha(theme.palette.text.primary, 0.03),
                       },
                     }}
                   >
-                    <MenuItem value='active'>Active</MenuItem>
-                    <MenuItem value='standby'>Standby</MenuItem>
+                    <MenuItem value='active'>{t('auth.sso.key_status_active', 'Active')}</MenuItem>
+                    <MenuItem value='standby'>{t('auth.sso.key_status_standby', 'Standby')}</MenuItem>
                   </TextField>
                 </Grid>
               </Grid>
               <TextField
-                label='Private Key (JWK or PEM)'
+                label={t('auth.sso.private_key_label', 'Private Key (JWK or PEM)')}
                 multiline
                 rows={4}
                 fullWidth
                 required
                 value={formData.privateKey}
                 onChange={(e) => setFormData({ ...formData, privateKey: e.target.value })}
-                placeholder='Paste your private key here...'
+                placeholder={t('auth.sso.private_key_placeholder', 'Paste your private key here...')}
                 sx={{
                   '& .MuiOutlinedInput-root': {
-                    borderRadius: '12px',
-                    bgcolor: alpha('#000', 0.3),
+                    borderRadius: 'var(--sf-radius-md, 8px)',
+                    bgcolor: alpha(theme.palette.text.primary, 0.03),
                   },
                 }}
               />
               <TextField
-                label='Public Key (JWK or PEM)'
+                label={t('auth.sso.public_key_label', 'Public Key (JWK or PEM)')}
                 multiline
                 rows={4}
                 fullWidth
                 required
                 value={formData.publicKey}
                 onChange={(e) => setFormData({ ...formData, publicKey: e.target.value })}
-                placeholder='Paste your public key here...'
+                placeholder={t('auth.sso.public_key_placeholder', 'Paste your public key here...')}
                 sx={{
                   '& .MuiOutlinedInput-root': {
-                    borderRadius: '12px',
-                    bgcolor: alpha('#000', 0.3),
+                    borderRadius: 'var(--sf-radius-md, 8px)',
+                    bgcolor: alpha(theme.palette.text.primary, 0.03),
                   },
                 }}
               />
               <TextField
-                label='Expires At'
+                label={t('auth.sso.expires_at_label', 'Expires At')}
                 type='date'
                 fullWidth
                 InputLabelProps={{ shrink: true }}
@@ -763,8 +855,8 @@ export default function JWKSManagement() {
                 onChange={(e) => setFormData({ ...formData, expiresAt: e.target.value })}
                 sx={{
                   '& .MuiOutlinedInput-root': {
-                    borderRadius: '12px',
-                    bgcolor: alpha('#000', 0.3),
+                    borderRadius: 'var(--sf-radius-md, 8px)',
+                    bgcolor: alpha(theme.palette.text.primary, 0.03),
                   },
                 }}
               />
@@ -773,9 +865,9 @@ export default function JWKSManagement() {
           <DialogActions sx={{ p: 3, pt: 0 }}>
             <Button
               onClick={() => setIsAddModalOpen(false)}
-              sx={{ fontWeight: 700, textTransform: 'none', color: 'text.secondary' }}
+              sx={{ fontWeight: 700, textTransform: 'none', color: 'text.secondary', minHeight: 44, borderRadius: 'var(--sf-radius-md, 8px)' }}
             >
-              {t('common.cancel', 'Cancel')}
+              {t('auth.common.cancel', 'Cancel')}
             </Button>
             <Button
               type='submit'
@@ -783,35 +875,135 @@ export default function JWKSManagement() {
               disabled={createMutation.isPending}
               sx={{
                 fontWeight: 800,
-                borderRadius: '12px',
+                minHeight: 44,
+                borderRadius: 'var(--sf-radius-md, 8px)',
                 textTransform: 'none',
                 px: 4,
-                bgcolor: 'info.main',
-                '&:hover': { bgcolor: 'info.dark' },
+                bgcolor: 'primary.main',
+                boxShadow: (theme) => `0 4px 14px 0 ${alpha(theme.palette.primary.main, 0.39)}`,
+                '&:hover': { bgcolor: 'primary.dark' },
               }}
             >
               {createMutation.isPending
-                ? t('common.creating', 'Creating...')
-                : t('common.create', 'Create Key')}
+                ? t('auth.common.creating', 'Creating...')
+                : t('auth.common.create', 'Create Key')}
             </Button>
           </DialogActions>
         </form>
       </Dialog>
 
-      {/* â”€â”€ Key Details Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Rotate Confirmation ───────────────────────────────── */}
+      <Dialog
+        open={isRotateConfirmOpen}
+        onClose={() => setIsRotateConfirmOpen(false)}
+        maxWidth='xs'
+        fullWidth
+        slotProps={{ paper: { sx: { borderRadius: 'var(--sf-radius-lg, 16px)' } } }}
+      >
+        <DialogTitle sx={{ fontWeight: 800 }}>
+          {t('auth.sso.jwks_confirm_rotate_title', 'Rotate signing keys?')}
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant='body2' color='text.secondary'>
+            {t(
+              'auth.sso.jwks_confirm_rotate_desc',
+              'A new key becomes the active signing key and the current one moves to standby. Relying parties that cache the JWKS must refresh before tokens signed with the new key validate.',
+            )}
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ p: 3, pt: 1 }}>
+          <Button
+            onClick={() => setIsRotateConfirmOpen(false)}
+            sx={{ fontWeight: 700, textTransform: 'none', color: 'text.secondary', minHeight: 44 }}
+          >
+            {t('auth.common.cancel', 'Cancel')}
+          </Button>
+          <Button
+            variant='contained'
+            color='warning'
+            startIcon={<Refresh />}
+            onClick={confirmRotate}
+            sx={{ fontWeight: 800, textTransform: 'none', minHeight: 44, borderRadius: 'var(--sf-radius-md, 8px)' }}
+          >
+            {t('auth.sso.rotate_keys', 'Rotate')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ── Delete Confirmation ───────────────────────────────── */}
+      <Dialog
+        open={!!deleteKid}
+        onClose={() => !deleteMutation.isPending && setDeleteKid(null)}
+        maxWidth='xs'
+        fullWidth
+        slotProps={{ paper: { sx: { borderRadius: 'var(--sf-radius-lg, 16px)' } } }}
+      >
+        <DialogTitle sx={{ fontWeight: 800 }}>
+          {t('auth.sso.jwks_confirm_delete_title', 'Delete signing key?')}
+        </DialogTitle>
+        <DialogContent>
+          <Stack spacing={2}>
+            <Typography
+              variant='body2'
+              sx={{ fontFamily: 'monospace', fontWeight: 700, wordBreak: 'break-all' }}
+            >
+              {deleteKid}
+            </Typography>
+            {deleteTarget?.status === 'active' && (
+              <Alert severity='error' sx={{ borderRadius: 'var(--sf-radius-md, 8px)' }}>
+                {t(
+                  'auth.sso.jwks_delete_active_warning',
+                  'This is the active signing key. Deleting it invalidates every token it signed. Rotate first so another key takes over.',
+                )}
+              </Alert>
+            )}
+            <Typography variant='body2' color='text.secondary'>
+              {t(
+                'auth.sso.jwks_confirm_delete_desc',
+                'The key is removed from the JWKS endpoint and tokens signed with it will no longer validate. This cannot be undone.',
+              )}
+            </Typography>
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ p: 3, pt: 1 }}>
+          <Button
+            onClick={() => setDeleteKid(null)}
+            disabled={deleteMutation.isPending}
+            sx={{ fontWeight: 700, textTransform: 'none', color: 'text.secondary', minHeight: 44 }}
+          >
+            {t('auth.common.cancel', 'Cancel')}
+          </Button>
+          <Button
+            variant='contained'
+            color='error'
+            startIcon={deleteMutation.isPending ? <CircularProgress size={16} color='inherit' /> : <Delete />}
+            onClick={confirmDelete}
+            disabled={deleteMutation.isPending}
+            sx={{ fontWeight: 800, textTransform: 'none', minHeight: 44, borderRadius: 'var(--sf-radius-md, 8px)' }}
+          >
+            {deleteMutation.isPending
+              ? t('auth.common.deleting', 'Deleting...')
+              : t('auth.common.delete', 'Delete')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ── Key Details Modal ──────────────────────────────────── */}
       <Dialog
         open={!!detailKid}
         onClose={() => setDetailKid(null)}
         maxWidth='sm'
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: '24px',
-            background: alpha('#111', 0.95),
-            backdropFilter: 'blur(20px)',
-            border: '1px solid',
-            borderColor: (t) => alpha(t.palette.divider, 0.1),
-            boxShadow: (t) => t.shadows[24],
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: 'var(--sf-radius-lg, 16px)',
+              bgcolor: (t) => t.palette.background.paper,
+              backdropFilter: 'blur(20px)',
+              border: '1px solid',
+              borderColor: (t) => alpha(t.palette.divider, 0.1),
+              boxShadow: (t) => t.shadows[24],
+            },
           },
         }}
       >
@@ -831,7 +1023,7 @@ export default function JWKSManagement() {
                 height: 40,
                 bgcolor: alpha(theme.palette.info.main, 0.1),
                 color: 'info.main',
-                borderRadius: '12px',
+                borderRadius: 'var(--sf-radius-md, 12px)',
               }}
             >
               <Key sx={{ fontSize: 22 }} />
@@ -840,7 +1032,7 @@ export default function JWKSManagement() {
               <Typography
                 variant='h6'
                 component='div'
-                sx={{ fontWeight: 900, fontFamily: 'Outfit, sans-serif' }}
+                sx={{ fontWeight: 800, fontFamily: 'Outfit, sans-serif' }}
               >
                 {t('auth.sso.key_details', 'Key Details')}
               </Typography>
@@ -852,7 +1044,8 @@ export default function JWKSManagement() {
           <IconButton
             onClick={() => setDetailKid(null)}
             size='small'
-            sx={{ color: 'text.secondary' }}
+            sx={{ color: 'text.secondary', minWidth: 44, minHeight: 44 }}
+            aria-label={t('auth.common.close', 'Close')}
           >
             <CloseIcon />
           </IconButton>
@@ -879,7 +1072,7 @@ export default function JWKSManagement() {
                   color: 'text.secondary',
                 }}
               >
-                {t('common.loading', 'Loading...')}
+                {t('auth.common.loading', 'Loading...')}
               </Typography>
             </Box>
           ) : keyDetail ? (
@@ -888,7 +1081,7 @@ export default function JWKSManagement() {
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
                 {[
                   {
-                    label: t('common.status', 'Status'),
+                    label: t('auth.common.status', 'Status'),
                     value: keyDetail.status?.toUpperCase(),
                     color:
                       keyDetail.status === 'active'
@@ -906,8 +1099,8 @@ export default function JWKSManagement() {
                       flex: 1,
                       minWidth: 120,
                       p: 2,
-                      borderRadius: '14px',
-                      bgcolor: alpha('#000', 0.3),
+                      borderRadius: 'var(--sf-radius-md, 12px)',
+                      bgcolor: alpha(theme.palette.text.primary, 0.03),
                       border: '1px solid',
                       borderColor: alpha(theme.palette.divider, 0.08),
                     }}
@@ -929,8 +1122,8 @@ export default function JWKSManagement() {
                       <Chip
                         label={value}
                         size='small'
-                        color={color as any}
-                        sx={{ fontWeight: 900, fontSize: '0.7rem', borderRadius: '6px' }}
+                        color={color as StatusColor}
+                        sx={{ fontWeight: 800, fontSize: '0.7rem', borderRadius: 'var(--sf-radius-xs, 4px)' }}
                       />
                     ) : (
                       <Typography variant='body2' sx={{ fontWeight: 800 }}>
@@ -945,18 +1138,22 @@ export default function JWKSManagement() {
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
                 {[
                   {
-                    label: t('common.created', 'Created'),
-                    value: keyDetail.created ? new Date(keyDetail.created).toLocaleString() : 'N/A',
+                    label: t('auth.common.created', 'Created'),
+                    value: keyDetail.created
+                      ? new Date(keyDetail.created).toLocaleString()
+                      : t('auth.common.not_available', '—'),
                   },
                   {
-                    label: t('common.updated', 'Updated'),
-                    value: keyDetail.updated ? new Date(keyDetail.updated).toLocaleString() : 'N/A',
+                    label: t('auth.common.updated', 'Updated'),
+                    value: keyDetail.updated
+                      ? new Date(keyDetail.updated).toLocaleString()
+                      : t('auth.common.not_available', '—'),
                   },
                   {
-                    label: t('common.expires', 'Expires'),
+                    label: t('auth.common.expires', 'Expires'),
                     value: keyDetail.expires
                       ? new Date(keyDetail.expires).toLocaleString()
-                      : 'Never',
+                      : t('auth.common.never', 'Never'),
                   },
                 ].map(({ label, value }) => (
                   <Box
@@ -965,8 +1162,8 @@ export default function JWKSManagement() {
                       flex: 1,
                       minWidth: 120,
                       p: 2,
-                      borderRadius: '14px',
-                      bgcolor: alpha('#000', 0.3),
+                      borderRadius: 'var(--sf-radius-md, 12px)',
+                      bgcolor: alpha(theme.palette.text.primary, 0.03),
                       border: '1px solid',
                       borderColor: alpha(theme.palette.divider, 0.08),
                     }}
@@ -1012,11 +1209,12 @@ export default function JWKSManagement() {
                   >
                     {t('auth.sso.public_jwk', 'Public JWK')}
                   </Typography>
-                  <Tooltip title={t('common.copy', 'Copy')}>
+                  <Tooltip title={t('auth.common.copy', 'Copy')}>
                     <IconButton
                       size='small'
+                      aria-label={t('auth.common.copy', 'Copy')}
                       onClick={() => handleCopy(JSON.stringify(keyDetail.publicJwk, null, 2))}
-                      sx={{ border: '1px solid', borderColor: 'divider' }}
+                      sx={{ minWidth: 44, minHeight: 44, border: '1px solid', borderColor: 'divider' }}
                     >
                       <ContentCopy sx={{ fontSize: 14 }} />
                     </IconButton>
@@ -1026,15 +1224,15 @@ export default function JWKSManagement() {
                   component='pre'
                   sx={{
                     p: 2,
-                    borderRadius: '14px',
-                    bgcolor: alpha('#000', 0.4),
+                    borderRadius: 'var(--sf-radius-md, 12px)',
+                    bgcolor: alpha(theme.palette.text.primary, 0.05),
                     border: '1px solid',
                     borderColor: alpha(theme.palette.divider, 0.08),
                     fontSize: '0.75rem',
                     fontFamily: 'monospace',
                     overflow: 'auto',
                     maxHeight: 250,
-                    color: alpha('#fff', 0.85),
+                    color: "text.primary",
                     m: 0,
                     whiteSpace: 'pre-wrap',
                     wordBreak: 'break-all',
@@ -1053,15 +1251,15 @@ export default function JWKSManagement() {
         <DialogActions sx={{ p: 3, pt: 0 }}>
           <Button
             onClick={() => setDetailKid(null)}
-            sx={{ fontWeight: 700, textTransform: 'none', color: 'text.secondary' }}
+            sx={{ fontWeight: 700, textTransform: 'none', color: 'text.secondary', minHeight: 44, borderRadius: 'var(--sf-radius-md, 8px)' }}
           >
-            {t('common.close', 'Close')}
+            {t('auth.common.close', 'Close')}
           </Button>
           <Button
             variant='outlined'
             startIcon={<ContentCopy />}
             onClick={() => handleCopy(detailKid || '')}
-            sx={{ fontWeight: 700, textTransform: 'none', borderRadius: '12px' }}
+            sx={{ fontWeight: 700, textTransform: 'none', minHeight: 44, borderRadius: 'var(--sf-radius-md, 8px)' }}
           >
             {t('auth.sso.copy_kid', 'Copy KID')}
           </Button>

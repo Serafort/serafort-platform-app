@@ -1,101 +1,70 @@
 import { useNavigate } from 'react-router-dom'
-import { Box, Button, Typography, Avatar, Stack, alpha, useTheme } from '@mui/material'
-import ErrorOutline from '@mui/icons-material/ErrorOutline'
-import History from '@mui/icons-material/History'
-import ContactSupport from '@mui/icons-material/ContactSupport'
+import { Button, Typography, Link as MuiLink } from '@mui/material'
+import TimerOffOutlined from '@mui/icons-material/TimerOffOutlined'
 import ArrowForward from '@mui/icons-material/ArrowForward'
-import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { Path } from '@cap/module-auth/routes/path'
+import { Path } from '@auth/routes/path'
+import { AuthOutcomeScreen, AuthBackLink } from '../../components/shared/auth'
+import { AppPaths } from '@serafort/shared-types'
 
 export default function EmailChangeFailed() {
   const { t } = useTranslation('auth')
-  const theme = useTheme()
   const navigate = useNavigate()
 
   return (
-    <Box
-      className='animate-scale-in'
-      component={motion.div}
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-      sx={{ width: '100%', maxWidth: 440, mx: 'auto', p: { xs: 3, md: 5 }, textAlign: 'center' }}
-    >
-      <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-        <Avatar
-          variant='square'
-          sx={{
-            width: 56,
-            height: 56,
-            bgcolor: 'transparent',
-            color: 'error.main',
-            borderRadius: '24px',
-            border: '2px solid',
-            borderColor: alpha(theme.palette.error.main, 0.2),
-          }}
-        >
-          <ErrorOutline sx={{ fontSize: 32 }} />
-        </Avatar>
-      </Box>
-      <Typography variant='h4' sx={{ fontWeight: 900, mb: 1, letterSpacing: '-0.027em' }}>
-        {t('email.expiredHeading', 'Link Expired')}
-      </Typography>
-      <Typography
-        variant='body1'
-        color='text.secondary'
-        sx={{ fontWeight: 500, mb: 5, lineHeight: 1.6 }}
-      >
-        {t(
-          'email.expiredDescription',
-          'The email change verification link has expired or is invalid. For your security, these links are only active for a short period.',
-        )}
-      </Typography>
-      <Stack spacing={2}>
-        <Button
-          variant='contained'
-          size='large'
-          fullWidth
-          onClick={() => navigate(Path.auth.requestEmailChange)}
-          startIcon={<History />}
-          endIcon={<ArrowForward />}
-          sx={{
-            py: 1.5,
-            borderRadius: 3,
-            fontWeight: 800,
-            fontSize: '1rem',
-            textTransform: 'none',
-            bgcolor: 'info.main',
-            boxShadow: (t) => `0 4px 14px ${alpha(t.palette.info.main, 0.4)}`,
-            '&:hover': { bgcolor: 'info.dark', transform: 'translateY(-1px)' },
-          }}
-        >
-          {t('email.requestNewLink', 'Request New Link')}
-        </Button>
-        <Button
-          variant='outlined'
-          size='large'
-          fullWidth
-          startIcon={<ContactSupport />}
-          sx={{
-            py: 1.2,
-            borderRadius: 3,
-            fontWeight: 700,
-            textTransform: 'none',
-            color: 'text.primary',
-            borderColor: alpha(theme.palette.divider, 0.8),
-            '&:hover': { bgcolor: alpha(theme.palette.action.hover, 0.5) },
-          }}
-        >
-          {t('common.contactSupport', 'Contact Support')}
-        </Button>
-        <Button
-          onClick={() => navigate(Path.account.profile)}
-          sx={{ textTransform: 'none', fontWeight: 600, color: 'text.secondary' }}
-        >
-          {t('common.backToDashboard', 'Back to Dashboard')}
-        </Button>
-      </Stack>
-    </Box>
+    <AuthOutcomeScreen
+      tone='error'
+      icon={<TimerOffOutlined sx={{ fontSize: 36 }} />}
+      title={t('email.expiredHeading', 'Link Expired')}
+      description={t(
+        'email.expiredDescription',
+        'The email change verification link has expired or is invalid. For your security, these links are only active for a short period.',
+      )}
+      actions={
+        <>
+          <Button
+            variant='contained'
+            size='large'
+            fullWidth
+            onClick={() => navigate(Path.account.initiateEmailChange)}
+            endIcon={<ArrowForward />}
+            sx={{
+              minHeight: 48,
+              borderRadius: 'var(--sf-radius-lg, 12px)',
+              fontWeight: 700,
+              fontSize: '1rem',
+              textTransform: 'none',
+            }}
+          >
+            {t('email.requestNewLink', 'Request New Link')}
+          </Button>
+
+          <Typography variant='body2' color='text.secondary' sx={{ textAlign: 'center', mt: 1.5 }}>
+            {t('common.needHelp', 'Need help?')}{' '}
+            <MuiLink
+              component='button'
+              type='button'
+              onClick={() => navigate(AppPaths.landing.contact)}
+              sx={{
+                fontWeight: 600,
+                color: 'primary.main',
+                textDecoration: 'none',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                fontSize: 'inherit',
+                '&:hover': { textDecoration: 'underline' },
+              }}
+            >
+              {t('common.contactSupport', 'Contact support')}
+            </MuiLink>
+          </Typography>
+
+          <AuthBackLink
+            label={t('common.returnToSignIn', 'Return to Sign In')}
+            onClick={() => navigate(Path.auth.signin)}
+          />
+        </>
+      }
+    />
   )
 }
