@@ -1,5 +1,16 @@
 import React from 'react'
-import { Box, Card, Stack, Typography, useTheme, type SxProps, type Theme } from '@mui/material'
+import {
+  Box,
+  Button,
+  Card,
+  Stack,
+  Typography,
+  alpha,
+  useTheme,
+  type SxProps,
+  type Theme,
+} from '@mui/material'
+import WarningAmber from '@mui/icons-material/WarningAmber'
 
 /**
  * Brand-kit building blocks shared by the platform-cluster screens
@@ -476,3 +487,145 @@ export const formatBucketDate = (iso: string, locale?: string): string => {
     ? ''
     : d.toLocaleDateString(locale, { month: 'short', day: 'numeric' })
 }
+
+// ─── Error State Card ────────────────────────────────────────────────────────
+
+export interface ErrorStateCardProps {
+  title?: React.ReactNode
+  message?: React.ReactNode
+  errorCode?: string
+  onRetry?: () => void
+  onBack?: () => void
+  retryLabel?: string
+  backLabel?: string
+  action?: React.ReactNode
+  sx?: SxProps<Theme>
+}
+
+/**
+ * Enterprise error state card for failed telemetry, missing endpoints, or ledger timeouts.
+ * Replaces blank error canvas screens with actionable recovery workflows.
+ */
+export const ErrorStateCard: React.FC<ErrorStateCardProps> = ({
+  title,
+  message,
+  errorCode,
+  onRetry,
+  onBack,
+  retryLabel = 'Retry Connection',
+  backLabel = 'Go Back',
+  action,
+  sx,
+}) => {
+  const theme = useTheme()
+  return (
+    <Card
+      variant='outlined'
+      sx={[
+        {
+          borderRadius: 'var(--sf-radius-lg, 16px)',
+          borderColor: 'divider',
+          backgroundColor: 'background.paper',
+          boxShadow: 'var(--sf-shadow-xs, none)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          textAlign: 'center',
+          py: 8,
+          px: 4,
+          maxWidth: 580,
+          mx: 'auto',
+          my: 4,
+        },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+    >
+      <Box
+        sx={{
+          width: 56,
+          height: 56,
+          borderRadius: '50%',
+          bgcolor: alpha(theme.palette.error.main, 0.08),
+          border: '1px solid',
+          borderColor: alpha(theme.palette.error.main, 0.2),
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          mb: 2,
+          color: 'error.main',
+        }}
+      >
+        <WarningAmber sx={{ fontSize: 28 }} />
+      </Box>
+      <Typography variant='h6' sx={{ fontWeight: 800, color: 'text.primary', mb: 1 }}>
+        {title || 'Service Unavailable'}
+      </Typography>
+      <Typography
+        variant='body2'
+        sx={{ color: 'text.secondary', maxWidth: 440, mb: errorCode ? 1.5 : 3, lineHeight: 1.6 }}
+      >
+        {message || 'The requested cluster service did not respond. Check network connectivity or retry.'}
+      </Typography>
+      {errorCode && (
+        <Box
+          sx={{
+            fontFamily: 'var(--sf-font-mono, monospace)',
+            fontSize: '0.75rem',
+            fontWeight: 700,
+            color: 'error.main',
+            bgcolor: alpha(theme.palette.error.main, 0.05),
+            border: '1px solid',
+            borderColor: alpha(theme.palette.error.main, 0.15),
+            borderRadius: 'var(--sf-radius-sm, 6px)',
+            px: 1.5,
+            py: 0.5,
+            mb: 3,
+          }}
+        >
+          {errorCode}
+        </Box>
+      )}
+      {action ? (
+        action
+      ) : (
+        <Stack direction='row' spacing={2}>
+          {onBack && (
+            <Button
+              variant='outlined'
+              onClick={onBack}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                minHeight: 40,
+                px: 2.5,
+              }}
+            >
+              {backLabel}
+            </Button>
+          )}
+          {onRetry && (
+            <Button
+              variant='contained'
+              onClick={onRetry}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                minHeight: 40,
+                px: 2.5,
+                bgcolor: 'primary.main',
+                color: 'white',
+                '&:hover': { bgcolor: 'primary.dark' },
+              }}
+            >
+              {retryLabel}
+            </Button>
+          )}
+        </Stack>
+      )}
+    </Card>
+  )
+}
+

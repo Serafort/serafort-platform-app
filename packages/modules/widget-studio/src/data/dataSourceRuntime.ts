@@ -11,8 +11,8 @@
  * resolve is rejected before a request is made rather than failing at render
  * time with an empty widget.
  */
-import { apiClient } from "@cap/platform-core";
-import type { WidgetDefinition } from "@cap/shared-types";
+import { apiClient } from "@serafort/platform-core";
+import type { WidgetDefinition } from "@serafort/shared-types";
 import { DATA_SOURCE_PROVIDERS } from "../agents/ValidationAgent";
 
 export type DataSourceBinding = NonNullable<WidgetDefinition["dataSource"]>;

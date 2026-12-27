@@ -1,4 +1,4 @@
-import { Roles } from '@cap/platform-core'
+import { Roles } from '@serafort/platform-core'
 
 const getRole = (roleId: number | string | undefined) => {
   if (roleId === null || roleId === undefined) return ''

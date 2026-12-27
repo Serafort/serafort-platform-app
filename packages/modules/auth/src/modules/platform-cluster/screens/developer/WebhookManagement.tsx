@@ -51,8 +51,8 @@ import Visibility from '@mui/icons-material/Visibility'
 import VisibilityOff from '@mui/icons-material/VisibilityOff'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
-import { buildLayoutSurfaceEffect } from '@cap/layout'
-import { getTenantThemeEffects } from '@cap/theme'
+import { buildLayoutSurfaceEffect } from '@serafort/layout'
+import { getTenantThemeEffects } from '@serafort/theme'
 import logger from '@idaas/authentication-core/utils/logger'
 import {
   useWebhooks,
@@ -85,8 +85,25 @@ const AVAILABLE_EVENTS = [
 ]
 
 // ── Chip overflow helper: show max N chips + "+X more" badge ─────────────────
-function EventChips({ events, max = 2 }: { events: string[]; max?: number }) {
+function EventChips({ events, max = 2 }: { events?: string[]; max?: number }) {
   const theme = useTheme()
+  if (!events || events.length === 0) {
+    return (
+      <Chip
+        label='All events'
+        size='small'
+        sx={{
+          height: 20,
+          fontSize: 12,
+          fontWeight: 700,
+          bgcolor: alpha(theme.palette.info.main, 0.08),
+          color: 'info.main',
+          border: '1px solid',
+          borderColor: alpha(theme.palette.info.main, 0.2),
+        }}
+      />
+    )
+  }
   const visible = events.slice(0, max)
   const overflow = events.length - max
   return (
@@ -417,22 +434,79 @@ const WebhookManagement: React.FC = () => {
               <Table size='small'>
                 <TableHead sx={{ bgcolor: 'action.hover' }}>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 800, py: 2 }}>
+                    <TableCell
+                      sx={{
+                        fontFamily: 'var(--sf-font-sans, inherit)',
+                        fontSize: '0.6875rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        color: 'text.secondary',
+                        letterSpacing: '0.04em',
+                        py: 2,
+                      }}
+                    >
                       {t('admin.developer.webhooks.table.url')}
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 800 }}>
+                    <TableCell
+                      sx={{
+                        fontFamily: 'var(--sf-font-sans, inherit)',
+                        fontSize: '0.6875rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        color: 'text.secondary',
+                        letterSpacing: '0.04em',
+                      }}
+                    >
                       {t('admin.developer.webhooks.table.events')}
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 800 }}>
+                    <TableCell
+                      sx={{
+                        fontFamily: 'var(--sf-font-sans, inherit)',
+                        fontSize: '0.6875rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        color: 'text.secondary',
+                        letterSpacing: '0.04em',
+                      }}
+                    >
                       {t('admin.developer.webhooks.table.status')}
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 800, display: { xs: 'none', md: 'table-cell' } }}>
+                    <TableCell
+                      sx={{
+                        fontFamily: 'var(--sf-font-sans, inherit)',
+                        fontSize: '0.6875rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        color: 'text.secondary',
+                        letterSpacing: '0.04em',
+                        display: { xs: 'none', md: 'table-cell' },
+                      }}
+                    >
                       {t('admin.developer.webhooks.table.last_triggered')}
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 800 }}>
+                    <TableCell
+                      sx={{
+                        fontFamily: 'var(--sf-font-sans, inherit)',
+                        fontSize: '0.6875rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        color: 'text.secondary',
+                        letterSpacing: '0.04em',
+                      }}
+                    >
                       {t('admin.developer.webhooks.table.success')}
                     </TableCell>
-                    <TableCell align='right' sx={{ fontWeight: 800 }}>
+                    <TableCell
+                      align='right'
+                      sx={{
+                        fontFamily: 'var(--sf-font-sans, inherit)',
+                        fontSize: '0.6875rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        color: 'text.secondary',
+                        letterSpacing: '0.04em',
+                      }}
+                    >
                       {t('admin.developer.webhooks.table.actions')}
                     </TableCell>
                   </TableRow>
@@ -441,17 +515,19 @@ const WebhookManagement: React.FC = () => {
                   {webhooks.map((hook) => (
                     <TableRow key={hook.id} hover sx={{ '& td': { py: 2 } }}>
                       {/* Rule 8/116: URL — long text truncation with Tooltip */}
-                      <TableCell sx={{ maxWidth: { xs: 120, md: 220 } }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                          <Tooltip title={hook.url} placement='top'>
+                      <TableCell sx={{ maxWidth: { xs: 160, md: 300 } }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Tooltip title={hook.url} placement='top' arrow>
                             <Typography
                               variant='body2'
                               sx={{
-                                fontWeight: 700,
+                                fontFamily: 'var(--sf-font-mono, monospace)',
+                                fontSize: '0.8125rem',
+                                fontWeight: 600,
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
-                                maxWidth: { xs: 90, md: 180 },
+                                maxWidth: { xs: 120, md: 240 },
                                 display: 'block',
                               }}
                             >
@@ -459,33 +535,50 @@ const WebhookManagement: React.FC = () => {
                             </Typography>
                           </Tooltip>
                           <Tooltip
-                            title={t('admin.developer.webhooks.table.copy_url')}
+                            title={t('admin.developer.webhooks.table.copy_url', 'Copy full URL')}
                             sx={{ flexShrink: 0 }}
                           >
                             <IconButton
                               size='small'
+                              aria-label={t('admin.developer.webhooks.table.copy_url_for', {
+                                url: hook.url,
+                                defaultValue: 'Copy URL for {{url}}',
+                              })}
                               onClick={() =>
                                 handleCopy(
                                   hook.url,
-                                  t('admin.developer.webhooks.dialogs.create.url_label'),
+                                  t('admin.developer.webhooks.dialogs.create.url_label', 'Webhook URL'),
                                 )
                               }
+                              sx={{
+                                width: 28,
+                                height: 28,
+                                color: 'text.secondary',
+                                '&:hover': {
+                                  color: 'primary.main',
+                                  bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                },
+                              }}
                             >
-                              <ContentCopy sx={{ fontSize: 13 }} />
+                              <ContentCopy sx={{ fontSize: 14 }} />
                             </IconButton>
                           </Tooltip>
                         </Box>
                       </TableCell>
 
                       {/* Rule 8/117: Events — overflow chips */}
-                      <TableCell sx={{ maxWidth: 160 }}>
+                      <TableCell sx={{ maxWidth: 180 }}>
                         <EventChips events={hook.events ?? []} max={2} />
                       </TableCell>
 
                       <TableCell>{getStatusChip(hook.status || 'active')}</TableCell>
 
                       <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
-                        <Typography variant='body2' color='text.secondary' sx={{ fontWeight: 600 }}>
+                        <Typography
+                          variant='body2'
+                          color='text.secondary'
+                          sx={{ fontWeight: 600 }}
+                        >
                           {hook.last_triggered_at
                             ? new Date(hook.last_triggered_at).toLocaleString()
                             : t('admin.developer.webhooks.table.never')}
@@ -512,31 +605,61 @@ const WebhookManagement: React.FC = () => {
                       </TableCell>
 
                       <TableCell align='right'>
-                        <Stack direction='row' spacing={0.5} justifyContent='flex-end'>
-                          <Tooltip title={t('admin.developer.webhooks.table.test_connection')}>
+                        <Stack direction='row' spacing={1} justifyContent='flex-end'>
+                          <Tooltip
+                            title={t(
+                              'admin.developer.webhooks.table.test_connection',
+                              'Test delivery',
+                            )}
+                          >
                             <IconButton
                               size='small'
+                              disabled={testWebhook.isPending}
                               onClick={() => handleTest(hook.id)}
+                              aria-label={t(
+                                'admin.developer.webhooks.table.test_connection_for',
+                                {
+                                  url: hook.url,
+                                  defaultValue: 'Test connection for {{url}}',
+                                },
+                              )}
                               sx={{
-                                color: 'info.main',
-                                bgcolor: alpha(theme.palette.info.main, 0.05),
-                                '&:hover': { bgcolor: alpha(theme.palette.info.main, 0.12) },
+                                width: 36,
+                                height: 36,
+                                color: 'primary.main',
+                                bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                '&:hover': {
+                                  bgcolor: alpha(theme.palette.primary.main, 0.16),
+                                },
                               }}
                             >
                               <PlayArrow fontSize='small' />
                             </IconButton>
                           </Tooltip>
-                          <Tooltip title={t('admin.developer.webhooks.table.delete_webhook')}>
+                          <Tooltip
+                            title={t(
+                              'admin.developer.webhooks.table.delete_webhook',
+                              'Delete webhook',
+                            )}
+                          >
                             <IconButton
                               size='small'
                               onClick={() => {
                                 setSelectedWebhookId(hook.id)
                                 setIsDeleteDialogOpen(true)
                               }}
+                              aria-label={t('admin.developer.webhooks.table.delete_webhook_for', {
+                                url: hook.url,
+                                defaultValue: 'Delete webhook {{url}}',
+                              })}
                               sx={{
+                                width: 36,
+                                height: 36,
                                 color: 'error.main',
-                                bgcolor: alpha(theme.palette.error.main, 0.05),
-                                '&:hover': { bgcolor: alpha(theme.palette.error.main, 0.12) },
+                                bgcolor: alpha(theme.palette.error.main, 0.06),
+                                '&:hover': {
+                                  bgcolor: alpha(theme.palette.error.main, 0.14),
+                                },
                               }}
                             >
                               <Delete fontSize='small' />
@@ -732,7 +855,15 @@ const WebhookManagement: React.FC = () => {
               {secretVisible ? newWebhookSecret : '•'.repeat(32)}
             </Typography>
             <Box sx={{ display: 'flex', flexShrink: 0, ml: 1 }}>
-              <IconButton size='small' onClick={() => setSecretVisible(!secretVisible)}>
+              <IconButton
+                size='small'
+                onClick={() => setSecretVisible(!secretVisible)}
+                aria-label={
+                  secretVisible
+                    ? t('admin.developer.webhooks.dialogs.secret.hide_secret', 'Hide signing secret')
+                    : t('admin.developer.webhooks.dialogs.secret.show_secret', 'Show signing secret')
+                }
+              >
                 {secretVisible ? (
                   <VisibilityOff fontSize='small' />
                 ) : (
@@ -747,6 +878,10 @@ const WebhookManagement: React.FC = () => {
                     t('admin.developer.webhooks.dialogs.secret.copy_label'),
                   )
                 }
+                aria-label={t(
+                  'admin.developer.webhooks.dialogs.secret.copy_secret',
+                  'Copy signing secret',
+                )}
               >
                 <ContentCopy fontSize='small' />
               </IconButton>

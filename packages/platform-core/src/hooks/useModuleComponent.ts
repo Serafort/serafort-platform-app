@@ -1,5 +1,5 @@
 import { globalPluginRegistry } from '../registry/PluginRegistry'
-import type { ComponentType } from '@cap/shared-types'
+import type { ComponentType } from '@serafort/shared-types'
 
 /**
  * Hook to dynamically resolve a component from the global plugin registry.

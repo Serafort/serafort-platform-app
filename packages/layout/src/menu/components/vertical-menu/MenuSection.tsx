@@ -11,7 +11,7 @@ import StyledMenuSuffix from '../../styles/StyledMenuSuffix'
 import StyledMenuSectionLabel from '../../styles/StyledMenuSectionLabel'
 import StyledVerticalMenuSection from '../../styles/vertical/StyledVerticalMenuSection'
 
-import { menuTokens } from '@cap/theme'
+import { menuTokens } from '@serafort/theme'
 
 export type MenuSectionProps = Partial<ChildrenType> &
   RootStylesType & {

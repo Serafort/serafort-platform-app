@@ -11,8 +11,8 @@ import {
 } from "@mui/material";
 import LightModeIcon from "@mui/icons-material/LightModeOutlined";
 import DarkModeIcon from "@mui/icons-material/DarkModeOutlined";
-import type { ColorToken } from "@cap/theme";
-import { brandMeshGradient } from "@cap/theme";
+import type { ColorToken } from "@serafort/theme";
+import { brandMeshGradient } from "@serafort/theme";
 import { getWcagComplianceBadge } from "../services/aiThemePromptService";
 import {
   AutoGrid,

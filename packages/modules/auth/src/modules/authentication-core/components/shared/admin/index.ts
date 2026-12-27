@@ -1,17 +1,16 @@
-// Admin console kit — the shared header, metric, state and filter primitives
-// for the authorization and access-control screens. Distinct from the auth
-// funnel kit in ../auth: these compose full-width management surfaces inside
-// the admin shell rather than a centred card.
+// Admin console kit — re-exported from @serafort/layout where the canonical implementations now live.
 export {
-  default as AdminPageHeader,
+  AdminPageHeader,
   type AdminPageHeaderProps,
   type AdminBreadcrumb,
-} from './AdminPageHeader'
-export { default as AdminStatCard, type AdminStatCardProps } from './AdminStatCard'
-export { default as AdminEmptyState, type AdminEmptyStateProps } from './AdminEmptyState'
-export { default as AdminDataState, type AdminDataStateProps } from './AdminDataState'
-export { default as AdminSearchField, type AdminSearchFieldProps } from './AdminSearchField'
-export {
+  AdminStatCard,
+  type AdminStatCardProps,
+  AdminEmptyState,
+  type AdminEmptyStateProps,
+  AdminDataState,
+  type AdminDataStateProps,
+  AdminSearchField,
+  type AdminSearchFieldProps,
   AdminTableCard,
   AdminTableHead,
   AdminTableHeadCell,
@@ -25,4 +24,7 @@ export {
   type AdminStatusTone,
   type AdminStatusBadgeProps,
   type AdminRowActionButtonProps,
-} from './AdminTable'
+} from '@serafort/layout'
+
+export { AdminCollectionTable, type AdminCollectionTableProps, type AdminColumn } from './AdminCollectionTable'
+export { AdminPager, type AdminPagerProps } from './AdminPager'

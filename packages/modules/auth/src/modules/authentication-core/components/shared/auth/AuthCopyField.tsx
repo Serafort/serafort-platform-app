@@ -97,6 +97,11 @@ const AuthCopyField: React.FC<AuthCopyFieldProps> = ({
         >
           {value}
         </Typography>
+        {copied && (
+          <Typography variant='caption' sx={{ color: 'success.main', fontWeight: 700, mr: 0.5 }}>
+            {t('common.copied', 'Copied!')}
+          </Typography>
+        )}
         <Tooltip title={copied ? t('common.copied', 'Copied!') : resolvedCopyLabel}>
           <IconButton
             onClick={handleCopy}

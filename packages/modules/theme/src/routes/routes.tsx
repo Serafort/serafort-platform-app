@@ -1,9 +1,9 @@
 import React from "react";
 import { Route, type RoutesProps } from "react-router-dom";
-import type { ModuleRouteConfig } from "@cap/shared-types";
-import { LayoutRouteWrapper } from "@cap/layout";
+import type { ModuleRouteConfig } from "@serafort/shared-types";
+import { LayoutRouteWrapper } from "@serafort/layout";
 import { ThemePath } from "./path";
-import { createAuthRoute } from "@cap/module-auth";
+import { createAuthRoute } from "@serafort/platform-core";
 const ThemeEditor = React.lazy(() => import("../screens/ThemeEditor"));
 
 export const themeRouteConfig: Array<ModuleRouteConfig> = [

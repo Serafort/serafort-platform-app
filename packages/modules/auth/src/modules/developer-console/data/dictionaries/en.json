@@ -110,7 +110,7 @@
           "dialogs": {
             "create": {
               "cancel": "Cancel",
-              "desc": "Webhooks allow your applications to receive real-time notifications when events occur in TrustKey.",
+              "desc": "Webhooks allow your applications to receive real-time notifications when events occur in Serafort.",
               "events_label": "Trigger Events",
               "save": "Save Webhook",
               "saving": "Saving...",
@@ -357,7 +357,7 @@
           "event_logs": "Event Logs",
           "export": "Export CSV",
           "filters": "Advanced Filters",
-          "helper_desc": "Telemetry data is retained for 30 days. For critical errors, contact TrustKey support or check the directory connector configuration.",
+          "helper_desc": "Telemetry data is retained for 30 days. For critical errors, contact Serafort support or check the directory connector configuration.",
           "helper_title": "Sync Telemetry Overview",
           "messages": {
             "exporting": "Exporting logs...",

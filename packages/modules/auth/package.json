@@ -1,31 +1,44 @@
 {
-  "name": "@cap/module-auth",
+  "name": "@serafort/module-auth",
   "version": "1.0.0",
   "type": "module",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "restricted"
+  },
   "scripts": {
+    "build": "tsup",
+    "clean": "rimraf dist",
+    "dev": "tsup --watch",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
-    "build": "tsc",
     "test": "vitest run --passWithNoTests",
     "lint:fix": "eslint --fix .",
     "format": "prettier --write .",
     "generate:types": "openapi-typescript http://localhost:3333/api/admin/docs -o src/types/generated.ts"
   },
   "dependencies": {
-    "@cap/auth-contracts": "workspace:*",
-    "@cap/authorization": "workspace:*",
-    "@cap/layout": "workspace:*",
-    "@cap/platform-core": "workspace:*",
-    "@cap/platform-store": "workspace:*",
-    "@cap/shared-types": "workspace:*",
-    "@cap/theme": "workspace:*",
+    "@serafort/auth-contracts": "workspace:*",
+    "@serafort/authorization": "workspace:*",
+    "@serafort/layout": "workspace:*",
+    "@serafort/platform-core": "workspace:*",
+    "@serafort/platform-store": "workspace:*",
+    "@serafort/shared-types": "workspace:*",
+    "@serafort/theme": "workspace:*",
     "@hookform/resolvers": "^5.2.2",
-    "@mui/icons-material": "^7.3.6",
-    "@mui/lab": "7.0.1-beta.23",
-    "@mui/material": "^7.3.6",
-    "@mui/system": "^7.3.6",
     "@simplewebauthn/browser": "^13.2.2",
     "@xyflow/react": "^12.11.3",
     "classnames": "^2.5.1",
@@ -36,26 +49,23 @@
     "react-hook-form": "^7.0.0",
     "react-i18next": "^16.5.8",
     "react-phone-input-2": "^2.15.1",
+    "react-toastify": "^11.0.5",
     "react-use": "^17.6.0",
     "use-debounce": "^10.1.0",
     "zod": "^3.0.0"
   },
   "peerDependencies": {
-    "@tanstack/react-query": ">=5",
-    "eslint": "^9.39.2",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-prettier": "^5.5.4",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-compiler": "^19.1.0-rc.2",
-    "eslint-plugin-react-hooks": "^7.0.1",
-    "eslint-plugin-react-refresh": "^0.4.26",
-    "prettier": "^3.7.4",
+    "@emotion/react": ">=11.0.0",
+    "@emotion/styled": ">=11.0.0",
+    "@mui/icons-material": ">=7.0.0",
+    "@mui/lab": ">=7.0.0",
+    "@mui/material": ">=7.0.0",
+    "@mui/system": ">=7.0.0",
+    "@tanstack/react-query": ">=5.0.0",
     "react": ">=19",
     "react-dom": ">=19",
-    "react-router-dom": ">=7.18.3",
-    "typescript": "^6.0.0 || ^7.0.0",
-    "typescript-eslint": "^8.50.1",
-    "zustand": ">=5"
+    "react-router-dom": ">=7.0.0",
+    "zustand": ">=5.0.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.9.1",

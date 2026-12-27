@@ -11,9 +11,9 @@ import {
 import ViewColumn from "@mui/icons-material/ViewColumn";
 import ViewStream from "@mui/icons-material/ViewStream";
 import ViewArray from "@mui/icons-material/ViewArray";
-import { WidgetCanvas } from "@cap/theme";
-import { useLayoutEngineContext } from "@cap/platform-core";
-import type { GridLayout } from "@cap/shared-types";
+import { WidgetCanvas } from "@serafort/layout";
+import { useLayoutEngineContext } from "@serafort/platform-core";
+import type { GridLayout } from "@serafort/shared-types";
 import { DASHBOARD_WIDGET_IDS } from "./widgetIds";
 
 const LEFT_DEFAULT_LAYOUT: GridLayout = {
@@ -71,7 +71,7 @@ export const SplitPaneWidget: React.FC<SplitPaneWidgetProps> = () => {
         background: (theme) =>
           theme.palette.mode === "dark"
             ? "linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)"
-            : "linear-gradient(135deg, #f9fafb 0%, #ffffff 100%)",
+            : `linear-gradient(135deg, ${theme.palette.grey[50]} 0%, ${theme.palette.background.paper} 100%)`,
       }}
     >
       <CardHeader

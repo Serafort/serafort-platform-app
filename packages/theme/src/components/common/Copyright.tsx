@@ -1,8 +1,16 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import { Typography, TypographyProps } from "@mui/material";
 
-export function Copyright(props?: TypographyProps) {
+export interface CopyrightProps extends TypographyProps {
+  /** Optional router Link component (defaults to a plain anchor `<a>`). */
+  LinkComponent?: React.ElementType;
+}
+
+export function Copyright({ LinkComponent = "a", ...props }: CopyrightProps) {
+  const linkProps =
+    LinkComponent === "a"
+      ? { href: "https://www.serafort.com/", target: "_blank", rel: "noopener noreferrer" }
+      : { to: "https://www.serafort.com/" };
   return (
     <Typography
       variant="body2"
@@ -11,10 +19,10 @@ export function Copyright(props?: TypographyProps) {
       {...props}
     >
       {"Copyright © "}
-      <Link color="inherit" to="https://www.serafort.com/">
+      <LinkComponent color="inherit" {...linkProps}>
         {" "}
         Serafort
-      </Link>{" "}
+      </LinkComponent>{" "}
       {new Date().getFullYear()}
       {"."}
     </Typography>

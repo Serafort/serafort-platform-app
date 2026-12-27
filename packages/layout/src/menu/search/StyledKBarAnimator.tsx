@@ -1,15 +1,18 @@
-import type { Settings } from '@cap/shared-types'
+import React from 'react'
+import type { Settings } from '@serafort/shared-types'
 import { styled } from '@mui/material/styles'
 import { KBarAnimator } from 'kbar'
 import { SurfaceEffectFactory } from '../../utils/buildLayoutSurfaceEffect'
-import { searchTokens, getTenantThemeEffects } from '@cap/theme'
+import { searchTokens, getTenantThemeEffects } from '@serafort/theme'
 
 type StyledKBarAnimatorProps = {
   skin: Settings['skin']
   isSmallScreen: boolean
 }
 
-const StyledKBarAnimator = styled(KBarAnimator)<StyledKBarAnimatorProps>(({
+const StyledKBarAnimator: React.ComponentType<
+  React.ComponentProps<typeof KBarAnimator> & StyledKBarAnimatorProps
+> = styled(KBarAnimator)<StyledKBarAnimatorProps>(({
   theme,
   skin,
   isSmallScreen,

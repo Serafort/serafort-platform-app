@@ -50,6 +50,9 @@ const AdminSearchField: React.FC<AdminSearchFieldProps> = ({
       },
     }}
     sx={{
+      width: { xs: '100%', md: 360 },
+      flex: { md: 1 },
+      maxWidth: { md: 440 },
       '& .MuiOutlinedInput-root': { borderRadius: 'var(--sf-radius-md, 8px)', minHeight: 48 },
       ...sx,
     }}

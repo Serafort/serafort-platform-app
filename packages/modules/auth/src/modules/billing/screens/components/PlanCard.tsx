@@ -18,6 +18,7 @@ export interface PlanCardProps {
   isRecommended: boolean
   /** Upgrade button, "current plan" chip, or nothing. */
   action: React.ReactNode
+  interval?: 'monthly' | 'annual'
 }
 
 const FEATURE_DEFAULTS = {
@@ -39,10 +40,26 @@ const LIMIT_DEFAULTS: Record<BillingLimit, string> = {
  * from theme palette tokens, so the two are distinguishable without relying on
  * colour alone (each also carries a text chip).
  */
-const PlanCard: React.FC<PlanCardProps> = ({ plan, isCurrent, isRecommended, action }) => {
+const PlanCard: React.FC<PlanCardProps> = ({
+  plan,
+  isCurrent,
+  isRecommended,
+  action,
+  interval = 'annual',
+}) => {
   const { t, i18n } = useTranslation()
 
-  const outline = isRecommended ? 'secondary.main' : isCurrent ? 'primary.main' : 'divider'
+  const isPro = plan.key === 'pro'
+  const isFree = plan.key === 'free'
+  const isEnterprise = plan.key === 'enterprise'
+
+  const outline = isPro
+    ? 'primary.main'
+    : isRecommended
+      ? 'secondary.main'
+      : isCurrent
+        ? 'primary.main'
+        : 'divider'
 
   const limitText = (value: number | null) =>
     value === null
@@ -59,23 +76,52 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isCurrent, isRecommended, act
       data-recommended={isRecommended}
       sx={{
         borderColor: outline,
-        borderWidth: isRecommended || isCurrent ? 2 : 1,
+        borderWidth: isPro || isRecommended || isCurrent ? 2 : 1,
         display: 'flex',
         flexDirection: 'column',
+        borderRadius: 2,
+        transition: 'transform 150ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1)',
+        '&:hover': {
+          transform: 'translateY(-2px)',
+          boxShadow: (theme) => (theme.palette.mode === 'dark' ? 4 : '0 10px 15px -3px rgba(15, 23, 42, 0.08)'),
+        },
       }}
     >
       <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, flexGrow: 1 }}>
-        <Stack direction='row' alignItems='center' justifyContent='space-between' gap={1}>
-          <Typography variant='h6'>{plan.name}</Typography>
-          <Stack direction='row' gap={0.5}>
+        <Stack direction='row' alignItems='flex-start' justifyContent='space-between' gap={1}>
+          <Box>
+            <Typography variant='h6' sx={{ fontWeight: 700 }}>{plan.name}</Typography>
+            <Typography variant='caption' color='text.secondary'>
+              {isFree
+                ? t('billing.upgrade.free_subtitle', 'Core identity capabilities')
+                : isPro
+                  ? t('billing.upgrade.pro_subtitle', 'Enterprise security & scale')
+                  : t('billing.upgrade.enterprise_subtitle', 'High assurance & compliance')}
+            </Typography>
+          </Box>
+          <Stack direction='row' gap={0.5} alignItems='center' flexWrap='wrap'>
+            {isPro && (
+              <Chip
+                size='small'
+                label={t('billing.upgrade.popular', 'MOST POPULAR')}
+                sx={{
+                  bgcolor: '#0284C7',
+                  color: '#FFFFFF',
+                  fontWeight: 700,
+                  fontSize: '0.6875rem',
+                  height: 22,
+                }}
+              />
+            )}
             {isCurrent && (
               <Chip
                 size='small'
                 color='primary'
+                variant='outlined'
                 label={t('billing.upgrade.current', 'Current plan')}
               />
             )}
-            {isRecommended && (
+            {isRecommended && !isCurrent && (
               <Chip
                 size='small'
                 color='secondary'
@@ -84,6 +130,41 @@ const PlanCard: React.FC<PlanCardProps> = ({ plan, isCurrent, isRecommended, act
             )}
           </Stack>
         </Stack>
+
+        {/* Pricing Slot */}
+        <Box
+          sx={{
+            py: 1.5,
+            px: 2,
+            bgcolor: (theme) =>
+              theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
+            borderRadius: 1.5,
+            border: 1,
+            borderColor: 'divider',
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5 }}>
+            <Typography
+              variant='h4'
+              component='span'
+              sx={{ fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}
+            >
+              {isFree ? '$0' : isPro ? (interval === 'annual' ? '$49' : '$59') : t('billing.upgrade.custom_price', 'Custom')}
+            </Typography>
+            <Typography variant='body2' color='text.secondary' component='span'>
+              {isFree ? '/ month' : isPro ? '/ month' : ''}
+            </Typography>
+          </Box>
+          <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 0.5 }}>
+            {isFree
+              ? t('billing.upgrade.free_forever', 'Free tier with standard limits')
+              : isPro
+                ? interval === 'annual'
+                  ? t('billing.upgrade.pro_annual_hint', 'Billed annually ($588/yr) • Save 20%')
+                  : t('billing.upgrade.pro_monthly_hint', 'Billed monthly ($59/mo)')
+                : t('billing.upgrade.enterprise_hint', 'Starts at $499/mo • Volume discounts')}
+          </Typography>
+        </Box>
 
         <Box component='ul' sx={{ listStyle: 'none', p: 0, m: 0, display: 'grid', gap: 0.75 }}>
           {BILLING_FEATURES.map((feature) => {

@@ -37,7 +37,7 @@ import type {
   NeumorphismConfig,
   ComponentStyles,
   EffectType,
-} from "@cap/theme";
+} from "@serafort/theme";
 import {
   applyThemeVariablesSync,
   DEFAULT_TENANT_THEME,
@@ -51,10 +51,10 @@ import {
   themeEditorStore,
   savedThemeStore,
   useSavedTheme,
-} from "@cap/theme";
-import type { ThemePresetId } from "@cap/theme";
-import type { Layout } from "@cap/shared-types";
-import { useSettings } from "@cap/platform-store";
+} from "@serafort/theme";
+import type { ThemePresetId } from "@serafort/theme";
+import type { Layout } from "@serafort/shared-types";
+import { useSettings } from "@serafort/platform-store";
 import { useTenantTheme, useUpdateTenantTheme } from "../hooks/useThemeQuery";
 
 interface TabPanelProps {
@@ -88,13 +88,19 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
 }) => {
   const { t } = useTranslation();
 
+  const { isEditing, draftConfig } = useThemeEditorStore();
+  const isOpen = customOpen !== undefined ? customOpen : isEditing;
+
+  // Fetch the server's copy only when the editor is actually open, and only if no initialTheme was given.
+  // The app mounts this editor once for everybody, as a closed drawer (`GlobalThemeEditor`), so an unconditional
+  // fetch ran on every page load and for visitors with no session, where `GET /api/v1/themes/tenant` (it needs
+  // one) could only answer 401, logging an error and starting a token refresh that could not succeed either.
+  // Only a signed-in user can open the editor, so opening it is also the moment a session is known to exist.
   const { data: serverThemeData } = useTenantTheme(organizationId, {
-    enabled: !initialTheme, // Only fetch if no initialTheme provided
+    enabled: !initialTheme && isOpen,
   });
 
   const updateMutation = useUpdateTenantTheme(organizationId);
-
-  const { isEditing, draftConfig } = useThemeEditorStore();
   const { settings, updateSettings } = useSettings();
 
   // Reopening the editor has to show the theme the app is currently wearing.
@@ -182,8 +188,6 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
     message: string;
     severity: "success" | "error" | "info";
   }>({ open: false, message: "", severity: "success" });
-
-  const isOpen = customOpen !== undefined ? customOpen : isEditing;
 
   // Escape closes the drawer. The temporary Drawer this used to be got that
   // for free from its Modal; the persistent one below has no Modal, so the

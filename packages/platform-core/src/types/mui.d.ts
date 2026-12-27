@@ -46,7 +46,7 @@ declare module '@mui/material/styles' {
       }
     }
     zIndex: ZIndex
-    // customShadows has been migrated to @cap/theme
+    // customShadows has been migrated to @serafort/theme
     mainColorChannels: {
       light: string
       dark: string
@@ -65,7 +65,7 @@ declare module '@mui/material/styles' {
       }
     }
     zIndex?: Partial<ZIndex>
-    // customShadows has been migrated to @cap/theme
+    // customShadows has been migrated to @serafort/theme
     mainColorChannels?: {
       light?: string
       dark?: string

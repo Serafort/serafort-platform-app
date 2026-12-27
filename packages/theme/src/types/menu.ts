@@ -1,4 +1,4 @@
-import { VerticalNavState } from "@cap/shared-types";
+import { VerticalNavState } from "@serafort/shared-types";
 import { ReactNode, ReactElement, MutableRefObject } from "react";
 import { CSSObject } from "@mui/material/styles";
 

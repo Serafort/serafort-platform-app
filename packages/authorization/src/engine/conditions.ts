@@ -8,7 +8,7 @@ import {
   isPlatformRole,
   isTenantRole,
   normalizeRole,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 
 const conditionRegistry = new Map<string, ConditionEvaluator>();
 
@@ -130,7 +130,7 @@ registerCondition("isMfaVerified", (subject: PolicySubject) => {
   return subject.attributes?.mfaVerified === true;
 });
 
-// Role & Rank evaluation conditions using @cap/shared-types getRoleRank
+// Role & Rank evaluation conditions using @serafort/shared-types getRoleRank
 registerCondition(
   "hasMinimumRole",
   (subject: PolicySubject, resource: PolicyResource) => {

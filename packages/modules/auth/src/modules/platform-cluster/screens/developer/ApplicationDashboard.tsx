@@ -52,8 +52,8 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
-import { buildLayoutSurfaceEffect } from '@cap/layout'
-import { getTenantThemeEffects } from '@cap/theme'
+import { buildLayoutSurfaceEffect } from '@serafort/layout'
+import { getTenantThemeEffects } from '@serafort/theme'
 import {
   useOIDCClients,
   useCreateOIDCClient,
@@ -415,207 +415,284 @@ export default function ApplicationDashboard() {
           </Stack>
         </Card>
 
-        <Grid container spacing={3}>
-          {filteredClients.map((app) => (
-            <Grid key={app.id} size={{ xs: 12, md: 6, lg: 4 }}>
-              <Card
+        {filteredClients.length === 0 ? (
+          <Box
+            sx={{
+              py: 8,
+              px: 3,
+              borderRadius: 'var(--sf-radius-lg, 16px)',
+              border: '1px dashed',
+              borderColor: 'divider',
+              textAlign: 'center',
+              bgcolor: alpha(theme.palette.background.paper, 0.5),
+            }}
+          >
+            <Avatar
+              sx={{
+                bgcolor: alpha(theme.palette.primary.main, 0.1),
+                color: 'primary.main',
+                mb: 2,
+                mx: 'auto',
+                width: 64,
+                height: 64,
+              }}
+            >
+              <AppRegistration sx={{ fontSize: 32 }} />
+            </Avatar>
+            <Typography variant='h6' sx={{ fontWeight: 800, mb: 0.5 }}>
+              {t('admin.developer.applications.empty.title', 'No applications yet')}
+            </Typography>
+            <Typography
+              variant='body2'
+              color='text.secondary'
+              sx={{ mb: 3, maxWidth: 440, mx: 'auto' }}
+            >
+              {t(
+                'admin.developer.applications.empty.desc',
+                'Register your first OAuth application to issue client credentials and redirect URIs.',
+              )}
+            </Typography>
+            <Button
+              variant='contained'
+              startIcon={<Add />}
+              onClick={() => handleOpenAppDialog()}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                minHeight: 44,
+                px: 3,
+              }}
+            >
+              {t('admin.developer.applications.new_app', 'New Application')}
+            </Button>
+          </Box>
+        ) : (
+          <Grid container spacing={3}>
+            {filteredClients.map((app) => {
+              const displayName =
+                app.client_name?.replace(/TrustKey/gi, 'Serafort') || app.client_name
+              return (
+                <Grid key={app.id} size={{ xs: 12, md: 6, lg: 4 }}>
+                  <Card
+                    sx={{
+                      borderRadius: 'var(--sf-radius-lg, 16px)',
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      boxShadow: 'none',
+                      transition: 'all 0.2s',
+                      ...surfaceEffect,
+                      '&:hover': {
+                        borderColor: 'primary.main',
+                        bgcolor: alpha(theme.palette.primary.main, 0.01),
+                        transform: 'translateY(-4px)',
+                        boxShadow: `0 12px 24px -10px ${alpha(theme.palette.primary.main, 0.2)}`,
+                      },
+                    }}
+                  >
+                    <CardContent sx={{ p: 3 }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2.5 }}>
+                        <Avatar
+                          sx={{
+                            bgcolor: alpha(theme.palette.primary.main, 0.1),
+                            color: 'primary.main',
+                            borderRadius: 'var(--sf-radius-md, 8px)',
+                            width: 52,
+                            height: 52,
+                          }}
+                        >
+                          {getTypeIcon(app.type)}
+                        </Avatar>
+                        <IconButton
+                          size='small'
+                          onClick={(e) => handleOpenMenu(e, Number(app.id))}
+                          sx={{ alignSelf: 'flex-start' }}
+                          aria-label={t('admin.developer.applications.actions_for', {
+                            name: displayName,
+                            defaultValue: 'Actions for {{name}}',
+                          })}
+                        >
+                          <MoreVert />
+                        </IconButton>
+                      </Box>
+
+                      <Typography variant='h6' sx={{ fontWeight: 800, mb: 0.5 }}>
+                        {displayName}
+                      </Typography>
+                      <Typography
+                        variant='caption'
+                        color='text.secondary'
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 0.5,
+                          mb: 2.5,
+                          fontWeight: 700,
+                        }}
+                      >
+                        <Code sx={{ fontSize: 14 }} /> {app.client_id}
+                      </Typography>
+
+                      <Typography
+                        variant='body2'
+                        color='text.secondary'
+                        sx={{
+                          mb: 3,
+                          lineClamp: 2,
+                          display: '-webkit-box',
+                          WebkitBoxOrient: 'vertical',
+                          WebkitLineClamp: 2,
+                          height: 40,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {app.description || 'No description provided.'}
+                      </Typography>
+
+                      <Stack direction='row' spacing={1} sx={{ mb: 3 }}>
+                        <Chip
+                          label={app.status}
+                          size='small'
+                          color={getStatusColor(app.status)}
+                          sx={{
+                            fontWeight: 800,
+                            borderRadius: 1.5,
+                            height: 22,
+                            fontSize: '0.75rem',
+                            textTransform: 'uppercase',
+                          }}
+                        />
+                        {app.is_fapi_compliant && (
+                          <Chip
+                            label='FAPI 2.0'
+                            size='small'
+                            sx={{
+                              fontWeight: 800,
+                              borderRadius: 1.5,
+                              height: 22,
+                              fontSize: '0.75rem',
+                              bgcolor: alpha(theme.palette.info.main, 0.1),
+                              color: 'info.main',
+                            }}
+                          />
+                        )}
+                      </Stack>
+
+                      <Divider sx={{ mb: 3, opacity: 0.6 }} />
+
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <Box>
+                          <Typography
+                            variant='caption'
+                            color='text.disabled'
+                            sx={{
+                              fontWeight: 800,
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.05em',
+                              display: 'block',
+                              mb: 0.25,
+                            }}
+                          >
+                            {t('admin.developer.applications.card.secret_label')}
+                          </Typography>
+                          <Typography
+                            variant='body2'
+                            sx={{
+                              fontWeight: 700,
+                              color: app.client_secret ? 'text.primary' : 'text.disabled',
+                            }}
+                          >
+                            {app.client_secret
+                              ? '•••• •••• ••••'
+                              : t('admin.developer.applications.card.pkce_protected')}
+                          </Typography>
+                        </Box>
+                        <Button
+                          size='small'
+                          variant='contained'
+                          endIcon={<Launch />}
+                          onClick={() =>
+                            navigate(Path.admin.appDetail.replace(':id', String(app.id)))
+                          }
+                          sx={{
+                            textTransform: 'none',
+                            fontWeight: 800,
+                            borderRadius: 'var(--sf-radius-md, 8px)',
+                            bgcolor: alpha(theme.palette.primary.main, 0.1),
+                            color: 'primary.main',
+                            '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.2) },
+                            boxShadow: 'none',
+                          }}
+                        >
+                          {t('admin.developer.applications.card.details')}
+                        </Button>
+                      </Box>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              )
+            })}
+
+            <Grid size={{ xs: 12, md: 6, lg: 4 }}>
+              <Box
+                onClick={() => handleOpenAppDialog()}
                 sx={{
-                  borderRadius: 'var(--sf-radius-lg, 16px)',
-                  border: '1px solid',
+                  height: '100%',
+                  minHeight: 250,
+                  borderRadius: 'var(--sf-radius-lg, 12px)',
+                  border: '2px dashed',
                   borderColor: 'divider',
-                  boxShadow: 'none',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  p: 3,
+                  textAlign: 'center',
                   transition: 'all 0.2s',
-                  ...surfaceEffect,
+                  bgcolor: alpha(theme.palette.background.paper, 0.5),
                   '&:hover': {
                     borderColor: 'primary.main',
-                    bgcolor: alpha(theme.palette.primary.main, 0.01),
-                    transform: 'translateY(-4px)',
-                    boxShadow: `0 12px 24px -10px ${alpha(theme.palette.primary.main, 0.2)}`,
+                    bgcolor: alpha(theme.palette.primary.main, 0.02),
+                    '& .MuiAvatar-root': { bgcolor: 'primary.main', color: 'white' },
                   },
                 }}
               >
-                <CardContent sx={{ p: 3 }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2.5 }}>
-                    <Avatar
-                      sx={{
-                        bgcolor: alpha(theme.palette.primary.main, 0.1),
-                        color: 'primary.main',
-                        borderRadius: 'var(--sf-radius-md, 8px)',
-                        width: 52,
-                        height: 52,
-                      }}
-                    >
-                      {getTypeIcon(app.type)}
-                    </Avatar>
-                    <IconButton
-                      size='small'
-                      onClick={(e) => handleOpenMenu(e, Number(app.id))}
-                      sx={{ alignSelf: 'flex-start' }}
-                    >
-                      <MoreVert />
-                    </IconButton>
-                  </Box>
-
-                  <Typography variant='h6' sx={{ fontWeight: 800, mb: 0.5 }}>
-                    {app.client_name}
-                  </Typography>
-                  <Typography
-                    variant='caption'
-                    color='text.secondary'
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 0.5,
-                      mb: 2.5,
-                      fontWeight: 700,
-                    }}
-                  >
-                    <Code sx={{ fontSize: 14 }} /> {app.client_id}
-                  </Typography>
-
-                  <Typography
-                    variant='body2'
-                    color='text.secondary'
-                    sx={{
-                      mb: 3,
-                      lineClamp: 2,
-                      display: '-webkit-box',
-                      WebkitBoxOrient: 'vertical',
-                      WebkitLineClamp: 2,
-                      height: 40,
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {app.description || 'No description provided.'}
-                  </Typography>
-
-                  <Stack direction='row' spacing={1} sx={{ mb: 3 }}>
-                    <Chip
-                      label={app.status}
-                      size='small'
-                      color={getStatusColor(app.status)}
-                      sx={{
-                        fontWeight: 800,
-                        borderRadius: 1.5,
-                        height: 22,
-                        fontSize: '0.75rem',
-                        textTransform: 'uppercase',
-                      }}
-                    />
-                    {app.is_fapi_compliant && (
-                      <Chip
-                        label='FAPI 2.0'
-                        size='small'
-                        sx={{
-                          fontWeight: 800,
-                          borderRadius: 1.5,
-                          height: 22,
-                          fontSize: '0.75rem',
-                          bgcolor: alpha(theme.palette.info.main, 0.1),
-                          color: 'info.main',
-                        }}
-                      />
-                    )}
-                  </Stack>
-
-                  <Divider sx={{ mb: 3, opacity: 0.6 }} />
-
-                  <Box
-                    sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-                  >
-                    <Box>
-                      <Typography
-                        variant='caption'
-                        color='text.disabled'
-                        sx={{
-                          fontWeight: 800,
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.05em',
-                          display: 'block',
-                          mb: 0.25,
-                        }}
-                      >
-                        {t('admin.developer.applications.card.secret_label')}
-                      </Typography>
-                      <Typography
-                        variant='body2'
-                        sx={{
-                          fontWeight: 700,
-                          color: app.client_secret ? 'text.primary' : 'text.disabled',
-                        }}
-                      >
-                        {app.client_secret
-                          ? '•••• •••• ••••'
-                          : t('admin.developer.applications.card.pkce_protected')}
-                      </Typography>
-                    </Box>
-                    <Button
-                      size='small'
-                      variant='contained'
-                      endIcon={<Launch />}
-                      onClick={() => navigate(Path.admin.appDetail.replace(':id', String(app.id)))}
-                      sx={{
-                        textTransform: 'none',
-                        fontWeight: 800,
-                        borderRadius: 'var(--sf-radius-md, 8px)',
-                        bgcolor: alpha(theme.palette.primary.main, 0.1),
-                        color: 'primary.main',
-                        '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.2) },
-                        boxShadow: 'none',
-                      }}
-                    >
-                      {t('admin.developer.applications.card.details')}
-                    </Button>
-                  </Box>
-                </CardContent>
-              </Card>
+                <Avatar
+                  sx={{
+                    bgcolor: alpha(theme.palette.action.hover, 0.8),
+                    color: 'text.secondary',
+                    mb: 2,
+                    transition: 'all 0.2s',
+                    width: 52,
+                    height: 52,
+                  }}
+                >
+                  <Add sx={{ fontSize: 28 }} />
+                </Avatar>
+                <Typography variant='subtitle1' sx={{ fontWeight: 800, mb: 0.5 }}>
+                  {t('admin.developer.applications.create_tile_title', 'Create New Application')}
+                </Typography>
+                <Typography
+                  variant='caption'
+                  color='text.secondary'
+                  sx={{ fontWeight: 600, maxWidth: 220 }}
+                >
+                  {t(
+                    'admin.developer.applications.create_tile_desc',
+                    'Issue client credentials and configure redirect URIs.',
+                  )}
+                </Typography>
+              </Box>
             </Grid>
-          ))}
-
-          <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-            <Box
-              onClick={() => handleOpenAppDialog()}
-              sx={{
-                height: '100%',
-                minHeight: 250,
-                borderRadius: 'var(--sf-radius-lg, 12px)',
-                border: '2px dashed',
-                borderColor: 'divider',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                bgcolor: alpha(theme.palette.background.paper, 0.5),
-                '&:hover': {
-                  borderColor: 'primary.main',
-                  bgcolor: alpha(theme.palette.primary.main, 0.02),
-                  '& .MuiAvatar-root': { bgcolor: 'primary.main', color: 'white' },
-                },
-              }}
-            >
-              <Avatar
-                sx={{
-                  bgcolor: alpha(theme.palette.action.hover, 0.8),
-                  color: 'text.secondary',
-                  mb: 2.5,
-                  transition: 'all 0.2s',
-                  width: 56,
-                  height: 56,
-                }}
-              >
-                <Add sx={{ fontSize: 32 }} />
-              </Avatar>
-              <Typography variant='subtitle1' sx={{ fontWeight: 800 }}>
-                {t('admin.developer.applications.empty.title')}
-              </Typography>
-              <Typography variant='body2' color='text.secondary' sx={{ fontWeight: 600 }}>
-                {t('admin.developer.applications.empty.desc')}
-              </Typography>
-            </Box>
           </Grid>
-        </Grid>
+        )}
 
         {/* App Actions Menu */}
         <Menu
@@ -851,7 +928,14 @@ export default function ApplicationDashboard() {
               >
                 {newSecret}
               </Typography>
-              <IconButton color='primary' onClick={() => copyToClipboard(newSecret)}>
+              <IconButton
+                color='primary'
+                onClick={() => copyToClipboard(newSecret)}
+                aria-label={t(
+                  'admin.developer.applications.dialogs.secret.copy_aria',
+                  'Copy client secret to clipboard',
+                )}
+              >
                 <ContentCopy />
               </IconButton>
             </Paper>

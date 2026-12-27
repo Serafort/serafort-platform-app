@@ -2,5 +2,5 @@ export {
   useActionLock,
   type UseActionLockOptions,
   type UseActionLockLegacyReturn,
-} from '@cap/platform-core'
-export { useActionLock as default } from '@cap/platform-core'
+} from '@serafort/platform-core'
+export { useActionLock as default } from '@serafort/platform-core'

@@ -19,10 +19,10 @@ import Lock from '@mui/icons-material/Lock'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
-import { useAuth, safeRedirectPath } from '@cap/platform-core'
+import { useAuth, safeRedirectPath } from '@serafort/platform-core'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Path } from '@auth/routes/path'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 export default function AuthWaitScreen() {
   const { t } = useTranslation()

@@ -4,7 +4,7 @@ import type {
   SearchItemConfig,
   NavItemConfig,
   ModuleRouteConfig,
-} from '@cap/shared-types'
+} from '@serafort/shared-types'
 import { registerDictionary } from '../i18n/registry'
 
 export type AuthRouteConfig = ModuleRouteConfig & {

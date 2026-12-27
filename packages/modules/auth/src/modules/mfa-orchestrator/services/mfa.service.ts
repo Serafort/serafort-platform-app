@@ -1,5 +1,5 @@
-import { apiClient, ENDPOINTS, FetchResponse } from '@cap/platform-core'
-import type { IAuth } from '@cap/shared-types'
+import { apiClient, ENDPOINTS, FetchResponse } from '@serafort/platform-core'
+import type { IAuth } from '@serafort/shared-types'
 import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
@@ -106,6 +106,8 @@ export interface MfaMethodSummary {
   phone?: string
   count?: number
   lastUsedAt?: string | null
+  policyDisabled?: boolean
+  available?: boolean
 }
 
 export interface PasskeyItem {
@@ -192,48 +194,8 @@ export const mfaService = {
     )
   },
 
-  disableMfa: async (): Promise<FetchResponse<{ message: string }>> => {
-    return apiClient.post<{ message: string }>(ENDPOINTS.auth.mfa.disable)
-  },
-
-  getRecoveryCodes: async (): Promise<FetchResponse<{ recoveryCodes: string[] }>> => {
-    return apiClient.post<{ recoveryCodes: string[] }>(ENDPOINTS.auth.mfa.recoveryCodes)
-  },
-
-  regenerateBackupCodes: async (): Promise<
-    FetchResponse<{ message: string; recoveryCodes: string[] }>
-  > => {
-    return apiClient.post<{ message: string; recoveryCodes: string[] }>(
-      ENDPOINTS.auth.mfa.regenerateBackupCodes,
-    )
-  },
-
-  getMethods: async (): Promise<FetchResponse<MfaMethodSummary[]>> => {
-    return apiClient.get<MfaMethodSummary[]>(ENDPOINTS.user.mfa.methods)
-  },
-
   // --- SMS MFA ---
   sms: {
-    // `ENDPOINTS.auth.mfa.sms` is a real, fully-typed entry (see
-    // @cap/api-contracts) — the `as any` cast and hardcoded string fallback
-    // this used to have were defensive against a registry entry that
-    // already existed, so both are dropped here.
-    sendCode: async (): Promise<FetchResponse<{ message: string }>> => {
-      return apiClient.post<{ message: string }>(ENDPOINTS.auth.mfa.sms.sendCode)
-    },
-
-    confirm: async (
-      code: string,
-    ): Promise<FetchResponse<{ message: string; mfaSmsEnabled: boolean }>> => {
-      return apiClient.post<{ message: string; mfaSmsEnabled: boolean }>(
-        ENDPOINTS.auth.mfa.sms.verify,
-        { code },
-      )
-    },
-
-    disable: async (): Promise<FetchResponse<{ message: string }>> => {
-      return apiClient.post<{ message: string }>(ENDPOINTS.auth.mfa.sms.disable)
-    },
 
     /**
      * `SmsMfaController.verifyLogin` resolves the account strictly from the
@@ -295,21 +257,6 @@ export const mfaService = {
       data: AuthenticationResponseJSON,
     ): Promise<FetchResponse<MfaLoginCompletionResponse>> => {
       return apiClient.post<MfaLoginCompletionResponse>(ENDPOINTS.auth.passkey.loginFinish, data)
-    },
-
-    list: async (): Promise<FetchResponse<PasskeyItem[]>> => {
-      return apiClient.get<PasskeyItem[]>(ENDPOINTS.user.passkeys.index)
-    },
-
-    update: async (
-      id: string | number,
-      name: string,
-    ): Promise<FetchResponse<{ message: string }>> => {
-      return apiClient.put<{ message: string }>(ENDPOINTS.user.passkeys.update(id), { name })
-    },
-
-    delete: async (id: string | number): Promise<FetchResponse<{ message: string }>> => {
-      return apiClient.delete<{ message: string }>(ENDPOINTS.user.passkeys.destroy(id))
     },
   },
 

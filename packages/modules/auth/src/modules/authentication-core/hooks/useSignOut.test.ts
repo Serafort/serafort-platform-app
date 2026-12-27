@@ -9,7 +9,7 @@ vi.mock('react-router-dom', () => ({
 }))
 
 const mockZustandSignOut = vi.fn()
-vi.mock('@cap/platform-core', () => ({
+vi.mock('@serafort/platform-core', () => ({
   useAuth: () => ({ signOut: mockZustandSignOut }),
   StorageManager: { clearAllUserData: vi.fn() },
 }))

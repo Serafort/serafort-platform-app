@@ -8,15 +8,15 @@
  *  - the anti-flash inline script in `app/index.html`, which paints
  *    `html.dark` and the page background on first byte;
  *  - `getMode()` / `getSystemMode()` / `getSkin()` in
- *    `@cap/platform-core/utils/helper.ts`, which read the cookie synchronously.
+ *    `@serafort/platform-core/utils/helper.ts`, which read the cookie synchronously.
  *
  * Both read a cookie that nothing used to write, so they always saw the
  * defaults: dark-mode users got a white flash on every load and `getMode()`
  * never reported anything but `light`. This module is the writer, and seeds the
  * store from the cookie so first paint and first render agree.
  *
- * These helpers are inlined rather than imported from `@cap/platform-core`
- * because that package depends on `@cap/theme`, which depends on this store —
+ * These helpers are inlined rather than imported from `@serafort/platform-core`
+ * because that package depends on `@serafort/theme`, which depends on this store —
  * importing across would close a require cycle. Same reason `defaultSettings`
  * mirrors `themeConfig` locally.
  */
@@ -24,7 +24,7 @@
 /**
  * Must match `themeConfig.settingsCookieName` in
  * `packages/theme/src/config/themeConfig.ts` and `cookieName` in the anti-flash
- * script in `app/index.html`. `settingsCookieName.test.ts` in `@cap/layout`
+ * script in `app/index.html`. `settingsCookieName.test.ts` in `@serafort/layout`
  * fails the build if these drift apart.
  */
 export const SETTINGS_COOKIE_NAME = "serafort-settings";

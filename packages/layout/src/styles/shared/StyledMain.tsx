@@ -1,5 +1,5 @@
 import { styled } from '@mui/material/styles'
-import { mainTokens, effectCanvasCss } from '@cap/theme'
+import { mainTokens, effectCanvasCss } from '@serafort/theme'
 
 /**
  * StyledMain

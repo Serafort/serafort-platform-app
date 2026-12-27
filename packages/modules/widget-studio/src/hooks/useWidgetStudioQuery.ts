@@ -18,9 +18,9 @@ import {
   apiClient,
   type FetchResponse,
   type HttpError,
-} from "@cap/platform-core";
-import type { WidgetDefinition } from "@cap/shared-types";
-import { useAppStore } from "@cap/platform-store";
+} from "@serafort/platform-core";
+import type { WidgetDefinition } from "@serafort/shared-types";
+import { useAppStore } from "@serafort/platform-store";
 import {
   attachPipelineRun,
   failPipelineRun,

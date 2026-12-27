@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { QUERY_KEYS } from '@cap/platform-core'
+import { QUERY_KEYS } from '@serafort/platform-core'
 import billingService from '../services/billing.service'
 import type { BillingPurchasablePlan } from '../types/billing.types'
 import { redirectToExternalUrl } from '../utils/redirect'

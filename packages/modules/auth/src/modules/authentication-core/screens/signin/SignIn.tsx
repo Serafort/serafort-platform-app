@@ -1,5 +1,5 @@
 import { Snackbar } from '@mui/material'
-import { Alert as MAlert, themeConfig, useTenant } from '@cap/platform-core'
+import { Alert as MAlert, themeConfig, useTenant } from '@serafort/platform-core'
 import { AuthPageLayout, AuthCard } from '../../components/shared/auth'
 import { useSignInFlow } from './hooks/useSignInFlow'
 import { CredentialsStep } from './components/CredentialsStep'
@@ -27,6 +27,7 @@ export default function SignInV2() {
     timeLeft,
     countdownDisplay,
     isDiscovering,
+    isVerifyingConnection,
     isSsoProvider,
     showPasswordField,
     loginMutation,
@@ -112,6 +113,7 @@ export default function SignInV2() {
               isPasskeyAutofillAvailable={isPasskeyAutofillAvailable}
               isSsoProvider={isSsoProvider}
               isDiscovering={isDiscovering}
+              isVerifyingConnection={isVerifyingConnection}
               isLoginPending={loginMutation.isPending}
               isPasskeyPending={passkeyLoginMutation.isPending}
               isSubmitting={isSubmitting}

@@ -78,10 +78,10 @@ const AdminStatCard: React.FC<AdminStatCardProps> = ({
             color='text.secondary'
             sx={{
               display: 'block',
-              fontFamily: 'var(--sf-font-mono, ui-monospace, monospace)',
-              fontWeight: 500,
+              fontFamily: 'var(--sf-font-sans, inherit)',
+              fontWeight: 600,
               textTransform: 'uppercase',
-              letterSpacing: '0.05em',
+              letterSpacing: '0.04em',
               fontSize: 'var(--sf-text-2xs, 0.6875rem)',
               mb: 0.25,
             }}

@@ -49,7 +49,7 @@ const APITokenSecurityWarning: React.FC = () => {
     },
     {
       icon: <VerifiedIcon color='primary' />,
-      title: 'IP Whitelisting',
+      title: 'IP Allowlists',
       description:
         'Restrict token usage to specific IP addresses of your servers whenever possible.',
     },
@@ -135,7 +135,7 @@ const APITokenSecurityWarning: React.FC = () => {
               <Typography variant='body2' sx={{ mb: 2 }}>
                 {t('auth.api_tokens.if_exposed', 'If you accidentally expose an API token:')}
               </Typography>
-              <Stack component='ul' spacing={1} sx={{ pl: 2, mb: 0 }}>
+              <Stack component='ul' spacing={1} sx={{ pl: 2, mb: 2 }}>
                 <li>
                   <Typography variant='body2' fontWeight='bold'>
                     {t('auth.api_tokens.immediately_revoke', 'Immediately revoke')}
@@ -167,6 +167,16 @@ const APITokenSecurityWarning: React.FC = () => {
                   </Typography>
                 </li>
               </Stack>
+              <Button
+                variant='contained'
+                color='error'
+                size='small'
+                fullWidth
+                onClick={() => navigate(Path.apiTokens.dashboard)}
+                sx={{ minHeight: 40, fontWeight: 700, borderRadius: 'var(--sf-radius-md, 8px)' }}
+              >
+                {t('auth.api_tokens.audit_tokens_now', 'Audit Tokens Now')}
+              </Button>
             </CardContent>
           </Card>
 
@@ -189,13 +199,12 @@ const APITokenSecurityWarning: React.FC = () => {
         </Grid>
       </Grid>
 
-      <Box sx={{ mt: 6, textAlign: 'center' }}>
+      <Box sx={{ mt: 6, display: 'flex', justifyContent: 'flex-start' }}>
         <Button
-          variant='contained'
-          size='large'
+          variant='outlined'
           startIcon={<ArrowBackIcon />}
           onClick={() => navigate(Path.apiTokens.dashboard)}
-          sx={{ minHeight: 48, px: 4, borderRadius: 'var(--sf-radius-md, 8px)', fontWeight: 800 }}
+          sx={{ minHeight: 44, px: 3, borderRadius: 'var(--sf-radius-md, 8px)', fontWeight: 800, textTransform: 'none' }}
         >
           {t('auth.common.returnToTokens', 'Return to API Tokens')}
         </Button>

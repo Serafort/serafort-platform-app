@@ -5,8 +5,8 @@
       "subtitle": "Chaque ligne d'audit porte un HMAC calculé sur son propre contenu et sur le hachage de la ligne précédente. Modifier ou supprimer une ligne rompt la vérification à partir de ce point.",
       "scope_title": "Administrateurs de la plateforme uniquement",
       "scope_body": "Le journal d'audit est une chaîne de hachage unique partagée par toutes les organisations : il n'existe donc pas de vue par locataire. Seul un administrateur de la plateforme sans organisation sélectionnée peut l'inspecter.",
-      "error_title": "État de la chaîne indisponible",
-      "error_body": "L'état de la chaîne d'audit n'a pas pu être lu. Cela mérite en soi une investigation — ce point de terminaison n'est qu'une lecture du journal d'audit.",
+      "error_title": "Registre d'audit inaccessible",
+      "error_body": "Impossible de vérifier l'ancrage d'audit. Le service de télémétrie du registre a expiré. Veuillez vérifier l'état du cluster ou réessayer.",
       "no_dedicated_key_title": "Aucune clé dédiée pour la chaîne",
       "no_dedicated_key_body": "La chaîne utilise APP_KEY, qui est renouvelée pour l'hygiène des cookies et des sessions. Une rotation invaliderait tout l'historique d'audit. Définissez AUDIT_CHAIN_HMAC_KEY.",
       "unhashed_title": "Lignes sans hachage",
@@ -134,7 +134,7 @@
     },
     "triage": {
       "title": "Tri des alertes",
-      "subtitle": "Traitez la file en partant du haut. Rejeter supprime une alerte ; marquer un faux positif indique au détecteur qu'il s'est trompé.",
+      "subtitle": "Traitez la file en partant du haut. Écarter supprime une seule alerte.",
       "failed": "L'action de tri n'a pas pu être appliquée.",
       "filter_status": "État",
       "filter_severity": "Gravité",
@@ -528,6 +528,9 @@
       "oidcConfig": "Configuration OIDC",
       "quickReference": "Référence rapide",
       "redirectUris": "URI de redirection",
+      "refreshRedirectUri": "Actualiser l’URI de redirection {{uri}}",
+      "copyClientId": "Copier l’ID client",
+      "copyClientSecret": "Copier le secret client",
       "requestedScopes": "Portées demandées",
       "rotateSecret": "Renouveler le secret",
       "rotateSecretTip": "Renouvelez le secret s’il a pu être exposé. Déployez-le sur l’application avant de révoquer l’ancien pour éviter toute interruption.",
@@ -586,7 +589,7 @@
       "complianceTitle": "Conformité et intégrité",
       "complianceDesc": "Les exportations sont signées numériquement et chaînées par hachage, de sorte que toute falsification ultérieure est détectable.",
       "recentExports": "Exportations récentes",
-      "downloadFormat": "Format de téléchargement"
+      "downloadFormat": "Télécharger {{format}}"
     },
     "developer": {
       "actions": "Actions",
@@ -734,7 +737,8 @@
           "secret": {
             "title": "Secret client",
             "desc": "Copiez ce secret maintenant — il n’est affiché qu’une seule fois et ne pourra pas être récupéré ensuite.",
-            "submit": "Je l’ai enregistré"
+            "submit": "Je l’ai enregistré",
+            "copy_aria": "Copier le secret client dans le presse-papiers"
           }
         },
         "audit_unavailable": "Les journaux d'audit ne sont pas activés pour cette application.",
@@ -743,7 +747,8 @@
         "grant_password": "Mot de passe du propriétaire de la ressource",
         "grant_client_credentials": "Identifiants du client",
         "grant_refresh_token": "Jeton d'actualisation",
-        "back": "Retour aux applications"
+        "back": "Retour aux applications",
+        "actions_for": "Actions pour {{name}}"
       },
       "webhooks": {
         "messages": {
@@ -779,9 +784,12 @@
           "success": "Succès",
           "actions": "Actions",
           "copy_url": "Copier l'URL",
+          "copy_url_for": "Copier l'URL pour {{url}}",
           "never": "Jamais",
           "test_connection": "Tester la connexion",
-          "delete_webhook": "Supprimer le webhook"
+          "test_connection_for": "Tester la connexion pour {{url}}",
+          "delete_webhook": "Supprimer le webhook",
+          "delete_webhook_for": "Supprimer le webhook {{url}}"
         },
         "dialogs": {
           "create": {
@@ -798,6 +806,9 @@
             "title": "Webhook créé",
             "alert": "Copiez ce secret de signature maintenant — il ne sera plus jamais affiché.",
             "copy_label": "Secret de signature",
+            "show_secret": "Afficher le secret de signature",
+            "hide_secret": "Masquer le secret de signature",
+            "copy_secret": "Copier le secret de signature",
             "submit": "Terminé"
           },
           "delete": {

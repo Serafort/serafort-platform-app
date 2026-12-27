@@ -21,7 +21,9 @@
     "span12": "العرض الكامل (12 عمودًا)",
     "heightCompact": "مدمج (200px)",
     "heightStandard": "قياسي (280px)",
-    "heightTall": "طويل (400px)"
+    "heightTall": "طويل (400px)",
+    "removeEmptyPanelSlot": "إزالة الخانة الفارغة",
+    "removeEmptySlot": "إزالة الخانة الفارغة {{slotId}}"
   },
   "widgets": {
     "revenueChart": {

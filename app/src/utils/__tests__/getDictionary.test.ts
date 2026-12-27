@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { getDictionary } from '../getDictionary'
-import { getMergedDictionary } from '@cap/platform-core'
+import { getMergedDictionary } from '@serafort/platform-core'
 
 // Mock getMergedDictionary from platform-core
-vi.mock('@cap/platform-core', () => ({
+vi.mock('@serafort/platform-core', () => ({
   getMergedDictionary: vi.fn(),
 }))
 

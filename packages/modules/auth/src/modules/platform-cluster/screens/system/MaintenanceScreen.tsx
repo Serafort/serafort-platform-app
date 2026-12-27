@@ -1,116 +1,124 @@
-import { Box, Typography, Paper, alpha } from '@mui/material'
-import { AuthPageLayout } from '@idaas/authentication-core/components/shared/auth'
+import { useEffect } from 'react'
+import { Box, Typography, Paper, Button, alpha, useTheme } from '@mui/material'
 import Engineering from '@mui/icons-material/Engineering'
-import Construction from '@mui/icons-material/Construction'
 import Info from '@mui/icons-material/Info'
-
+import Refresh from '@mui/icons-material/Refresh'
+import OpenInNew from '@mui/icons-material/OpenInNew'
 import { useTranslation } from 'react-i18next'
-import { themeConfig } from '@cap/platform-core'
+import SystemErrorLayout from './components/SystemErrorLayout'
+
+const STATUS_PAGE_URL = import.meta.env.VITE_STATUS_PAGE_URL || 'https://status.serafort.com'
 
 export default function MaintenanceScreen() {
   const { t } = useTranslation('auth')
+  const theme = useTheme()
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      fetch('/health')
+        .then((res) => {
+          if (res.ok) {
+            window.location.href = '/'
+          }
+        })
+        .catch(() => {})
+    }, 30000)
+
+    return () => clearInterval(timer)
+  }, [])
+
+  const handleCheckConnection = async () => {
+    try {
+      const res = await fetch('/health')
+      if (res.ok) {
+        window.location.href = '/'
+      }
+    } catch {
+      // still offline
+    }
+  }
 
   return (
-    <AuthPageLayout maxWidth={600}>
-      <Box
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          mb: 5,
-          position: 'relative',
-        }}
-      >
-        <Engineering sx={{ fontSize: 120, color: (t) => alpha(t.palette.primary.main, 0.1) }} />
-        <Construction
+    <SystemErrorLayout
+      icon={<Engineering sx={{ fontSize: 32 }} />}
+      iconColor="#0369A1"
+      overline={`503 · ${t('system.error_503', 'SERVICE UNAVAILABLE')}`}
+      overlineColor="#0369A1"
+      title={t('system.maintenanceHeading', 'Scheduled Maintenance')}
+      description={t(
+        'system.maintenanceDescription',
+        "We're performing a planned update to improve our services. We'll be back online shortly.",
+      )}
+      dynamicStatus={
+        <Paper
+          elevation={0}
           sx={{
-            fontSize: 64,
-            color: 'primary.main',
-            position: 'absolute',
-            animation: 'hammer 2s infinite ease-in-out',
-            '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-            '@keyframes hammer': {
-              '0%': { transform: 'rotate(0deg)' },
-              '50%': { transform: 'rotate(-20deg)' },
-              '100%': { transform: 'rotate(0deg)' },
-            },
-          }}
-        />
-      </Box>
-
-      <Typography variant='h3' sx={{ fontWeight: 800, mb: 2, letterSpacing: '-0.04em' }}>
-        {t('system.maintenanceHeading', 'Scheduled Maintenance')}
-      </Typography>
-      <Typography
-        variant='h6'
-        sx={{
-          mb: 5,
-          color: 'text.secondary',
-          fontWeight: 500,
-          lineHeight: 1.6,
-          maxWidth: 500,
-          mx: 'auto',
-        }}
-      >
-        {t(
-          'system.maintenanceDescription',
-          "We're performing a planned update to improve our services. We'll be back online shortly.",
-        )}
-      </Typography>
-
-      <Paper
-        elevation={0}
-        sx={{
-          p: 3,
-          borderRadius: 'var(--sf-radius-lg, 12px)',
-          bgcolor: (t) => alpha(t.palette.info.main, 0.05),
-          border: '1px solid',
-          borderColor: (t) => alpha(t.palette.info.main, 0.1),
-          display: 'flex',
-          alignItems: 'flex-start',
-          gap: 2,
-          textAlign: 'left',
-          mx: 'auto',
-          maxWidth: 440,
-        }}
-      >
-        <Info sx={{ color: 'info.main', flexShrink: 0, mt: 0.5 }} />
-        <Box>
-          <Typography variant='subtitle2' sx={{ fontWeight: 700, mb: 0.5 }}>
-            {t('system.maintenanceExpectedTitle', 'Expected downtime')}
-          </Typography>
-          <Typography variant='body2' color='text.secondary'>
-            {t(
-              'system.maintenanceExpectedDesc',
-              'The maintenance is scheduled to conclude in approximately 45 minutes. Thank you for your patience.',
-            )}
-          </Typography>
-        </Box>
-      </Paper>
-
-      <Box sx={{ mt: 6 }}>
-        <Typography
-          variant='caption'
-          sx={{
-            color: 'text.disabled',
-            fontWeight: 600,
-            textTransform: 'uppercase',
-            letterSpacing: '0.1em',
+            p: 2,
+            borderRadius: '8px',
+            bgcolor: '#F0F9FF',
+            border: '1px solid',
+            borderColor: '#BAE6FD',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 2,
+            textAlign: 'left',
           }}
         >
-          {themeConfig.templateName} {t('system.statusPage', 'Status Page')}:{' '}
-          <Box
-            component='span'
+          <Info sx={{ color: '#0369A1', flexShrink: 0, mt: 0.5 }} />
+          <Box>
+            <Typography variant='subtitle2' sx={{ fontWeight: 700, mb: 0.5, color: '#0369A1' }}>
+              {t('system.maintenanceExpectedTitle', 'Expected downtime')}
+            </Typography>
+            <Typography variant='body2' sx={{ color: '#0369A1', opacity: 0.8 }}>
+              {t(
+                'system.maintenanceExpectedDesc',
+                'The maintenance is scheduled to conclude in approximately 45 minutes. Thank you for your patience.',
+              )}
+            </Typography>
+          </Box>
+        </Paper>
+      }
+      actions={
+        <>
+          {STATUS_PAGE_URL && (
+            <Button
+              variant='outlined'
+              onClick={() => window.open(STATUS_PAGE_URL, '_blank')}
+              endIcon={<OpenInNew sx={{ fontSize: '18px !important' }} />}
+              sx={{
+                fontWeight: 600,
+                textTransform: 'none',
+                borderColor: '#CBD5E1',
+                color: '#0F172A',
+                '&:hover': {
+                  borderColor: '#0F172A',
+                  bgcolor: alpha(theme.palette.action.hover, 0.5),
+                },
+              }}
+            >
+              {t('system.checkStatus', 'Status Page')}
+            </Button>
+          )}
+          <Button
+            variant='contained'
+            onClick={handleCheckConnection}
+            startIcon={<Refresh />}
             sx={{
-              color: 'primary.main',
-              cursor: 'pointer',
-              '&:hover': { textDecoration: 'underline' },
+              fontWeight: 700,
+              textTransform: 'none',
+              bgcolor: '#0284C7',
+              color: '#FFFFFF',
+              boxShadow: 'none',
+              '&:hover': {
+                bgcolor: '#0369A1',
+                boxShadow: 1,
+              },
             }}
           >
-            status.example.com
-          </Box>
-        </Typography>
-      </Box>
-    </AuthPageLayout>
+            {t('system.checkConnection', 'Check Connection')}
+          </Button>
+        </>
+      }
+    />
   )
 }

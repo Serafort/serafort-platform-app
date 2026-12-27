@@ -7,8 +7,8 @@ import {
   Typography,
 } from "@mui/material";
 import SmartToyRounded from "@mui/icons-material/SmartToyRounded";
-import { useAppStore } from "@cap/platform-store";
-import { AVAILABLE_LLM_MODELS, type ProviderType } from "@cap/shared-types";
+import { useAppStore } from "@serafort/platform-store";
+import { AVAILABLE_LLM_MODELS, type ProviderType } from "@serafort/shared-types";
 import {
   CONTROL_HEIGHT,
   RADIUS,

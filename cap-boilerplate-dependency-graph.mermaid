@@ -1,33 +1,33 @@
 graph TD
     subgraph T0["Tier 0 — Foundation"]
-        ST["@cap/shared-types<br/>(leaf, Ca=12)"]
+        ST["@serafort/shared-types<br/>(leaf, Ca=12)"]
     end
 
     subgraph T1["Tier 1 — Core Services  ⚠ circular cluster"]
-        AC["@cap/api-contracts"]
-        PS["@cap/platform-store"]
-        TH["@cap/theme"]
-        AUTHZ["@cap/authorization"]
-        PC["@cap/platform-core<br/>(barrel/aggregator)"]
+        AC["@serafort/api-contracts"]
+        PS["@serafort/platform-store"]
+        TH["@serafort/theme"]
+        AUTHZ["@serafort/authorization"]
+        PC["@serafort/platform-core<br/>(barrel/aggregator)"]
     end
 
     subgraph T2["Tier 2 — Composition"]
-        LAY["@cap/layout"]
+        LAY["@serafort/layout"]
     end
 
     subgraph T3["Tier 3 — Feature Modules"]
-        MAUTH["@cap/module-auth<br/>(332 files, 9 DDD submodules)"]
-        MDASH["@cap/module-dashboard"]
-        MLAND["@cap/module-landing"]
-        MTHEME["@cap/module-theme"]
+        MAUTH["@serafort/module-auth<br/>(332 files, 9 DDD submodules)"]
+        MDASH["@serafort/module-dashboard"]
+        MLAND["@serafort/module-landing"]
+        MTHEME["@serafort/module-theme"]
     end
 
     subgraph T4["Tier 4 — App Shell"]
-        APP["@cap/app"]
+        APP["@serafort/app"]
     end
 
     subgraph ORPHAN["Unused / Orphaned"]
-        AUTHC["@cap/auth-contracts<br/>(Ca=0, nothing imports it)"]
+        AUTHC["@serafort/auth-contracts<br/>(Ca=0, nothing imports it)"]
     end
 
     AC --> ST

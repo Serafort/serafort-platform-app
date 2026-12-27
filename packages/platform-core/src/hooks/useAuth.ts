@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 import { authService } from '../services/auth/auth.service'
 import { USER_KEYS } from './useUser'
-import { useAuthStore } from '@cap/platform-store'
+import { useAuthStore } from '@serafort/platform-store'
 
 export const useAuth = () => {
   const queryClient = useQueryClient()

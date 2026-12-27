@@ -1,6 +1,6 @@
 // cspell:ignore Customizer Navbars tabler
 import React from 'react'
-import type { ChildrenType } from '@cap/platform-core'
+import type { ChildrenType } from '@serafort/platform-core'
 import {
   LayoutWrapper,
   PublicLayout,
@@ -12,7 +12,7 @@ import {
   VerticalFooter,
   HorizontalFooter,
   Footer as PublicFooter,
-} from '@cap/layout'
+} from '@serafort/layout'
 //
 //
 import Fab from '@mui/material/Fab'
@@ -27,7 +27,7 @@ import {
   AdminMenu,
   HorizontalMenu,
   SkipToContent,
-} from '@cap/layout'
+} from '@serafort/layout'
 import {
   useAppStore,
   Locale,
@@ -35,7 +35,7 @@ import {
   getSystemMode,
   type AppStore,
   useAuth,
-} from '@cap/platform-core'
+} from '@serafort/platform-core'
 import { useTranslation } from 'react-i18next'
 import { useLang, getDictionary } from './utils/getDictionary'
 

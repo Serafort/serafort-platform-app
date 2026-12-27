@@ -913,12 +913,12 @@ export default function DirectorySyncDashboard() {
             <Box sx={{ display: 'flex', gap: 3.5, alignItems: 'center' }}>
               <Avatar
                 sx={{
-                  bgcolor: (theme) => alpha(theme.palette.secondary.main, 0.12),
-                  color: 'secondary.main',
+                  bgcolor: (theme) => alpha(theme.palette.primary.main, 0.12),
+                  color: 'primary.main',
                   width: 64,
                   height: 64,
                   borderRadius: 'var(--sf-radius-md, 14px)',
-                  boxShadow: (theme) => `0 8px 20px ${alpha(theme.palette.secondary.main, 0.15)}`,
+                  boxShadow: (theme) => `0 8px 20px ${alpha(theme.palette.primary.main, 0.15)}`,
                 }}
               >
                 <Settings sx={{ fontSize: 32 }} />
@@ -941,7 +941,7 @@ export default function DirectorySyncDashboard() {
             </Box>
             <Button
               variant='contained'
-              color='secondary'
+              color='primary'
               onClick={() => navigate(Path.scim)}
               sx={{
                 height: 48,
@@ -950,9 +950,14 @@ export default function DirectorySyncDashboard() {
                 borderRadius: 'var(--sf-radius-md, 8px)',
                 fontWeight: 800,
                 textTransform: 'none',
-                boxShadow: (theme) => `0 8px 24px ${alpha(theme.palette.secondary.main, 0.25)}`,
+                bgcolor: 'primary.main',
+                color: '#FFFFFF',
+                boxShadow: (theme) => `0 8px 24px ${alpha(theme.palette.primary.main, 0.25)}`,
                 whiteSpace: 'nowrap',
                 minWidth: 180,
+                '&:hover': {
+                  bgcolor: 'primary.dark',
+                },
               }}
             >
               {t('auth.admin.provisioning.dashboard.scim_promo.configure')}

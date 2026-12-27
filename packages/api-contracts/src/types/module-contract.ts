@@ -6,7 +6,7 @@ import {
   PipelineStage,
   ModuleStatusInfo,
   ModuleContractValidationResult,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 
 /**
  * IModuleContract is an alias for CAPModule to standardize the Lego-style

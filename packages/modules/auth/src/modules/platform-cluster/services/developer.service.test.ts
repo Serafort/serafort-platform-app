@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { apiClient } from '@cap/platform-core'
+import { apiClient } from '@serafort/platform-core'
 import developerService from './developer.service'
 
-vi.mock('@cap/platform-core', async () => {
-  const actual = await vi.importActual('@cap/platform-core')
+vi.mock('@serafort/platform-core', async () => {
+  const actual = await vi.importActual('@serafort/platform-core')
   return {
     ...actual,
     apiClient: {
@@ -35,7 +35,7 @@ describe('developerService', () => {
     vi.mocked(apiClient.get).mockResolvedValueOnce(createMockResponse(mockClients))
 
     const res = await developerService.getClients()
-    expect(apiClient.get).toHaveBeenCalledWith('/api/admin/clients')
+    expect(apiClient.get).toHaveBeenCalledWith('/api/v1/admin/clients')
     expect(res.data).toEqual(mockClients)
   })
 
@@ -45,20 +45,8 @@ describe('developerService', () => {
     )
 
     const res = await developerService.rotateClientSecret('app_1')
-    expect(apiClient.post).toHaveBeenCalledWith('/api/admin/clients/app_1/rotate-secret')
+    expect(apiClient.post).toHaveBeenCalledWith('/api/v1/admin/clients/app_1/rotate-secret')
     expect(res.data.clientSecret).toBe('sec_new_12345')
-  })
-
-  it('getScopes fetches permission scopes', async () => {
-    const mockScopes = [
-      { id: 1, name: 'openid' },
-      { id: 2, name: 'profile' },
-    ]
-    vi.mocked(apiClient.get).mockResolvedValueOnce(createMockResponse(mockScopes))
-
-    const res = await developerService.getScopes()
-    expect(apiClient.get).toHaveBeenCalledWith('/api/admin/scopes')
-    expect(res.data).toHaveLength(2)
   })
 
   it('testWebhook posts test webhook ping', async () => {
@@ -66,7 +54,7 @@ describe('developerService', () => {
     vi.mocked(apiClient.post).mockResolvedValueOnce(createMockResponse(mockResult))
 
     const res = await developerService.testWebhook(12)
-    expect(apiClient.post).toHaveBeenCalledWith('/api/admin/webhooks/12/test')
+    expect(apiClient.post).toHaveBeenCalledWith('/api/v1/admin/webhooks/12/test')
     expect(res.data.success).toBe(true)
   })
 })

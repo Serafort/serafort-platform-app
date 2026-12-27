@@ -1,6 +1,6 @@
 import { alpha } from "@mui/material/styles";
 import type { Theme } from "@mui/material/styles";
-import type { Direction, Settings, Skin, SystemMode } from "@cap/shared-types";
+import type { Direction, Settings, Skin, SystemMode } from "@serafort/shared-types";
 import { elevationScale } from "./elevation";
 import coreOverrides from "../overrides/core-overrides";
 import { zIndexScale } from "../assets/themes/definitions/zIndex";

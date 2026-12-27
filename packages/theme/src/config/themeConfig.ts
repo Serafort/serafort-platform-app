@@ -5,7 +5,7 @@ import type {
   LayoutComponentPosition,
   LayoutComponentWidth,
   ToastPosition,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 
 export type NavbarConfig = {
   type: LayoutComponentPosition;
@@ -37,7 +37,7 @@ export type ThemeColors = {
   info: ColorPalette;
   /**
    * Legacy slot names kept for the `customColors` palette contract in
-   * `@cap/shared-types`. They now carry Serafort brand values:
+   * `@serafort/shared-types`. They now carry Serafort brand values:
    * brandGold -> primary, brandBrown -> secondary, brandSlate -> muted text,
    * brandCream -> page background.
    */

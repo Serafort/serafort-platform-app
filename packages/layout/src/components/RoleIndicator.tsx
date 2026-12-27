@@ -10,22 +10,26 @@ import { Chip, Tooltip, Box, Skeleton } from '@mui/material'
 import PersonOffIcon from '@mui/icons-material/PersonOff'
 import PersonIcon from '@mui/icons-material/Person'
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings'
-import { useAuth, useGuest } from '@cap/platform-core'
-import { useStateHydration } from '@cap/platform-store'
+import { useShellAuth, useShellGuest } from '../contexts/ShellAdapterContext'
+import { useStateHydration } from '@serafort/platform-store'
 import { useTranslation } from 'react-i18next'
+
+import type { SxProps, Theme } from '@mui/material/styles'
 
 export interface RoleIndicatorProps {
   showLabel?: boolean
   size?: 'small' | 'medium'
+  sx?: SxProps<Theme>
 }
 
 export const RoleIndicator: React.FC<RoleIndicatorProps> = ({
   showLabel = true,
   size = 'small',
+  sx,
 }) => {
   const { isHydrating } = useStateHydration()
-  const { isAuthenticated, isAdmin } = useAuth()
-  const { isGuest } = useGuest()
+  const { isAuthenticated, isAdmin } = useShellAuth()
+  const { isGuest } = useShellGuest()
   const { t } = useTranslation()
 
   if (isHydrating) {
@@ -78,7 +82,7 @@ export const RoleIndicator: React.FC<RoleIndicatorProps> = ({
 
   return (
     <Tooltip title={role.tooltip} arrow>
-      <Box sx={{ display: 'inline-flex' }}>
+      <Box sx={{ display: { xs: 'none', sm: 'inline-flex' }, flexShrink: 0, ...sx }}>
         <Chip
           icon={role.icon}
           label={showLabel ? role.label : undefined}

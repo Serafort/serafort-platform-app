@@ -1,5 +1,5 @@
-import type { FeatureNotEntitledPayload } from '@cap/platform-core'
-import { AppPaths } from '@cap/shared-types'
+import type { FeatureNotEntitledPayload } from '@serafort/platform-core'
+import { AppPaths } from '@serafort/shared-types'
 
 /**
  * The in-app upgrade URL for a 402.

@@ -1,4 +1,4 @@
-import { Roles } from '@cap/shared-types/auth'
+import { Roles } from '@serafort/shared-types'
 
 export const RoleWeights: Roles[] = [
   Roles.USER,

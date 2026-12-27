@@ -5,7 +5,7 @@ import {
   lighten,
 } from "@mui/material/styles";
 import type { Theme } from "@mui/material/styles";
-import type { Direction, Settings, SystemMode } from "@cap/shared-types";
+import type { Direction, Settings, SystemMode } from "@serafort/shared-types";
 import getComponentOverrides from "../overrides";
 import type { TenantThemeConfig, ColorToken } from "../types";
 import { DEFAULT_THEME_CONFIG } from "../types";

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { composeMuiTheme } from "./composeMuiTheme";
-import type { SystemMode, Direction } from "@cap/shared-types";
+import type { SystemMode, Direction } from "@serafort/shared-types";
 
 describe("composeMuiTheme", () => {
   const baseSettings = {

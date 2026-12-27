@@ -1,5 +1,5 @@
 import styled from '@emotion/styled'
-import { menuTokens } from '@cap/theme'
+import { menuTokens } from '@serafort/theme'
 import type { ChildrenType } from '../../types'
 import type { VerticalNavContextProps } from '../../contexts/verticalNavContext'
 import { useVerticalNav } from '../../contexts/verticalNavContext'

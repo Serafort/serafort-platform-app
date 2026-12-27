@@ -126,3 +126,7 @@ release/
 graphify-out/*
 # Natural Earth source cached by scripts/generate-world-geography.mjs
 scripts/.cache/
+screenshots/*
+
+# Playwright's saved login state: a live session cookie and app storage. Written on every E2E run.
+app/playwright/.auth/

@@ -5,8 +5,8 @@ import { PreviewCard } from "./PreviewCard";
 import { PreviewButton } from "./PreviewButton";
 import { PreviewInput } from "./PreviewInput";
 import { PreviewNavbar } from "./PreviewNavbar";
-import type { EffectType, TenantThemeConfig } from "@cap/theme";
-import { EFFECT_TYPES } from "@cap/theme";
+import type { EffectType, TenantThemeConfig } from "@serafort/theme";
+import { EFFECT_TYPES } from "@serafort/theme";
 import { AutoGrid, PanelHeader, SectionLabel, useSurfaceSx } from "../studioUi";
 
 interface LivePreviewProps {

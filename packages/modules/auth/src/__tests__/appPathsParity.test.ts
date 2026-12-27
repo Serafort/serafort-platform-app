@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { AppPaths, UNIMPLEMENTED_PATHS } from '@cap/shared-types'
+import { AppPaths, UNIMPLEMENTED_PATHS } from '@serafort/shared-types'
 import { authRouteConfig } from '../routes/routes'
 
 /**
- * Enforces the one rule in @cap/shared-types/routes.ts: a URL is written once,
+ * Enforces the one rule in @serafort/shared-types/routes.ts: a URL is written once,
  * in `AppPaths`, and everything else derives from it.
  *
  * WHY THIS TEST IS SHAPED THIS WAY
@@ -34,11 +34,11 @@ const flatten = (tree: PathTree, prefix = '', out: Record<string, string> = {}) 
 }
 
 /**
- * Namespaces owned by modules other than @cap/module-auth. This test can only
+ * Namespaces owned by modules other than @serafort/module-auth. This test can only
  * see the auth module's router (a tier 5 package may not import its siblings),
  * so these are out of scope here and are covered by their own modules.
  */
-const FOREIGN_NAMESPACES = ['landing', 'dashboard', 'theme', 'widgetStudio']
+const FOREIGN_NAMESPACES = ['landing', 'dashboard', 'theme', 'widgetStudio', 'edgeNfc', 'accessControl']
 
 describe('AppPaths <-> auth module route parity', () => {
   const registeredPaths = new Set(authRouteConfig.map((route) => route.path))
@@ -51,7 +51,9 @@ describe('AppPaths <-> auth module route parity', () => {
   it('registers a meaningful number of routes', () => {
     // Guards the guard: if authRouteConfig came back empty, every assertion
     // below would pass vacuously.
-    expect(registeredPaths.size).toBeGreaterThan(80)
+    // The floor is about half of what the router served before the /api/v1 move retired the screens that
+    // called removed routes (see UNIMPLEMENTED_PATHS). It only has to rule out an empty router.
+    expect(registeredPaths.size).toBeGreaterThan(40)
     expect(authOwned.length).toBeGreaterThan(80)
   })
 

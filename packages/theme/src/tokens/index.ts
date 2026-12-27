@@ -1,5 +1,5 @@
 /**
- * @cap/theme Design Token System
+ * @serafort/theme Design Token System
  * Tier 1: Primitives (Fixed values: scales, raw palettes, durations)
  * Tier 2: Semantics (Context-aware: surfaces, typography, effect generators)
  * Tier 3: Component Overrides (State & element-bound contracts)

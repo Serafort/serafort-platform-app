@@ -3,8 +3,8 @@ import {
   policyEngine,
   createFetchApiAuthEnforcer,
   type PolicyResource,
-} from '@cap/authorization'
-import { onBeforeRequest, type FetchRequestConfig } from '@cap/platform-store'
+} from '@serafort/authorization'
+import { onBeforeRequest, type FetchRequestConfig } from '@serafort/platform-store'
 
 /**
  * Maps admin API endpoints to policy resource types so the API enforcement

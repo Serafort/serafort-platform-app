@@ -1,4 +1,4 @@
-import type { Settings } from '@cap/shared-types'
+import type { Settings } from '@serafort/shared-types'
 
 const demoConfigs: { [key: string]: Settings } = {
   'demo-1': {

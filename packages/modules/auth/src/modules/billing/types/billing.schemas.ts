@@ -4,7 +4,7 @@ import {
   BILLING_LIMITS,
   BILLING_METRICS,
   BILLING_PLAN_KEYS,
-} from '@cap/platform-core'
+} from '@serafort/platform-core'
 
 /**
  * Runtime validation for `/api/v1/billing/*`.

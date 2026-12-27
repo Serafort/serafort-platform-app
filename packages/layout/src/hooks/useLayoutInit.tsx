@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { useColorScheme } from '@mui/material/styles'
 import { useCookie, useMedia } from 'react-use'
-import type { SystemMode } from '@cap/shared-types'
-import { useSettings } from '@cap/platform-store'
+import type { SystemMode } from '@serafort/shared-types'
+import { useSettings } from '@serafort/platform-store'
 
 const useLayoutInit = (colorSchemeFallback: SystemMode) => {
   const { settings } = useSettings()

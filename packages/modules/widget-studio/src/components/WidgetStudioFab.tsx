@@ -2,7 +2,7 @@ import React from "react";
 import { Fab, Tooltip } from "@mui/material";
 import AutoFixHighRounded from "@mui/icons-material/AutoFixHighRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
-import { useWidgetStudio } from "@cap/platform-store";
+import { useWidgetStudio } from "@serafort/platform-store";
 import { hoverElevation } from "../theme/studioStyles";
 
 interface WidgetStudioFabProps {

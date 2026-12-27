@@ -13,8 +13,8 @@ import ArrowForward from '@mui/icons-material/ArrowForward'
 import Lock from '@mui/icons-material/Lock'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { useAppStore } from '@cap/platform-store'
-import { secureTokenManager } from '@cap/platform-core'
+import { useAppStore } from '@serafort/platform-store'
+import { secureTokenManager } from '@serafort/platform-core'
 import {
   AuthPageLayout,
   AuthCard,

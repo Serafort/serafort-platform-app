@@ -1,4 +1,4 @@
-import { apiClient, FetchResponse, ENDPOINTS } from '@cap/platform-core'
+import { apiClient, FetchResponse, ENDPOINTS } from '@serafort/platform-core'
 
 export interface ComponentHealthStatus {
   status: 'up' | 'down' | 'degraded' | 'healthy' | 'unhealthy'

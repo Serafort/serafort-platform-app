@@ -38,14 +38,19 @@ const UsageMeter: React.FC<UsageMeterProps> = ({ label, metric }) => {
   const locale = i18n.language
   const used = formatBillingNumber(metric.used, locale)
 
+  const rawPercent = metric.percent ?? (metric.limit ? (metric.used / metric.limit) * 100 : 0)
+  const value = Math.max(0, Math.min(100, rawPercent))
+  const percentDisplay = Math.round(rawPercent)
+
   const detail =
     severity === 'unlimited'
-      ? t('billing.usage.used_only', '{{used}} used', { used })
+      ? t('billing.usage.used_unlimited', '{{used}} used (Unlimited)', { used })
       : severity === 'excluded'
         ? t('billing.not_included', 'Not included')
-        : t('billing.usage.of', '{{used}} of {{limit}}', {
+        : t('billing.usage.of_percent', '{{used}} of {{limit}} ({{percent}}%)', {
             used,
             limit: formatBillingNumber(metric.limit ?? 0, locale),
+            percent: percentDisplay,
           })
 
   const hint =
@@ -55,8 +60,6 @@ const UsageMeter: React.FC<UsageMeterProps> = ({ label, metric }) => {
         ? t('billing.usage.warning', 'Approaching your limit.')
         : null
 
-  const rawPercent = metric.percent ?? (metric.limit ? (metric.used / metric.limit) * 100 : 0)
-  const value = Math.max(0, Math.min(100, rawPercent))
   const showBar = severity !== 'unlimited' && severity !== 'excluded'
 
   return (
@@ -65,7 +68,12 @@ const UsageMeter: React.FC<UsageMeterProps> = ({ label, metric }) => {
         <Typography variant='subtitle2' component='span'>
           {label}
         </Typography>
-        <Typography variant='body2' color='text.secondary' component='span'>
+        <Typography
+          variant='body2'
+          color='text.secondary'
+          component='span'
+          sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}
+        >
           {detail}
         </Typography>
       </Stack>
@@ -75,7 +83,17 @@ const UsageMeter: React.FC<UsageMeterProps> = ({ label, metric }) => {
           value={value}
           color={SEVERITY_COLOR[severity]}
           aria-label={label}
-          sx={{ mt: 1, height: 8, borderRadius: 4 }}
+          sx={{
+            mt: 1,
+            height: 6,
+            borderRadius: 3,
+            bgcolor: (theme) =>
+              theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.08)' : '#F1F5F9',
+            '& .MuiLinearProgress-bar': {
+              borderRadius: 3,
+              transition: 'transform 400ms cubic-bezier(0.4, 0, 0.2, 1)',
+            },
+          }}
         />
       )}
       {hint && (

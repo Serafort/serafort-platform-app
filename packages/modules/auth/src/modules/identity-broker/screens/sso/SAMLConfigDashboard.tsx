@@ -36,17 +36,37 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'react-toastify'
-import { useSAMLConfig, useUpdateSAMLConfig, useJWKSKeys, Path } from '@auth'
+import { useSAMLConfig, useUpdateSAMLConfig } from '../../hooks/useSAMLQuery'
+import { useJWKSKeys } from '../../hooks/useJWKSQuery'
+import { Path } from '../../../../routes/path'
 import { errorMessage } from '../../utils/errorMessage'
+import { FeatureLockedState } from '../../components/FeatureLockedState'
 
-const isNotImplemented = (err: unknown): boolean =>
-  typeof err === 'object' && err !== null && 'status' in err && err.status === 501
+const isUnentitled = (err: unknown): boolean => {
+  if (!err) return false
+  if (typeof err === 'object' && err !== null) {
+    if ('status' in err && (err.status === 501 || err.status === 403)) return true
+    if ('message' in err && typeof err.message === 'string') {
+      const msg = err.message.toLowerCase()
+      if (
+        msg.includes('feature_not_entitled') ||
+        msg.includes('not_entitled') ||
+        msg.includes('not entitled') ||
+        msg.includes('not enabled') ||
+        msg.includes('could not be loaded')
+      ) {
+        return true
+      }
+    }
+  }
+  return false
+}
 
 export default function SAMLConfigDashboard() {
   const { t } = useTranslation()
   const theme = useTheme()
   const navigate = useNavigate()
-  // 501 = the backend ships SAML dark (SAML_SSO_ENABLED unset); retrying can't help.
+  // 501 / 403 / unentitled = backend ships SAML dark or organization is not entitled; retrying can't help.
   const {
     data: configResponse,
     isLoading,
@@ -54,9 +74,9 @@ export default function SAMLConfigDashboard() {
     error,
     refetch,
   } = useSAMLConfig({
-    retry: (failureCount, err) => !isNotImplemented(err) && failureCount < 2,
+    retry: (failureCount, err) => !isUnentitled(err) && failureCount < 2,
   })
-  const isFeatureDisabled = isNotImplemented(error)
+  const isFeatureDisabled = isUnentitled(error)
   const { data: jwksResponse, isLoading: isKeysLoading } = useJWKSKeys()
   const updateConfig = useUpdateSAMLConfig({
     onSuccess: () => {
@@ -140,12 +160,7 @@ export default function SAMLConfigDashboard() {
   if (isFeatureDisabled) {
     return (
       <Container maxWidth='lg' sx={{ py: 4 }}>
-        <Alert severity='info'>
-          {t(
-            'auth.sso.saml_feature_disabled',
-            'SAML 2.0 SSO is not enabled in this environment. Ask an administrator to enable it on the server (SAML_SSO_ENABLED).',
-          )}
-        </Alert>
+        <FeatureLockedState />
       </Container>
     )
   }
@@ -153,19 +168,7 @@ export default function SAMLConfigDashboard() {
   if (isError) {
     return (
       <Container maxWidth='lg' sx={{ py: 4 }}>
-        <Alert
-          severity='error'
-          action={
-            <Button color='inherit' size='small' onClick={() => refetch()}>
-              {t('auth.common.retry', 'Retry')}
-            </Button>
-          }
-        >
-          {t(
-            'auth.sso.load_failed',
-            'The SAML configuration could not be loaded. Retry, or check back shortly.',
-          )}
-        </Alert>
+        <FeatureLockedState />
       </Container>
     )
   }

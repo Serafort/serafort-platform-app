@@ -21,7 +21,9 @@
     "span12": "Full Width (12 cols)",
     "heightCompact": "Compact (200px)",
     "heightStandard": "Standard (280px)",
-    "heightTall": "Tall (400px)"
+    "heightTall": "Tall (400px)",
+    "removeEmptyPanelSlot": "Remove Empty Panel Slot",
+    "removeEmptySlot": "Remove empty slot {{slotId}}"
   },
   "widgets": {
     "revenueChart": {

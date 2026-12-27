@@ -1,6 +1,6 @@
 import styled from '@emotion/styled'
 import classnames from 'classnames'
-import { useSettings } from '@cap/platform-store'
+import { useSettings } from '@serafort/platform-store'
 import { useHorizontalNav } from '../../menu/contexts/horizontalNavContext'
 import { useLayoutTokens } from '../../hooks/useLayoutTokens'
 import { horizontalLayoutClasses } from '../../utils/layoutClasses'

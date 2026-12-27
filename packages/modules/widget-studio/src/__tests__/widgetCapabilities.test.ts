@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { globalWidgetRegistry } from "@cap/platform-core";
-import type { WidgetDefinition } from "@cap/shared-types";
+import { globalWidgetRegistry } from "@serafort/platform-core";
+import type { WidgetDefinition } from "@serafort/shared-types";
 
 const storeState: Record<string, unknown> = {
   user: null,
@@ -9,7 +9,7 @@ const storeState: Record<string, unknown> = {
   selectedModel: "gemini-3.6-flash",
 };
 
-vi.mock("@cap/platform-store", () => ({
+vi.mock("@serafort/platform-store", () => ({
   useAppStore: Object.assign(() => storeState, {
     getState: () => storeState,
   }),

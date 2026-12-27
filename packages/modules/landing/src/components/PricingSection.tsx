@@ -2,7 +2,7 @@ import React from 'react'
 import { Box, Container, Typography, Paper, Button, Chip, alpha, useTheme } from '@mui/material'
 import CheckIcon from '@mui/icons-material/Check'
 import { useNavigate } from 'react-router-dom'
-import { Path } from '@cap/module-auth/routes'
+import { AppPaths } from '@serafort/shared-types'
 
 interface PricingPlan {
   name: string
@@ -74,9 +74,9 @@ const PricingSection: React.FC = () => {
 
   const handlePlanClick = (planName: string) => {
     if (planName === 'Enterprise') {
-      navigate('/contact')
+      navigate(AppPaths.landing.contact)
     } else {
-      navigate(Path.auth.signup)
+      navigate(AppPaths.auth.signup)
     }
   }
 
@@ -162,7 +162,7 @@ const PricingSection: React.FC = () => {
                     top: 16,
                     right: 16,
                     bgcolor: 'primary.main',
-                    color: theme.palette.mode === 'dark' ? 'text.primary' : '#000',
+                    color: theme.palette.mode === 'dark' ? 'text.primary' : theme.palette.common.black,
                     fontWeight: 700,
                     fontSize: '0.75rem',
                   }}
@@ -262,7 +262,7 @@ const PricingSection: React.FC = () => {
                   borderRadius: 2,
                   ...(plan.ctaVariant === 'contained' && {
                     bgcolor: 'primary.main',
-                    color: theme.palette.mode === 'dark' ? 'text.primary' : '#000',
+                    color: theme.palette.mode === 'dark' ? 'text.primary' : theme.palette.common.black,
                     boxShadow: `0 8px 24px ${alpha(theme.palette.primary.main, 0.4)}`,
                     '&:hover': {
                       boxShadow: `0 12px 32px ${alpha(theme.palette.primary.main, 0.5)}`,

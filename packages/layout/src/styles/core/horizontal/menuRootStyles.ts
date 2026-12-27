@@ -1,5 +1,5 @@
 import type { Theme } from '@mui/material/styles'
-import { getHorizontalMenuRootItemSpacing } from '@cap/theme'
+import { getHorizontalMenuRootItemSpacing } from '@serafort/theme'
 
 const menuRootStyles = (theme: Theme) => {
   return {

@@ -16,7 +16,7 @@ import ErrorOutline from '@mui/icons-material/ErrorOutline'
 import LinkIcon from '@mui/icons-material/Link'
 import Visibility from '@mui/icons-material/Visibility'
 import VisibilityOff from '@mui/icons-material/VisibilityOff'
-import { useAppStore } from '@cap/platform-store'
+import { useAppStore } from '@serafort/platform-store'
 import {
   AuthActionButton,
   AuthCardHeader,

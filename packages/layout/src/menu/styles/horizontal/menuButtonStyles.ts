@@ -1,6 +1,6 @@
 import { css } from '@emotion/react'
 import type { Theme } from '@mui/material/styles'
-import { menuTokens } from '@cap/theme'
+import { menuTokens } from '@serafort/theme'
 import type { ChildrenType } from '../../types'
 import { menuClasses } from '../../utils/menuClasses'
 

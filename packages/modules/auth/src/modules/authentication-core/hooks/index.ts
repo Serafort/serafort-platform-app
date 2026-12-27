@@ -7,9 +7,6 @@ export {
   useAppealBan,
   useSocialExchange,
   useResendVerification,
-  useSessions,
-  useRevokeAllSessions,
-  useRevokeSession,
   useSsoDiscovery,
 } from './useAuthQuery'
 export { default as useSignOut } from './useSignOut'

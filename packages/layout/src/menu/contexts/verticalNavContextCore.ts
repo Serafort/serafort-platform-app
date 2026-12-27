@@ -1,5 +1,5 @@
 import React from 'react'
-import { VerticalNavState } from '@cap/shared-types'
+import { VerticalNavState } from '@serafort/shared-types'
 export type { VerticalNavState }
 import { VerticalMenuContext, type VerticalMenuContextProps } from './verticalMenuContext'
 

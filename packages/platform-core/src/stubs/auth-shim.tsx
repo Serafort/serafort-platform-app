@@ -1,12 +1,12 @@
 import React from 'react'
 import { Avatar } from '@mui/material'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 /**
- * @cap/module-auth Shim
+ * @serafort/module-auth Shim
  *
  * Provides fallback implementations for Auth features when the real
- * @cap/module-auth package is not present in the workspace.
+ * @serafort/module-auth package is not present in the workspace.
  */
 
 // 1. Specific Components & Types

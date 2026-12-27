@@ -30,7 +30,7 @@ import {
 import Grid from '@mui/material/Grid'
 import CheckCircle from '@mui/icons-material/CheckCircle'
 import ExpandMore from '@mui/icons-material/ExpandMore'
-import { themeConfig } from '@cap/platform-core'
+import { themeConfig } from '@serafort/platform-core'
 
 // Pricing plan interface
 interface PricingPlan {

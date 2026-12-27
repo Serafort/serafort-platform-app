@@ -1,6 +1,6 @@
 # CLAUDE.md — Serafort Platform Engineering & Specialist Agent Protocol
 
-Welcome to the **Serafort Multi-Tenant SaaS Framework** (`@cap/monorepo`).
+Welcome to the **Serafort Multi-Tenant SaaS Framework** (`cap-monorepo`).
 This repository is an enterprise-grade multi-tenant platform built with React 19, TypeScript 7, Material UI v7, Zustand 5, and Vite 6 inside a pnpm workspace.
 
 ---
@@ -11,8 +11,8 @@ All commands are run from the workspace root (`c:\Node.Js\proj\boilerplate`):
 
 ```bash
 # Development & Servicing
-pnpm --filter @cap/app run dev          # Start Vite dev server (http://localhost:5173)
-pnpm --filter @cap/app run build        # Production bundle compilation (tsc -b && vite build)
+pnpm --filter @serafort/app run dev          # Start Vite dev server (http://localhost:5173)
+pnpm --filter @serafort/app run build        # Production bundle compilation (tsc -b && vite build)
 pnpm -r run build                       # Build all packages across monorepo
 
 # Type Checking & Code Quality
@@ -22,8 +22,8 @@ pnpm cspell                             # Spell checking across the codebase
 pnpm audit:ci                           # Production security audit (pnpm audit --audit-level=high --prod)
 
 # Testing Suites
-pnpm --filter <package-name> exec vitest run  # Run Vitest suite for a specific package (e.g. @cap/theme, @cap/module-auth)
-pnpm --filter @cap/app run test:e2e     # Run Playwright end-to-end tests
+pnpm --filter <package-name> exec vitest run  # Run Vitest suite for a specific package (e.g. @serafort/theme, @serafort/module-auth)
+pnpm --filter @serafort/app run test:e2e     # Run Playwright end-to-end tests
 
 # Visual Driver (Playwright wrapper)
 node .claude/skills/run-serafort-app/driver.mjs probe /                         # Probe public landing
@@ -41,33 +41,33 @@ This table is derived from the real dependency graph and is enforced by
 authoritative ordinals; keep it and this table in sync.
 
 ```
-Tier 6: Shell App             [@cap/app]
+Tier 6: Shell App             [@serafort/app]
                                   |
-Tier 5: Feature Modules       [@cap/module-auth, @cap/module-landing, @cap/module-theme,
-                               @cap/module-dashboard, @cap/module-widget-studio]
+Tier 5: Feature Modules       [@serafort/module-auth, @serafort/module-landing, @serafort/module-theme, @serafort/module-edge-nfc, @serafort/module-sandbox,
+                               @serafort/module-dashboard, @serafort/module-widget-studio]
                                   |
-Tier 4: Shell / Layout Engine [@cap/layout]
+Tier 4: Shell / Layout Engine [@serafort/layout]
                                   |
-Tier 3: Platform Facade       [@cap/platform-core]
+Tier 3: Platform Facade       [@serafort/platform-core]
                                   |
-Tier 2: Platform Services     [@cap/authorization, @cap/auth-contracts]
+Tier 2: Platform Services     [@serafort/authorization, @serafort/auth-contracts]
                                   |
-Tier 1: Core Domain           [@cap/theme] -> [@cap/platform-store] -> [@cap/api-contracts]
+Tier 1: Core Domain           [@serafort/theme] -> [@serafort/platform-store] -> [@serafort/api-contracts]
                                   |
-Tier 0: Foundation            [@cap/shared-types]
+Tier 0: Foundation            [@serafort/shared-types]
 ```
 
-**@cap/layout sits ABOVE @cap/platform-core (tier 4, not tier 2).** This is
+**@serafort/layout sits ABOVE @serafort/platform-core (tier 4, not tier 2).** This is
 deliberate. The layout engine renders navigation and command-palette results
 from whatever modules the app assembled, so it must read the module registry
 (`getSearchItems`, `useNavigationMenu`) and the session/tenant context
 (`useAuth`, `useGuest`, `useTenant`) that the tier 3 facade owns. That is the
 "zero hardcoded menus" mandate working as designed: a shell that renders
 module-declared nav cannot sit beneath the package that assembles modules.
-Nothing at or below tier 3 imports `@cap/layout`, so the ordering is acyclic.
+Nothing at or below tier 3 imports `@serafort/layout`, so the ordering is acyclic.
 
-**Tier 1 is internally ordered**: `@cap/api-contracts` -> `@cap/platform-store`
--> `@cap/theme`. Same-tier imports are legal but reported as warnings by the
+**Tier 1 is internally ordered**: `@serafort/api-contracts` -> `@serafort/platform-store`
+-> `@serafort/theme`. Same-tier imports are legal but reported as warnings by the
 boundary gate, because they couple siblings.
 
 ### Architecture gates
@@ -76,20 +76,20 @@ boundary gate, because they couple siblings.
 pnpm lint:boundaries          # tier violations across all 14 packages, bare-specifier scan
 pnpm lint:boundaries:eslint   # same tier table, via eslint-plugin-boundaries + real import resolution
 pnpm lint:routes              # navigation targets must come from AppPaths, not bare literals
-pnpm lint:circular            # madge cycle check, with @cap/* path resolution
+pnpm lint:circular            # madge cycle check, with @serafort/* path resolution
 pnpm lint:architecture        # all four of the above
 ```
 
 Two independent checks enforce the same tier table on purpose, not out of
 redundancy. `pnpm lint:boundaries` (`scripts/check-tier-boundaries.mjs`) walks
-every package's sources directly and regex-matches bare `@cap/x` import
+every package's sources directly and regex-matches bare `@serafort/x` import
 specifiers; it runs standalone with no ESLint dependency, which matters
 because only some packages carry a working ESLint config and `pnpm -r run
 lint` fails repo-wide for unrelated pre-existing reasons.
 
 But a specifier-string regex cannot see a **relative-path escape** across a
 package boundary - e.g. a file in `packages/layout/src` importing
-`../../../platform-core/src/foo` instead of `from '@cap/platform-core'`. Only
+`../../../platform-core/src/foo` instead of `from '@serafort/platform-core'`. Only
 that second form would be caught by the script above. `pnpm
 lint:boundaries:eslint` closes that gap: it runs `eslint-plugin-boundaries`
 against the *same* tier table (`eslint.config.js` imports `TIERS`/
@@ -101,8 +101,8 @@ actually points at and flagged all the same. This is invoked with
 config discovery, because most packages have their own self-contained
 `eslint.config.js` for ordinary linting that would otherwise take over instead.
 
-`lint:circular` reads `tsconfig.madge.json` for the `@cap/*` path map (the same
-file `lint:boundaries:eslint`'s import resolver uses to resolve `@cap/x` to
+`lint:circular` reads `tsconfig.madge.json` for the `@serafort/*` path map (the same
+file `lint:boundaries:eslint`'s import resolver uses to resolve `@serafort/x` to
 its `src/`, not its built `dist/`). Without it madge resolves only relative
 imports and can detect intra-package cycles alone -- which is how two
 cross-package cycles previously passed a green check.
@@ -120,7 +120,7 @@ destinations and requires each to match a declared path, so the two checks
 together close the loop.
 
 ### Critical Architectural Mandates
-1. **Zero Hardcoded Menus/Routes**: The shell (`@cap/app`) and layout engine (`@cap/layout`) contain ZERO hardcoded menu structures or route lists. Feature modules self-declare routes (`ModuleRouteConfig[]`), navigation items (`NavItemConfig[]`), and command-palette items (`SearchItemConfig[]`) via their `CAPModule` contract.
+1. **Zero Hardcoded Menus/Routes**: The shell (`@serafort/app`) and layout engine (`@serafort/layout`) contain ZERO hardcoded menu structures or route lists. Feature modules self-declare routes (`ModuleRouteConfig[]`), navigation items (`NavItemConfig[]`), and command-palette items (`SearchItemConfig[]`) via their `CAPModule` contract.
 2. **Code Splitting Required**: All screen components MUST be loaded lazily via `React.lazy()` within route declarations.
 3. **Explicit Route Layouts**: Every route configuration must explicitly declare its `layout` intent (`'admin'`, `'public'`, `'noLayout'`, `'vertical'`, `'horizontal'`). Never omit `layout`.
 4. **No Direct DOM Mutation**: All styling must flow through MUI tokens or CSS custom properties managed via `ThemeBridge`.
@@ -132,7 +132,7 @@ together close the loop.
 ### Executable Specialist Agent Definitions (`.claude/agents/`)
 All 17 specialist personas are materialized as executable subagent definitions in `.claude/agents/`, complete with YAML frontmatter, domain constraints, Graphify/Playwright directives, and inter-agent delegation protocols:
 
-- **`tier-architect`** / **`architect`** ([`.claude/agents/architect.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/architect.md) / [`.claude/agents/tier-architect.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/tier-architect.md)): 6-tier boundary governance, `CAPModule` contracts, modularity.
+- **`tier-architect`** / **`architect`** ([`.claude/agents/architect.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/architect.md) / [`.claude/agents/tier-architect.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/tier-architect.md)): 7-tier (Tiers 0–6) boundary governance, `CAPModule` contracts, modularity.
 - **`react-reviewer`** ([`.claude/agents/react-reviewer.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/react-reviewer.md)): React 19 concurrent hooks, Zustand 5 hygiene, dynamic chunking, RTL parity.
 - **`quality`** ([`.claude/agents/quality.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/quality.md)): Strict TypeScript (zero `any`), DRY, component decomposition (<300 lines).
 - **`security`** ([`.claude/agents/security.md`](file:///c:/Node.Js/proj/boilerplate/.claude/agents/security.md)): Zero-PII logging, AES-GCM encrypted stores, protocol whitelisting.
@@ -165,7 +165,7 @@ When tackling tasks, agents can assume one or more of the following 17 specializ
 ### 2. `@quality` — Code Quality & Type Guardian
 - **Focus**: Strict TypeScript type safety, cognitive simplicity, and unit test coverage.
 - **Rules**:
-  - Zero `any` policy. Reject `as any` and `layout?: any`. Use strict interfaces from `@cap/shared-types`.
+  - Zero `any` policy. Reject `as any` and `layout?: any`. Use strict interfaces from `@serafort/shared-types`.
   - Enforce DRY. Decompose monolithic 300+ line components into clean custom hooks and sub-components.
   - Ensure all packages pass `pnpm -r run type-check`.
 
@@ -226,7 +226,7 @@ When tackling tasks, agents can assume one or more of the following 17 specializ
 ### 9. `@network-boundary` — Network, Server-State Cache & API Contracts
 - **Focus**: Asynchronous data lifecycle, optimistic rollbacks, cache isolation, and runtime contract safety.
 - **Rules**:
-  - Always use `API_QUERY_KEYS` from `@cap/api-contracts` (never ad-hoc string query keys).
+  - Always use `API_QUERY_KEYS` from `@serafort/api-contracts` (never ad-hoc string query keys).
   - Wipe query cache on tenant switch / logout (`queryClient.clear()`) to prevent cross-tenant cache contamination.
   - Enforce the 3-step rollback lifecycle on optimistic mutations (`onMutate` snapshot → `onError` rollback → `onSettled` invalidation).
   - Pass `AbortSignal` to prevent race conditions and unmount memory leaks.
@@ -249,7 +249,7 @@ When tackling tasks, agents can assume one or more of the following 17 specializ
   - Validate tenant teardown flows: verify complete unmounting, active worker termination, and state resets when a user switches organizations.
 
 ### 12. `@widget-engine` — Extensibility, Dynamic Plugins & Schema UI
-- **Focus**: Runtime architecture for `@cap/module-widget-studio`, dynamic dashboards, and modular plugin injection.
+- **Focus**: Runtime architecture for `@serafort/module-widget-studio`, dynamic dashboards, and modular plugin injection.
 - **Rules**:
   - Verify all widget definitions strictly adhere to a standardized widget manifest contract (props schema, supported layouts, permission requirements).
   - Validate JSON Schema / Zod runtime validation for all user-configurable widget settings.
@@ -259,7 +259,7 @@ When tackling tasks, agents can assume one or more of the following 17 specializ
 ### 13. `@mock-fixtures` — Synthetic Data, MSW & Contract Parity
 - **Focus**: Coordinating offline development, mock service worker (MSW) state machines, and contract fixtures.
 - **Rules**:
-  - Ensure every MSW handler derives its types and response payloads directly from `@cap/api-contracts` (no manually duplicated mock interfaces).
+  - Ensure every MSW handler derives its types and response payloads directly from `@serafort/api-contracts` (no manually duplicated mock interfaces).
   - Maintain realistic, multi-tenant seed datasets (e.g., Tenant A with 50 widgets vs. Tenant B with empty state) to test empty, loading, error, and heavy-data states deterministically.
   - Provide scenario presets for tests and visual QA (e.g., `mockNetworkError(500)`, `mockRateLimit(429)`, `mockExpiredSession()`).
 
@@ -268,7 +268,7 @@ When tackling tasks, agents can assume one or more of the following 17 specializ
 - **Rules**:
   - Monitor workspace dependency synchronization (ensure all packages share identical versions of React 19, TypeScript 7, and MUI v7).
   - Optimize build pipelines: monitor Rollup chunk budgets (<60 kB gzip main bundle), Vite build times, and cache hit rates in CI.
-  - Maintain module scaffolding scripts (running Plop generators to bootstrap a compliant Tier 5 `@cap/module-*` package with zero boundary violations).
+  - Maintain module scaffolding scripts (running Plop generators to bootstrap a compliant Tier 5 `@serafort/module-*` package with zero boundary violations).
 
 ### 15. `@compliance-governance` — Regulatory Privacy, Audit Trails & Policy
 - **Focus**: Managing client-side GDPR/HIPAA/SOC 2 compliance, audit logs, and consent tracking.
@@ -280,7 +280,7 @@ When tackling tasks, agents can assume one or more of the following 17 specializ
 ### 16. `@e2e-journey` — End-to-End Human Workflow Simulator
 - **Focus**: Multi-step user journeys, cross-screen navigation, and dynamic route resolution.
 - **Rules**:
-  - Rely on Playwright (`pnpm --filter @cap/app run test:e2e`) to script realistic, multi-screen tasks mimicking human behavior (e.g., Sign-in -> Dashboard -> Command Palette -> Widget Studio).
+  - Rely on Playwright (`pnpm --filter @serafort/app run test:e2e`) to script realistic, multi-screen tasks mimicking human behavior (e.g., Sign-in -> Dashboard -> Command Palette -> Widget Studio).
   - Validate that dynamically assembled routes from `ModuleRouteConfig[]` and `NavItemConfig[]` correctly transition without breaking the shell or triggering 404s.
   - Explicitly test browser-native interactions: back/forward button traversal, refresh persistence, and direct deep-linking into authenticated sub-routes.
   - Ensure the router strictly uses destinations declared in `AppPaths` during screen transitions rather than hardcoded literals, enforcing the `lint:routes` architectural mandate.
@@ -300,7 +300,7 @@ When tackling tasks, agents can assume one or more of the following 17 specializ
 Every engineering task MUST strictly adhere to the continuous 7-step engineering loop:
 `Plan -> Test -> Implement -> Review -> Verify -> Remember -> Improve`.
 
-1. **Plan**: Query Graphify (`graphify query`), identify affected packages and Tier boundaries (0-5), review `.agents/memory/lessons-learned.md`.
+1. **Plan**: Query Graphify (`graphify query`), identify affected packages and Tier boundaries (0-6), review `.agents/memory/lessons-learned.md`.
 2. **Test**: Define and scaffold assertions (Vitest or Playwright) before changing production code.
 3. **Implement**: Write modular code respecting strict types, theme tokens, `AppPaths`, and Zero-PII.
 4. **Review**: Self-audit against the 17 persona rules, run `pnpm lint:boundaries`, `pnpm lint:routes`, and `pnpm lint:circular`.

@@ -5,18 +5,8 @@ export { useStepUpAuth } from './useStepUpAuth'
 export type { StepUpActionMetadata, StepUpAuthState } from './useStepUpAuth'
 export {
   MFA_QUERY_KEYS,
-  useMfaMethodsQuery,
-  useRecoveryCodesQuery,
   useTotpSetupMutation,
   useTotpConfirmMutation,
-  useDisableMfaMutation,
-  useRegenerateBackupCodesMutation,
-  useSmsSendCodeMutation,
-  useSmsConfirmMutation,
-  useSmsDisableMutation,
-  usePasskeysListQuery,
-  useUpdatePasskeyMutation,
-  useDeletePasskeyMutation,
 } from './useMfaQuery'
 
 import type { UseMutationOptions } from '@tanstack/react-query'
@@ -25,7 +15,7 @@ import type {
   AuthenticationResponseJSON,
   PublicKeyCredentialRequestOptionsJSON,
 } from '@simplewebauthn/browser'
-import type { FetchResponse } from '@cap/platform-core'
+import type { FetchResponse } from '@serafort/platform-core'
 import {
   mfaService,
   type MfaLoginCompletionResponse,

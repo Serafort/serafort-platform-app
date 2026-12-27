@@ -1,7 +1,7 @@
 import { Stack, Button } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 const AuthButtons = () => {
   const { t } = useTranslation()

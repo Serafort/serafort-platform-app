@@ -396,7 +396,17 @@ export default function MFASetupScreen() {
               fontWeight: 800,
               fontSize: '1rem',
               textTransform: 'none',
+              bgcolor: '#0284C7',
+              color: '#FFFFFF',
               boxShadow: 'var(--sf-shadow-glow, none)',
+              '&:hover': {
+                bgcolor: '#0369A1',
+              },
+              '&.Mui-disabled': {
+                bgcolor: '#F1F5F9',
+                color: '#94A3B8',
+                border: '1px solid #E2E8F0',
+              },
             }}
           >
             {verifying

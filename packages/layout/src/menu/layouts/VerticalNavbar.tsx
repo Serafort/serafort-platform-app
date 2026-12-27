@@ -1,6 +1,6 @@
 import React from 'react'
 import type { CSSObject } from '@emotion/styled'
-import type { ChildrenType } from '@cap/shared-types'
+import type { ChildrenType } from '@serafort/shared-types'
 import { useTheme } from '@mui/material/styles'
 import {
   themeConfig,
@@ -8,9 +8,9 @@ import {
   effectSurfaceVars,
   useComponentStyle,
   useComponentEffectConfig,
-} from '@cap/theme'
+} from '@serafort/theme'
 import { verticalLayoutClasses } from '../../utils/layoutClasses'
-import { useSettings } from '@cap/platform-store'
+import { useSettings } from '@serafort/platform-store'
 import StyledHeader from '../styles/vertical/StyledHeader'
 import classnames from 'classnames'
 import { Box } from '@mui/material'

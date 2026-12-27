@@ -1,7 +1,7 @@
 import React from 'react'
 import { Button, ButtonProps, CircularProgress, alpha, useTheme } from '@mui/material'
 import ArrowForward from '@mui/icons-material/ArrowForward'
-import { useActionLock } from '@cap/platform-core'
+import { useActionLock } from '@serafort/platform-core'
 
 export interface AuthActionButtonProps extends Omit<ButtonProps, 'onClick'> {
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => Promise<void> | void

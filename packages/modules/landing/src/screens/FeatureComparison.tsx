@@ -29,8 +29,8 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import CancelIcon from '@mui/icons-material/Cancel'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
 import { useNavigate } from 'react-router-dom'
-import { useGuest, useAuth } from '@cap/platform-core'
-import { AppPaths } from '@cap/shared-types'
+import { useGuest, useAuth } from '@serafort/platform-core'
+import { AppPaths } from '@serafort/shared-types'
 
 interface Feature {
   name: string

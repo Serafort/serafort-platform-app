@@ -2,7 +2,7 @@ import type {
   RolePlane,
   TenantMembership,
   ImpersonationSession,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 
 /**
  * Subject = the acting principal (current user)

@@ -34,10 +34,10 @@ import TranslateIcon from '@mui/icons-material/Translate'
 
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { modulesRouterService } from '@cap/platform-core'
-import type { ModuleStatusInfo } from '@cap/shared-types'
-import { buildLayoutSurfaceEffect } from '@cap/layout'
-import { getTenantThemeEffects } from '@cap/theme'
+import { modulesRouterService } from '@serafort/platform-core'
+import type { ModuleStatusInfo } from '@serafort/shared-types'
+import { buildLayoutSurfaceEffect } from '@serafort/layout'
+import { getTenantThemeEffects } from '@serafort/theme'
 import ModuleUploadModal from './components/ModuleUploadModal'
 import { getErrorMessage } from '../../utils/errors'
 
@@ -384,8 +384,7 @@ export default function ModuleManagementDashboard() {
                             <Stack direction='row' spacing={1} alignItems='center'>
                               <Typography
                                 variant='h6'
-                                sx={{ fontWeight: 800, unicodeBidi: 'plaintext' }}
-                                noWrap
+                                sx={{ fontWeight: 800, unicodeBidi: 'plaintext', wordBreak: 'break-word' }}
                               >
                                 {module.name}
                               </Typography>

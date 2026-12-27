@@ -1,5 +1,5 @@
-import { Box, Container, Typography, IconButton, Link as HLInk, themeConfig } from '@cap/theme'
-import { AppPaths } from '@cap/shared-types'
+import { Box, Container, Typography, IconButton, Link as HLInk, themeConfig } from '@serafort/theme'
+import { AppPaths } from '@serafort/shared-types'
 import TwitterIcon from '@mui/icons-material/Twitter'
 import LinkedInIcon from '@mui/icons-material/LinkedIn'
 import FacebookIcon from '@mui/icons-material/Facebook'

@@ -23,7 +23,7 @@ import {
   AuthActionButton,
   AuthPageLayout,
 } from '../../../components/shared/auth'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 interface RegistrationSuccessProps {
   userName?: string

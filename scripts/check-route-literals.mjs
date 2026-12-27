@@ -4,7 +4,7 @@
  *
  * Fails the build when a navigation target is written as a bare URL string
  * instead of being read from the Tier 0 registry (`AppPaths` in
- * @cap/shared-types).
+ * @serafort/shared-types).
  *
  * WHY THIS EXISTS
  * ---------------

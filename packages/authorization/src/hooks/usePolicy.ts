@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useAppStore } from "@cap/platform-store";
+import { useAppStore } from "@serafort/platform-store";
 import {
   PolicyAction,
   PolicyDecision,

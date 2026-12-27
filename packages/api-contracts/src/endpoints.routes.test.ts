@@ -53,22 +53,11 @@ const OUT_OF_SCOPE =
   /^\/api\/(v1\/)?admin\/(backup|guest|docs|sandbox|civil-registry|contact-messages)(\/|$)|^\/api\/(v1\/)?admin\/events(\/|$)/;
 
 /**
- * Exemptions matched on the URL rather than the Adonis route name, for the two
- * cases a name cannot reach.
- *
- * The `/api/mfa/*` mount is declared without `.as()`, so every route there
- * shares the empty name and no name-keyed set can single one out. The SCIM
- * trees are named, but there are 32 of them across two mounts and listing each
- * would say the same thing 32 times.
+ * Exemptions matched on the URL rather than the Adonis route name, for the case
+ * a name cannot reach: the SCIM tree is named, but there are 16 routes in it
+ * and listing each would say the same thing 16 times.
  */
 const EXEMPT_PATTERNS: { pattern: RegExp; reason: string }[] = [
-  {
-    // Mounted a second time at `/api/mfa` for older clients, on the same
-    // `totp_controller` methods the registry already reaches through
-    // `auth.mfa.setup`, `auth.mfa.verify` and `auth.mfa.stepUp.recovery`.
-    pattern: /^\/api\/mfa\/totp\/(enroll|recovery)$/,
-    reason: "duplicate mount of the /api/auth/mfa TOTP routes",
-  },
   {
     // SCIM 2.0 is an inbound provisioning API: an identity provider calls it
     // with a bearer token issued to the connector, guarded by `scimAuth()`
@@ -76,19 +65,6 @@ const EXEMPT_PATTERNS: { pattern: RegExp; reason: string }[] = [
     // `admin.scim.*`; it never speaks SCIM itself.
     pattern: /^\/(api\/)?scim\/v2(\/|$)/,
     reason: "inbound SCIM provisioning API, called by the IdP not the browser",
-  },
-  {
-    // `/api/v1/*` is canonical for auth, but not for admin: several v1 admin
-    // routes are gated more weakly than the legacy twins that reach the same
-    // controllers — `alert-rules` and `threat-intel` carry no `admin()` at all,
-    // and the v1 RBAC policy routes drop the `mfa()` step-up plus
-    // `requirePermission('org:manage')` the legacy mount enforces. The registry
-    // therefore targets the legacy admin tree, and the v1 twins stay uncovered
-    // on purpose. A v1 admin route the registry *does* target is covered
-    // normally and never reaches this list. Revisit once the v1 admin mount
-    // carries the same middleware as the legacy one.
-    pattern: /^\/api\/v1\/admin\//,
-    reason: "v1 admin twin, deliberately not called — see the admin exception",
   },
 ];
 
@@ -104,6 +80,17 @@ const NOT_BROWSER_CALLABLE = new Set([
   "api.auth.oidc.introspect",
   "api.auth.oidc.par",
   "api.auth.oidc.register",
+  // OAuth 2.0 / RFC 8628 endpoints that authenticate as the client (client_id +
+  // secret or private_key_jwt) and are called by relying parties and devices,
+  // never by our SPA.
+  "api.auth.oidc.deviceAuth",
+  "api.auth.oidc.parRequest",
+  "api.auth.oidc.tokenIntrospection",
+  "api.auth.oidc.tokenRevocation",
+  // The form post of the provider's own server-rendered device verification
+  // page (GET /oidc/device, where the person types the user code). The SPA has
+  // no such screen and does not call it.
+  "api.auth.oidc.deviceCodeSubmit",
   "api.auth.saml.sso",
   // Server-rendered sign-in view for the OIDC interaction flow. The SPA renders
   // its own sign-in screen and never fetches this.
@@ -136,13 +123,17 @@ const DUPLICATE_ALIAS = new Set([
  * and rejected; the registry stays on the legacy route. Recorded here so the
  * coverage test does not read them as gaps, and so nobody repeats the check.
  *
- * - `mfa.totpSetup` / `mfa.totpVerify` — a separate implementation, not a
- *   delegation. Setup answers `{ secret, qrCodeUrl, backupCodes }` against the
- *   legacy `{ qrDataUrl, manualEntry }`, and returns the raw TOTP seed to the
- *   browser where the legacy route keeps it in Redis.
- * - `verifyEmail` — expects `email` + an encrypted `token` in the body. The
- *   mailed link is a *signed URL* for the legacy route, and its signature is
- *   validated against the request URL, so it cannot be moved into a body.
+ * - `mfa.totpSetup` / `mfa.totpVerify` were rejected as twins while the legacy
+ *   `/api/auth/mfa/setup` existed. That route is gone, so `auth.mfa.setup` and
+ *   `auth.mfa.verify` now point at them (answering `{ secret, qrCodeUrl,
+ *   backupCodes }`), and they are covered like any other route.
+ * - `verifyEmail` — takes an encrypted `token` in the body (`email` is optional
+ *   and must match the token when sent). The mailed link is now token-only, and
+ *   the frontend POSTs that token to the legacy route, which also derives the
+ *   account from it and keeps the stricter activation rules (pending-registration
+ *   check, domain auto-join) the v1 handler lacks. Links mailed before the change
+ *   are *signed URLs* validated against the request URL, so they cannot move into
+ *   a body.
  * - `verifyResetPassword` — despite the name this performs the reset rather
  *   than verifying the link, so its twin is `auth.resetPassword`, not
  *   `auth.verifyResetPassword`. It is also weaker than the legacy reset: it
@@ -152,8 +143,6 @@ const DUPLICATE_ALIAS = new Set([
  *   leaving opaque bearer tokens valid after a password reset.
  */
 const V1_NOT_A_TWIN = new Set([
-  "api.v1.auth.mfa.totpSetup",
-  "api.v1.auth.mfa.totpVerify",
   "api.v1.auth.verifyEmail",
   "api.v1.auth.verifyResetPassword",
 ]);
@@ -162,7 +151,7 @@ const V1_NOT_A_TWIN = new Set([
  * Legacy routes the frontend intentionally skips because it calls the
  * `/api/v1/auth/*` twin instead. `/api/v1/*` is the canonical surface for this
  * frontend — the backend group is declared as adhering "strictly to
- * @cap/api-contracts and Serafort Boilerplate frontend specs" — so the legacy twin
+ * @serafort/api-contracts and Serafort Boilerplate frontend specs" — so the legacy twin
  * staying uncovered is the intended end state, not a gap.
  */
 const SUPERSEDED_BY_V1 = new Set([
@@ -192,61 +181,42 @@ const SUPERSEDED_BY_V1 = new Set([
  * known gap being worked through; deleting an entry as it gets wired is the
  * point, so this list should only ever shrink.
  *
- * Empty as of the pass that wired `auth.me` and the authenticated recovery-code
- * step-up. Keep it empty: a genuinely new gap belongs here with a note on what
- * has to happen to close it, not in one of the exemption sets above — those say
- * "never", this says "not yet".
+ * These are `/api/v1/admin/*` routes the backend serves and no registry key
+ * targets. The admin console was built against the legacy `/api/admin` tree,
+ * which the backend removed; the registry now points at the v1 routes that
+ * have a direct twin, and these are the v1 routes with no caller yet.
+ * Wiring one means a registry key, an API_CONTRACTS entry and a service
+ * method, plus the screen that uses it.
  */
-const KNOWN_UNWIRED = new Set<string>([]);
+const KNOWN_UNWIRED = new Set<string>([
+  // Workload identity registrations: the backend CRUD exists, the admin screen
+  // does not yet.
+  "admin.workloadRegistrations.destroy",
+  "admin.workloadRegistrations.index",
+  "admin.workloadRegistrations.store",
+  "admin.workloadRegistrations.update",
+  "api.v1.admin.saml.metadata.fetchRemote",
+  "api.v1.admin.sessions.revoke",
+]);
 
 /**
- * Registry entries for backend surfaces that do not exist yet at all — the
- * mirror image of `KNOWN_UNWIRED`. `KNOWN_UNWIRED` is a served backend route
- * the frontend hasn't reached; these are registry paths with nothing on the
- * other end, confirmed absent from `node ace list:routes`, not just from the
- * committed snapshot.
+ * Registry entries for backend surfaces that do not exist, so the drift guard
+ * does not count them as dead. Only the alert-rule store remains: the backend
+ * removed `AlertRulesController` rather than show admins fake detections, and a
+ * real SIEM rule store is backend feature work.
  *
- * Verified by reading the backend directly (`Authentication/start/routes.ts`
- * and `Authentication/app/controllers`), not only the route table, since a
- * missing route and a misspelled one look identical from the frontend side:
- * - `admin.auditChain.*` - `AuditChainService`
- *   (`Authentication/app/services/audit/audit_chain_service.ts`, finding 2d)
- *   implements `append()` and `verify()`, but nothing exposes it over HTTP.
- *   The service exists; the controller and routes do not.
- * - `admin.queues.*` - no `queues_controller` exists. `health.queue` is a
- *   single liveness check for the directory-sync queue, not the per-queue
- *   job-management API this key set implies.
- * - `admin.domains.index` - `DomainsController` has `verify()` and `check()`
- *   only; there is no list/index method or route.
- * - `developer.webhookEventTypes` - no static event-type catalogue route on
- *   `WebhooksController` (which has index/store/show/update/destroy/test).
- * - `rbac.roles.members` - `RolesController` has no members method; nothing
- *   answers `/api/admin/rbac/roles/:id/members`.
- *
- * Each of these is real backend feature work - an HTTP surface for a
- * tamper-evident audit log, a BullMQ admin API - not a route naming fix, and
- * per the root CLAUDE.md each needs its own iam-security-reviewer and/or
- * database-reviewer pass before it ships. Move an entry out of this set only
- * once the backend actually serves it; adding one requires the same absence
- * check described above, not just a red test.
- *
- * `billing.*` shipped (Stripe checkout/portal/webhooks, entitlements, plans,
- * usage) and moved out of this set once `sync-route-snapshot.mjs` confirmed
- * `/api/v1/billing/*` resolves against a real `billing_controller.ts` /
- * `entitlements_controller.ts`, not scaffolding.
+ * Everything the backend deliberately removed with the legacy `/api/admin`,
+ * `/api/user` and `/api/auth` trees (audit-chain and queue admin, RBAC role
+ * editing, user lifecycle actions, appeals, scopes, statistics, email
+ * templates, GDPR, backup...) is not listed here: it was deleted from the
+ * registry, because a key that points at nothing is a runtime 404 waiting for a
+ * caller. Add an entry back only together with the backend route.
  */
 const PLANNED_NOT_BUILT = new Set<string>([
-  "developer.webhookEventTypes",
-  "admin.domains.index",
-  "admin.auditChain.status",
-  "admin.auditChain.checkpoints",
-  "admin.auditChain.verify",
-  "admin.auditChain.anchors",
-  "admin.queues.index",
-  "admin.queues.jobs",
-  "admin.queues.retryJob",
-  "admin.queues.retryFailed",
-  "rbac.roles.members",
+  "admin.alertRules.index",
+  "admin.alertRules.store",
+  "admin.alertRules.update",
+  "admin.alertRules.destroy",
 ]);
 
 interface RegistryPath {

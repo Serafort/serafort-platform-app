@@ -33,8 +33,8 @@ import GppGood from '@mui/icons-material/GppGood'
 import Info from '@mui/icons-material/Info'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
-import { buildLayoutSurfaceEffect } from '@cap/layout'
-import { getTenantThemeEffects } from '@cap/theme'
+import { buildLayoutSurfaceEffect } from '@serafort/layout'
+import { getTenantThemeEffects } from '@serafort/theme'
 import { useAuditLogs } from '@auth/authorization-engine/hooks/useAdminQuery'
 import {
   AdminPageHeader,
@@ -149,50 +149,42 @@ export default function AuthEventsMonitor() {
     >
       <Box sx={{ p: { xs: 2, md: 4 }, maxWidth: 1200, mx: 'auto' }}>
         {/* Header */}
-        <AdminPageHeader
-          icon={<Security />}
-          title={t('auth.admin.eventsMonitor', 'Authentication events')}
-          description={t(
-            'auth.admin.eventsMonitor_subtitle',
-            'Every sign-in, credential and policy event across the platform, newest first.',
-          )}
-          actions={
-            <Stack direction='row' spacing={1}>
-              <Tooltip
-                title={
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+          <Stack direction='row' spacing={1}>
+            <Tooltip
+              title={
+                isLive
+                  ? t('monitoring.events.pause_stream', 'Pause live updates')
+                  : t('monitoring.events.resume_stream', 'Resume live updates')
+              }
+            >
+              <Chip
+                label={
                   isLive
-                    ? t('monitoring.events.pause_stream', 'Pause live updates')
-                    : t('monitoring.events.resume_stream', 'Resume live updates')
+                    ? t('monitoring.events.live', 'Live')
+                    : t('monitoring.events.paused', 'Paused')
                 }
-              >
-                <Chip
-                  label={
-                    isLive
-                      ? t('monitoring.events.live', 'Live')
-                      : t('monitoring.events.paused', 'Paused')
-                  }
-                  color={isLive ? 'success' : 'default'}
-                  onClick={() => setIsLive(!isLive)}
-                  deleteIcon={
-                    isLive ? (
-                      <Circle
-                        sx={{ animation: 'pulse 1.5s infinite', fontSize: '10px !important' }}
-                      />
-                    ) : undefined
-                  }
-                  onDelete={isLive ? () => setIsLive(!isLive) : undefined}
-                  sx={{
-                    fontWeight: 800,
-                    px: 1,
-                    cursor: 'pointer',
-                    minHeight: 44,
-                    borderRadius: 999,
-                  }}
-                />
-              </Tooltip>
-            </Stack>
-          }
-        />
+                color={isLive ? 'success' : 'default'}
+                onClick={() => setIsLive(!isLive)}
+                deleteIcon={
+                  isLive ? (
+                    <Circle
+                      sx={{ animation: 'pulse 1.5s infinite', fontSize: '10px !important' }}
+                    />
+                  ) : undefined
+                }
+                onDelete={isLive ? () => setIsLive(!isLive) : undefined}
+                sx={{
+                  fontWeight: 800,
+                  px: 1,
+                  cursor: 'pointer',
+                  minHeight: 44,
+                  borderRadius: 999,
+                }}
+              />
+            </Tooltip>
+          </Stack>
+        </Box>
 
         {/* Filters */}
         <Card sx={{ mb: 4, border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
@@ -241,31 +233,20 @@ export default function AuthEventsMonitor() {
         >
           <Table sx={{ minWidth: 800 }}>
             <TableHead sx={{ bgcolor: alpha(theme.palette.action.hover, 0.5) }}>
-              <TableRow>
-                <TableCell
-                  sx={{ fontWeight: 800, fontSize: '0.75rem', textTransform: 'uppercase' }}
-                >
+              <TableRow sx={{ '& th': { fontSize: '11px', fontFamily: '"Inter", sans-serif', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'text.secondary' } }}>
+                <TableCell>
                   {t('auth.admin.colEventType')}
                 </TableCell>
-                <TableCell
-                  sx={{ fontWeight: 800, fontSize: '0.75rem', textTransform: 'uppercase' }}
-                >
+                <TableCell>
                   {t('auth.admin.colSubjectUser')}
                 </TableCell>
-                <TableCell
-                  sx={{ fontWeight: 800, fontSize: '0.75rem', textTransform: 'uppercase' }}
-                >
+                <TableCell>
                   {t('auth.admin.colSourceIp')}
                 </TableCell>
-                <TableCell
-                  sx={{ fontWeight: 800, fontSize: '0.75rem', textTransform: 'uppercase' }}
-                >
+                <TableCell>
                   {t('auth.common.timestamp')}
                 </TableCell>
-                <TableCell
-                  sx={{ fontWeight: 800, fontSize: '0.75rem', textTransform: 'uppercase' }}
-                  align='right'
-                >
+                <TableCell align='right'>
                   {t('auth.admin.colSeverity')}
                 </TableCell>
               </TableRow>

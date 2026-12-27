@@ -8,7 +8,7 @@ This rule governs the overarching multi-agent execution framework across the **S
 
 | Persona ID | Specialist Role | Primary Domain | Core Gate Command |
 | :--- | :--- | :--- | :--- |
-| **`@architect`** | Architecture & Monorepo Governance | Tier boundaries (0-5), `CAPModule` contract, modularity | `pnpm lint:boundaries && pnpm lint:circular` |
+| **`@architect`** | Architecture & Monorepo Governance | Tier boundaries (0-6), `CAPModule` contract, modularity | `pnpm lint:boundaries && pnpm lint:circular` |
 | **`@quality`** | Code Quality & Type Guardian | Strict TypeScript, zero `any`, component decomposition | `pnpm -r run type-check` |
 | **`@security`** | Cybersecurity & Sentinel Defense | Zero-PII logging, AES-GCM crypto, XSS/SSRF prevention | `.jules/sentinel.md` audit |
 | **`@performance`** | Runtime & Core Web Vitals Optimizer | Doherty Threshold (<400ms), bundle budgets (<60kB), rAF | Rollup chunk analysis |
@@ -45,7 +45,7 @@ Every task executed by an agent MUST strictly follow the 7-step cycle:
 
 ### Step 1: PLAN (Discovery & Architectural Alignment)
 - **Consult Graphify**: Run `graphify query "<task/concept>"` or check `graphify-out/wiki/index.md` before reading raw files.
-- **Check Tier Hierarchy**: Verify which package tiers (0 to 5) are involved and identify boundary constraints (`scripts/check-tier-boundaries.mjs`).
+- **Check Tier Hierarchy**: Verify which package tiers (0 to 6) are involved and identify boundary constraints (`scripts/check-tier-boundaries.mjs`).
 - **Formulate Intent**: Identify affected specialist agents and establish an implementation plan.
 
 ### Step 2: TEST (Specification & Hypothesis)
@@ -94,28 +94,46 @@ Agents collaborate via a shared **Blackboard** located at:
 [`.agents/blackboard/`](file:///c:/Node.Js/proj/boilerplate/.agents/blackboard/)
 
 ### Blackboard State Schema
-When an agent completes a phase or delegates work, it writes a blackboard entry (e.g., `.agents/blackboard/active-task.json`):
+When an agent completes a phase or delegates work, it writes or updates `.agents/blackboard/active-task.json` using the unified schema:
 
 ```json
 {
   "taskId": "task-uuid-or-slug",
+  "feature": "tenant-storage-isolation-hardening",
+  "phase": "frontend",
   "originatingAgent": "@architect",
   "activeSpecialist": "@tenant-lifecycle",
-  "status": "in_progress",
-  "context": {
-    "affectedPackages": ["@cap/platform-store", "@cap/layout"],
-    "tierRange": [1, 2],
-    "graphifyNodes": ["useTenant", "TenantProvider", "secureStorage"]
+  "targetFiles": {
+    "backend": [],
+    "contracts": [],
+    "frontend": [
+      "packages/platform-store/src/slices/tenantSlice.ts",
+      "packages/layout/src/components/ThemeBridge.tsx"
+    ]
   },
-  "findings": [
-    "Identified un-prefixed storage key in secureStorage slice for tenant preferences"
-  ],
+  "verificationStatus": {
+    "tenantScope": "skipped",
+    "routeParity": "skipped",
+    "architecture": "passed",
+    "typeCheck": "passed"
+  },
+  "notes": "Verified AES-GCM encryption on tenant-scoped key (tenantId:userId:key).",
   "verificationArtifacts": [
     ".agents/blackboard/shots/tenant-switch-verified.png"
-  ],
-  "nextAction": "Invoke @security to verify AES-GCM encryption on the new tenant scoped key"
+  ]
 }
 ```
+
+#### Field Specifications:
+- `taskId`: Unique identifier for the active task.
+- `feature`: Descriptive capability or fix slug.
+- `phase`: Active lifecycle phase (`backend`, `contract-sync`, `frontend`, `verification`, `completed`, `idle`).
+- `originatingAgent`: Persona initiating the task or delegation (e.g., `@architect`).
+- `activeSpecialist`: Specialist persona currently executing work (e.g., `@tenant-lifecycle`).
+- `targetFiles`: Workspace-relative paths grouped into `backend`, `contracts`, and `frontend`.
+- `verificationStatus`: Status (`pending`, `passed`, `failed`, or `skipped`) for `tenantScope`, `routeParity`, `architecture`, and `typeCheck`. In frontend-isolated tasks, backend-only gates (`tenantScope`, `routeParity`) are marked `skipped`.
+- `notes`: Handoff notes, debugging context, or execution summary.
+- `verificationArtifacts`: Array of generated visual artifacts, reports, or Playwright screenshots.
 
 ### Information Sharing Principles
 1. **Never Duplicate Analysis**: Before analyzing an area, check `.agents/blackboard/` and `.agents/memory/` for prior agent findings.

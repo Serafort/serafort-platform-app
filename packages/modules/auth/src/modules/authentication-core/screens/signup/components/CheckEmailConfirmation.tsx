@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Box,
@@ -6,6 +6,7 @@ import {
   Alert,
   Stack,
   CircularProgress,
+  Link as MuiLink,
 } from '@mui/material'
 import Mail from '@mui/icons-material/Mail'
 import Refresh from '@mui/icons-material/Refresh'
@@ -21,6 +22,42 @@ import {
   AuthActionButton,
 } from '../../../components/shared/auth'
 
+interface EmailProviderInfo {
+  name: string
+  url: string
+  label: string
+}
+
+function getEmailProvider(email: string, t: any): EmailProviderInfo {
+  const domain = email.split('@')[1]?.toLowerCase().trim() || ''
+  if (domain === 'gmail.com' || domain === 'googlemail.com') {
+    return {
+      name: 'Gmail',
+      url: 'https://mail.google.com',
+      label: t('email.openGmail', 'Open Gmail'),
+    }
+  }
+  if (['outlook.com', 'hotmail.com', 'live.com', 'msn.com'].includes(domain) || domain.includes('microsoft')) {
+    return {
+      name: 'Outlook',
+      url: 'https://outlook.office.com',
+      label: t('email.openOutlook', 'Open Outlook'),
+    }
+  }
+  if (domain === 'yahoo.com' || domain.endsWith('.yahoo.com')) {
+    return {
+      name: 'Yahoo Mail',
+      url: 'https://mail.yahoo.com',
+      label: t('email.openYahoo', 'Open Yahoo Mail'),
+    }
+  }
+  return {
+    name: 'Email Inbox',
+    url: 'mailto:',
+    label: t('email.openInbox', 'Open Email Inbox'),
+  }
+}
+
 export default function CheckEmailConfirmation() {
   const { t } = useTranslation('auth')
   const navigate = useNavigate()
@@ -29,6 +66,8 @@ export default function CheckEmailConfirmation() {
 
   const [resendSuccess, setResendSuccess] = useState(false)
   const [resendError, setResendError] = useState<string | null>(null)
+
+  const provider = useMemo(() => getEmailProvider(email, t), [email, t])
 
   const resendMutation = useResendVerification({
     onSuccess: () => setResendSuccess(true),
@@ -49,6 +88,14 @@ export default function CheckEmailConfirmation() {
     resendMutation.mutate({ email })
   }, [email, resendMutation, t])
 
+  const handleOpenProvider = useCallback(() => {
+    if (provider.url.startsWith('mailto:')) {
+      window.location.href = provider.url
+    } else {
+      window.open(provider.url, '_blank', 'noopener,noreferrer')
+    }
+  }, [provider.url])
+
   return (
     <AuthPageLayout maxWidth={480}>
       <AuthCard padding='comfortable'>
@@ -58,10 +105,35 @@ export default function CheckEmailConfirmation() {
           subtitle={
             <>
               {t('email.checkDescription', "We've sent a verification link to")}{' '}
-              <Box component='span' sx={{ fontWeight: 700, color: 'text.primary' }}>
-                {email || t('email.yourEmail', 'your email address')}
-              </Box>
+              {email ? (
+                <Box component='span' sx={{ fontWeight: 700, color: 'text.primary', wordBreak: 'break-all' }}>
+                  {email}
+                </Box>
+              ) : (
+                <Box component='span' sx={{ fontWeight: 700, color: 'text.primary' }}>
+                  {t('email.yourEmail', 'your email address')}
+                </Box>
+              )}
               . {t('email.clickLink', 'Please click the link to verify your account.')}
+              {email && (
+                <Box sx={{ mt: 1 }}>
+                  <MuiLink
+                    component='button'
+                    type='button'
+                    variant='caption'
+                    onClick={() => navigate(Path.auth.signup)}
+                    sx={{
+                      color: 'primary.main',
+                      fontWeight: 600,
+                      textDecoration: 'none',
+                      cursor: 'pointer',
+                      '&:hover': { textDecoration: 'underline' },
+                    }}
+                  >
+                    {t('email.wrongEmail', 'Wrong email? Change it')}
+                  </MuiLink>
+                </Box>
+              )}
             </>
           }
         />
@@ -96,11 +168,9 @@ export default function CheckEmailConfirmation() {
         <Stack spacing={2}>
           <AuthActionButton
             fullWidth
-            onClick={() => {
-              window.open('https://mail.google.com', '_blank', 'noopener,noreferrer')
-            }}
+            onClick={handleOpenProvider}
             endIcon={<ArrowForward />}
-            label={t('email.openEmailApp', 'Open Gmail')}
+            label={provider.label}
           />
 
           <Button
@@ -129,9 +199,9 @@ export default function CheckEmailConfirmation() {
           </Button>
         </Stack>
 
-        <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+        <Box sx={{ mt: 3 }}>
           <AuthBackLink
-            label={t('common.backToLogin', 'Back to log in')}
+            label={t('common.returnToSignIn', 'Return to Sign In')}
             onClick={() => navigate(Path.auth.signin)}
           />
         </Box>

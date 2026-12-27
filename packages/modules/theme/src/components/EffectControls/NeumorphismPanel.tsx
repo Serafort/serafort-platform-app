@@ -1,8 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Typography } from "@mui/material";
-import type { NeumorphismConfig } from "@cap/theme";
-import { computeNeumorphismBoxShadow } from "@cap/theme";
+import type { NeumorphismConfig } from "@serafort/theme";
+import { computeNeumorphismBoxShadow } from "@serafort/theme";
 import {
   EmptyHint,
   FieldLabel,

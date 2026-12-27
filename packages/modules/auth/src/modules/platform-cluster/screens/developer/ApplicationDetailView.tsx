@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
-import { buildLayoutSurfaceEffect } from '@cap/layout'
-import { getTenantThemeEffects } from '@cap/theme'
+import { buildLayoutSurfaceEffect } from '@serafort/layout'
+import { getTenantThemeEffects } from '@serafort/theme'
 import {
   Box,
   Typography,
@@ -30,6 +30,7 @@ import {
 } from '@mui/material'
 import Save from '@mui/icons-material/Save'
 import { BackIcon as ArrowBack } from '../../components/common/DirectionalIcon'
+import { ErrorStateCard } from '../../components/common/ClusterUI'
 import Security from '@mui/icons-material/Security'
 import ContentCopy from '@mui/icons-material/ContentCopy'
 import Refresh from '@mui/icons-material/Refresh'
@@ -49,7 +50,7 @@ import {
   useUpdateOIDCClient,
   useRotateClientSecret,
 } from '@auth/authorization-engine/hooks/useAdminQuery'
-import { Path } from '@cap/module-auth/routes/path'
+import { Path } from '@auth/routes/path'
 import ConfirmationDialog from '@idaas/authentication-core/components/shared/Modals/ConfirmationDialog'
 
 interface TabPanelProps {
@@ -120,10 +121,17 @@ export default function ApplicationDetailView() {
 
   if (!appData) {
     return (
-      <Box sx={{ p: 4 }}>
-        <Alert severity='error'>
-          {t('auth.admin.errorAppNotFound') || 'Application not found or failed to load.'}
-        </Alert>
+      <Box sx={{ p: 4, maxWidth: 800, mx: 'auto' }}>
+        <ErrorStateCard
+          title={t('auth.admin.errorAppNotFoundTitle', 'Application Not Found')}
+          message={t(
+            'auth.admin.errorAppNotFoundDesc',
+            'The requested OAuth client ID does not exist or was deleted.',
+          )}
+          errorCode={id ? `CLIENT_ID: ${id}` : undefined}
+          backLabel={t('auth.admin.returnToApps', 'Return to Applications')}
+          onBack={() => navigate(Path.admin.applications)}
+        />
       </Box>
     )
   }
@@ -540,7 +548,13 @@ export default function ApplicationDetailView() {
                             input: {
                               endAdornment: (
                                 <InputAdornment position='end'>
-                                  <IconButton size='small'>
+                                  <IconButton
+                                    size='small'
+                                    aria-label={t('auth.admin.refreshRedirectUri', {
+                                      uri,
+                                      defaultValue: 'Refresh redirect URI {{uri}}',
+                                    })}
+                                  >
                                     <Refresh fontSize='inherit' />
                                   </IconButton>
                                 </InputAdornment>
@@ -677,6 +691,7 @@ export default function ApplicationDetailView() {
                       <TextField fullWidth value={appData.client_id} disabled />
                       <IconButton
                         onClick={() => handleCopy(appData.client_id, t('auth.admin.clientId'))}
+                        aria-label={t('auth.admin.copyClientId', 'Copy Client ID')}
                       >
                         <ContentCopy />
                       </IconButton>
@@ -709,6 +724,7 @@ export default function ApplicationDetailView() {
                           handleCopy(appData.client_secret || '', t('auth.admin.clientSecret'))
                         }
                         disabled={!appData.client_secret}
+                        aria-label={t('auth.admin.copyClientSecret', 'Copy Client Secret')}
                       >
                         <ContentCopy />
                       </IconButton>
@@ -716,6 +732,7 @@ export default function ApplicationDetailView() {
                         onClick={handleRotateSecret}
                         disabled={rotateSecretMutation.isPending}
                         color='primary'
+                        aria-label={t('auth.admin.rotateSecretTitle', 'Rotate Client Secret')}
                       >
                         {rotateSecretMutation.isPending ? (
                           <CircularProgress size={24} />

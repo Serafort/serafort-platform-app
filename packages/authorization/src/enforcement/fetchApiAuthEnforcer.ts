@@ -1,5 +1,5 @@
-import { useAppStore } from "@cap/platform-store";
-import { HttpMethodEnum } from "@cap/shared-types";
+import { useAppStore } from "@serafort/platform-store";
+import { HttpMethodEnum } from "@serafort/shared-types";
 import {
   PolicyAction,
   PolicyResource,
@@ -11,7 +11,7 @@ import { buildSubject } from "../subject/buildSubject";
 /**
  * Minimal structural shape of the request config passed to `beforeRequest`
  * hooks. Kept loose so the enforcer can attach to any fetch-style client
- * (e.g. `FetchClient` from `@cap/platform-store`) without a hard dependency.
+ * (e.g. `FetchClient` from `@serafort/platform-store`) without a hard dependency.
  */
 export interface FetchRequestLike {
   method?: string;
@@ -63,7 +63,7 @@ export interface FetchAuthEnforcer {
 /**
  * Creates a fetch-based API authorization enforcer. Register the returned
  * `beforeRequest` hook on a fetch client's pre-request pipeline (e.g.
- * `onBeforeRequest` from `@cap/platform-store`).
+ * `onBeforeRequest` from `@serafort/platform-store`).
  */
 export function createFetchApiAuthEnforcer(
   options: FetchAuthEnforcerOptions = {},

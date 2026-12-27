@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react'
-import type { ChildrenType } from '@cap/shared-types'
+import type { ChildrenType } from '@serafort/shared-types'
 
 export interface LayoutEngineContextValue {
   isCustomMode: boolean

@@ -27,7 +27,7 @@ import ShieldIcon from '@mui/icons-material/Shield'
 import { useTranslation } from 'react-i18next'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useDebounce } from 'react-use'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 
 import { useSsoDiscovery } from '@auth/authentication-core/hooks/useAuthQuery'
@@ -53,12 +53,15 @@ export default function SSOProviderSelection() {
   const { t } = useTranslation('auth')
   const theme = useTheme()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
-  const [debouncedEmail, setDebouncedEmail] = useState('')
+  const [searchParams] = useSearchParams()
+  const initialDomain = searchParams.get('domain') || ''
+
+  const [email, setEmail] = useState(initialDomain ? `user@${initialDomain}` : '')
+  const [debouncedEmail, setDebouncedEmail] = useState(initialDomain ? `user@${initialDomain}` : '')
   const isValidEmail = useMemo(() => EMAIL_REGEX.test(email), [email])
   const emailDomain = useMemo(
-    () => (isValidEmail ? email.split('@')[1] : ''),
-    [email, isValidEmail],
+    () => (isValidEmail ? email.split('@')[1] : initialDomain),
+    [email, isValidEmail, initialDomain],
   )
 
   useDebounce(
@@ -84,28 +87,38 @@ export default function SSOProviderSelection() {
     }
   }, [discoveryData])
 
+  const matchedManualProvider = useMemo(() => {
+    if (!emailDomain) return null
+    const lower = emailDomain.toLowerCase()
+    return MANUAL_PROVIDERS.find((p) => lower.includes(p.id)) || null
+  }, [emailDomain])
+
   const handleContinue = useCallback(() => {
     if (detectedProvider?.url) {
       window.location.assign(detectedProvider.url)
     } else if (detectedProvider?.type === 'SAML') {
       navigate(
-        `${Path.identity.samlSSOInitiation}?domain=${emailDomain}${detectedProvider.organizationId ? `&organizationId=${detectedProvider.organizationId}` : ''}`,
+        `${Path.identity.samlWait}?domain=${emailDomain}${detectedProvider.organizationId ? `&organizationId=${detectedProvider.organizationId}` : ''}`,
       )
     } else if (detectedProvider?.type === 'OIDC') {
       navigate(
         `${Path.identity.oidcLoginPrompt}?domain=${emailDomain}${detectedProvider.clientId ? `&clientId=${detectedProvider.clientId}` : ''}`,
       )
+    } else if (matchedManualProvider) {
+      navigate(`${Path.identity.samlWait}?provider=${matchedManualProvider.id}&domain=${emailDomain}`)
+    } else if (emailDomain) {
+      navigate(`${Path.identity.samlWait}?domain=${emailDomain}`)
     } else {
       toast.info(t('auth.sso.noProviderDetected', 'No SSO provider could be identified'))
     }
-  }, [detectedProvider, emailDomain, navigate, t])
+  }, [detectedProvider, emailDomain, matchedManualProvider, navigate, t])
 
   const handleManualProviderClick = (provider: (typeof MANUAL_PROVIDERS)[number]) => {
-    if (!isValidEmail) {
+    if (!isValidEmail && !emailDomain) {
       toast.warning(t('auth.sso.enterEmailFirst', 'Please enter your work email first'))
       return
     }
-    navigate(`${Path.identity.samlSSOInitiation}?provider=${provider.id}&domain=${emailDomain}`)
+    navigate(`${Path.identity.samlWait}?provider=${provider.id}&domain=${emailDomain || provider.id + '.com'}`)
   }
 
   return (
@@ -282,17 +295,32 @@ export default function SSOProviderSelection() {
                     fontWeight: 800,
                     textTransform: 'none',
                     mb: 4,
-                    bgcolor: 'info.main',
-                    boxShadow: (t) => `0 4px 14px ${alpha(t.palette.info.main, 0.4)}`,
-                    '&:hover': { bgcolor: 'info.dark', transform: 'translateY(-1px)' },
+                    bgcolor: 'primary.main',
+                    color: '#FFFFFF',
+                    boxShadow: (t) => `0 4px 14px ${alpha(t.palette.primary.main, 0.4)}`,
+                    '&:hover': { bgcolor: 'primary.dark', transform: 'translateY(-1px)' },
                     '&.Mui-disabled': {
-                      bgcolor: alpha(theme.palette.info.main, 0.12),
-                      color: alpha(theme.palette.text.primary, 0.3),
+                      bgcolor:
+                        theme.palette.mode === 'dark'
+                          ? alpha(theme.palette.action.disabledBackground, 0.4)
+                          : '#F1F5F9',
+                      color:
+                        theme.palette.mode === 'dark'
+                          ? alpha(theme.palette.text.disabled, 0.6)
+                          : '#94A3B8',
+                      border: '1px solid',
+                      borderColor:
+                        theme.palette.mode === 'dark'
+                          ? alpha(theme.palette.divider, 0.5)
+                          : '#E2E8F0',
+                      boxShadow: 'none',
                     },
                   }}
                 >
                   {isDiscovering ? (
                     <CircularProgress size={24} color='inherit' />
+                  ) : matchedManualProvider ? (
+                    t('auth.sso.continueWithProvider', `Continue with ${matchedManualProvider.name} →`)
                   ) : (
                     t('auth.sso.findProvider', 'Find My Provider')
                   )}
@@ -402,18 +430,18 @@ export default function SSOProviderSelection() {
             </Typography>
           </Box>
         </Tooltip>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, opacity: 0.8 }}>
-          <ShieldIcon sx={{ fontSize: 16, color: 'success.main' }} />
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, opacity: 0.85 }}>
+          <ShieldIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
           <Typography
             variant='caption'
             sx={{
-              fontWeight: 800,
+              fontWeight: 700,
               textTransform: 'uppercase',
-              letterSpacing: '0.1em',
-              color: 'success.dark',
+              letterSpacing: '0.075em',
+              color: 'text.secondary',
             }}
           >
-            {t('auth.sso.secureEncryptionTag', 'Verified & Protected')}
+            {t('auth.sso.secureEncryptionTag', 'Secured via SAML 2.0 / OpenID Connect')}
           </Typography>
         </Box>
       </Box>

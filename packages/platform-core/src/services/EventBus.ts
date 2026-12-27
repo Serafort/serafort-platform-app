@@ -15,7 +15,7 @@ export type EventHandler<T = unknown> = (payload: T) => void
  * to add strongly-typed events per module.
  *
  * @example
- * declare module '@cap/platform-core' {
+ * declare module '@serafort/platform-core' {
  *   interface PlatformEventMap {
  *     'billing:invoice-paid': { invoiceId: string; amount: number }
  *   }
