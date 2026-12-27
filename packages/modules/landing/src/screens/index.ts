@@ -1,2 +1,8 @@
 export { default as Home } from './Home'
 export { default as FeatureComparison } from './FeatureComparison'
+export { default as Pricing } from './Pricing'
+export { default as AboutUs } from './AboutUs'
+export { default as ContactUs } from './ContactUs'
+export { default as PrivacyPolicy } from './PrivacyPolicy'
+export { default as TermsOfService } from './TermsOfService'
+export { default as DataProcessingAddendum } from './DataProcessingAddendum'

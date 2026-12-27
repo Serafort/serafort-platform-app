@@ -91,6 +91,7 @@ const landing = {
   contact: "/contact",
   privacyPolicy: "/privacy-policy",
   termsOfService: "/terms-of-service",
+  dpa: "/dpa",
 } as const;
 
 /** @serafort/module-dashboard */

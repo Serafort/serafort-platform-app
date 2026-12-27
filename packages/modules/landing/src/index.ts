@@ -1,8 +1,7 @@
 import type { CAPModule, NavItemConfig } from '@serafort/shared-types'
 import { landingRouteConfig, LandingPath } from './routes'
-import { landingDictionaries, registerDictionary } from './i18n/registry'
-import { registerModuleWidgets } from '@serafort/platform-core'
-import { LANDING_WIDGET_IDS } from './widgets'
+import { landingDictionaries } from './i18n/registry'
+import { registerLandingWidgets } from './widgets'
 
 // Routes
 export {
@@ -19,30 +18,17 @@ export { default as FeatureComparison } from './screens/FeatureComparison'
 export { default as ContactUs } from './screens/ContactUs'
 export { default as PrivacyPolicy } from './screens/PrivacyPolicy'
 export { default as TermsOfService } from './screens/TermsOfService'
+export { default as DataProcessingAddendum } from './screens/DataProcessingAddendum'
 export { default as AboutUs } from './screens/AboutUs'
 export { default as Pricing } from './screens/Pricing'
 
 // Widgets export
 export * from './widgets'
 
-// Dynamically register all widgets in ./widgets/*.tsx with titleKey `landing.widgets.<widgetKey>.title`
-if (typeof import.meta !== 'undefined' && typeof (import.meta as any).glob === 'function') {
-  registerModuleWidgets(
-    'landing',
-    (import.meta as any).glob('./widgets/*.tsx') as Record<string, () => Promise<any>>,
-    {
-      idMapping: {
-        heroBanner: LANDING_WIDGET_IDS.heroBanner,
-        features: LANDING_WIDGET_IDS.features,
-        about: LANDING_WIDGET_IDS.about,
-        stats: LANDING_WIDGET_IDS.stats,
-        cta: LANDING_WIDGET_IDS.cta,
-      },
-    },
-  )
-}
+// Deterministically register all landing widgets in globalWidgetRegistry
+registerLandingWidgets()
 
-// I18n Registry & Dictionaries
+// I18n Registry & Dictionaries (registered inside ./i18n/registry on import)
 export {
   landingDictionaries,
   registerDictionary,
@@ -51,9 +37,6 @@ export {
   i18n,
   type Locale,
 } from './i18n/registry'
-
-// Register i18n dictionaries for landing module
-registerDictionary(landingDictionaries as any)
 
 export const landingNavItems: NavItemConfig[] = [
   {
@@ -94,6 +77,57 @@ export const landingNavItems: NavItemConfig[] = [
   },
 ]
 
+export const landingSearchItems = [
+  {
+    id: 'search-landing-home',
+    name: 'landing.home',
+    url: LandingPath.home,
+    section: 'navigation.pages',
+  },
+  {
+    id: 'search-landing-features',
+    name: 'landing.features',
+    url: LandingPath.features,
+    section: 'navigation.pages',
+  },
+  {
+    id: 'search-landing-pricing',
+    name: 'landing.pricing',
+    url: LandingPath.pricing,
+    section: 'navigation.pages',
+  },
+  {
+    id: 'search-landing-about',
+    name: 'landing.about',
+    url: LandingPath.about,
+    section: 'navigation.pages',
+  },
+  {
+    id: 'search-landing-contact',
+    name: 'landing.contact',
+    url: LandingPath.contact,
+    section: 'navigation.pages',
+  },
+  {
+    id: 'search-landing-privacy',
+    name: 'landing.privacyPolicy',
+    url: LandingPath.privacyPolicy,
+    section: 'footer.columns.legal',
+  },
+  {
+    id: 'search-landing-terms',
+    name: 'landing.termsOfService',
+    url: LandingPath.termsOfService,
+    section: 'footer.columns.legal',
+  },
+  {
+    id: 'search-landing-dpa',
+    name: 'footer.links.dpa',
+    url: LandingPath.dpa,
+    section: 'footer.columns.legal',
+  },
+]
+
 export const LandingModule: CAPModule = {
   id: 'landing-module',
   version: '1.0.0',
@@ -104,6 +138,7 @@ export const LandingModule: CAPModule = {
   routes: landingRouteConfig,
   i18n: landingDictionaries,
   navItems: landingNavItems,
+  searchItems: landingSearchItems,
 }
 
 export default LandingModule

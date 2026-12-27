@@ -295,14 +295,20 @@ export const WidgetInspectorDrawer: React.FC = () => {
                   Widget Height
                 </Typography>
                 <Chip
-                  label={`${slotSize.height}px`}
+                  label={
+                    slotSize.height === "auto"
+                      ? "Auto"
+                      : `${slotSize.height}px`
+                  }
                   size="small"
                   variant="outlined"
                   sx={{ ml: "auto" }}
                 />
               </Box>
               <Slider
-                value={slotSize.height}
+                value={
+                  typeof slotSize.height === "number" ? slotSize.height : 320
+                }
                 min={180}
                 max={600}
                 step={20}
@@ -310,7 +316,16 @@ export const WidgetInspectorDrawer: React.FC = () => {
                 valueLabelDisplay="auto"
                 valueLabelFormat={(v) => `${v}px`}
               />
-              <Stack direction="row" spacing={1} mt={1}>
+              <Stack direction="row" spacing={1} mt={1} flexWrap="wrap" useFlexGap>
+                <Button
+                  size="small"
+                  variant={slotSize.height === "auto" ? "contained" : "outlined"}
+                  onClick={() =>
+                    actions.resizeWidgetHeight(pageId, slotId, "auto")
+                  }
+                >
+                  Auto
+                </Button>
                 <Button
                   size="small"
                   variant="outlined"

@@ -1,141 +1,106 @@
-import {
-  Container,
-  Typography,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Box,
-  Link,
-} from '@mui/material'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { themeConfig } from '@serafort/platform-core'
+import React from 'react'
+import { useTranslation } from 'react-i18next'
+import { themeConfig } from '@serafort/theme'
+import { SERAFORT_CONTACT_CHANNELS } from '../data/landingCatalog'
+import { LegalDocumentLayout, type LegalClause } from '../components/shared'
 
-const TermsOfService = () => {
+const TermsOfService: React.FC = () => {
+  const { t } = useTranslation()
+
+  const clauses: LegalClause[] = [
+    {
+      title: t('landing.termsScreen.c1.title', '1. Accounts & Passkey Security'),
+      paragraphs: [
+        t(
+          'landing.termsScreen.c1.p0',
+          'To access the Serafort control plane, you must create a workspace account and safeguard registered authentication factors, including FIDO2 / WebAuthn Passkeys, SSO connections, and API credentials.',
+        ),
+        t(
+          'landing.termsScreen.c1.p1',
+          'Workspace administrators are responsible for promptly revoking credentials and physical NFC badges for departing personnel.',
+        ),
+      ],
+    },
+    {
+      title: t('landing.termsScreen.c2.title', '2. Tenant Boundaries & Acceptable Use'),
+      paragraphs: [
+        t(
+          'landing.termsScreen.c2.p0',
+          'You may use Serafort solely for lawful identity management, authorization enforcement, and physical access governance. Attempting to probe, circumvent, or degrade PostgreSQL RLS tenant isolation or another customer workspace is strictly prohibited.',
+        ),
+      ],
+    },
+    {
+      title: t('landing.termsScreen.c3.title', '3. AI Agent Governance (MCP Gates)'),
+      paragraphs: [
+        t(
+          'landing.termsScreen.c3.p0',
+          'When configuring 4-Tier MCP Agent policies, your organization remains responsible for defining appropriate approval thresholds, privileged tool scopes, and human-in-the-loop Passkey requirements.',
+        ),
+      ],
+    },
+    {
+      title: t('landing.termsScreen.c4.title', '4. Service Tiers, Billing & SLA'),
+      paragraphs: [
+        t(
+          'landing.termsScreen.c4.p0',
+          'Subscription terms align with the selected tier (Developer, Growth, or Enterprise). Annual billing discounts are applied at checkout and prorated upon plan upgrades. Enterprise uptime SLAs (99.99%) are governed by your executed Master Services Agreement.',
+        ),
+      ],
+    },
+    {
+      title: t('landing.termsScreen.c5.title', '5. Intellectual Property'),
+      paragraphs: [
+        t(
+          'landing.termsScreen.c5.p0',
+          `All platform software, cryptographic policy engines, design tokens, documentation, and trademarks remain the exclusive property of ${themeConfig.templateName} Inc. and its licensors. Customer data and audit exports remain your property.`,
+        ),
+      ],
+    },
+    {
+      title: t('landing.termsScreen.c6.title', '6. Termination & Liability'),
+      paragraphs: [
+        t(
+          'landing.termsScreen.c6.p0',
+          'Either party may terminate a subscription in accordance with the applicable billing cycle or Enterprise agreement. To the maximum extent permitted by law, neither party is liable for indirect, incidental, special, or consequential damages.',
+        ),
+      ],
+    },
+    {
+      title: t('landing.termsScreen.c7.title', '7. Updates to These Terms'),
+      paragraphs: [
+        t(
+          'landing.termsScreen.c7.p0',
+          'We may update these Terms of Service to reflect new capabilities or regulatory obligations. Continued use of the control plane after changes take effect constitutes acceptance of the revised terms.',
+        ),
+      ],
+    },
+  ]
+
   return (
     <>
-      <title>Terms of Service - {themeConfig.templateName}</title>
-      <meta name='description' content={`Terms of Service for ${themeConfig.templateName}`} />
-
-      <Container maxWidth='md' sx={{ py: 8 }}>
-        <Typography variant='h2' component='h1' gutterBottom>
-          Terms of Service
-        </Typography>
-        <Typography variant='body2' color='text.secondary' gutterBottom>
-          Last Updated: October 26, 2023
-        </Typography>
-
-        <Box sx={{ my: 4 }}>
-          <Typography variant='h5' component='h2' gutterBottom>
-            Introduction
-          </Typography>
-          <Typography variant='body1' color='text.secondary'>
-            Welcome to the Job Application Tracker. These Terms of Service govern your use of our
-            web application. By accessing or using our service, you agree to be bound by these
-            terms.
-          </Typography>
-        </Box>
-
-        <div>
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>1. User Accounts</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                To use our service, you must create an account. You are responsible for maintaining
-                the confidentiality of your account and password.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>2. User Conduct</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                You agree not to use the service for any unlawful purpose or to engage in any
-                conduct that could damage, disable, or impair the service.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>3. Intellectual Property</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                The service and its original content, features, and functionality are and will
-                remain the exclusive property of Job Application Tracker and its licensors.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>4. Termination</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                We may terminate or suspend your account immediately, without prior notice or
-                liability, for any reason whatsoever, including without limitation if you breach the
-                Terms.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>5. Limitation of Liability</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                In no event shall Job Application Tracker, nor its directors, employees, partners,
-                agents, suppliers, or affiliates, be liable for any indirect, incidental, special,
-                consequential or punitive damages.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>6. Governing Law</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                These Terms shall be governed and construed in accordance with the laws of the
-                jurisdiction, without regard to its conflict of law provisions.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>7. Changes to These Terms</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                We reserve the right, at our sole discretion, to modify or replace these Terms at
-                any time. We will provide notice of any changes by posting the new Terms of Service
-                on this page.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>8. Contact Information</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                If you have any questions about these Terms, please contact us at:{' '}
-                <Link href='mailto:terms@jobtracker.com'>terms@jobtracker.com</Link>.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-        </div>
-      </Container>
+      <title>{t('landing.termsScreen.seoTitle', `Terms of Service - ${themeConfig.templateName}`)}</title>
+      <meta
+        name='description'
+        content={t(
+          'landing.termsScreen.seoDescription',
+          `Terms of Service for ${themeConfig.templateName} Zero-Trust Identity Control Plane.`,
+        )}
+      />
+      <LegalDocumentLayout
+        title={t('landing.termsOfService', 'Terms of Service')}
+        lastUpdated={t('landing.legal.december2026', 'December 2026')}
+        introduction={t(
+          'landing.termsScreen.introduction',
+          `These Terms of Service govern your access to and use of the ${themeConfig.templateName} multi-tenant identity, AI agent governance, and physical access control plane.`,
+        )}
+        clauses={clauses}
+        contactEmail={SERAFORT_CONTACT_CHANNELS.legalEmail}
+        contactHeading={t(
+          'landing.termsScreen.contactHeading',
+          'Questions about Enterprise MSAs or these terms?',
+        )}
+      />
     </>
   )
 }
