@@ -1,7 +1,6 @@
 import React from 'react'
-import { Box } from '@mui/material'
-import { zIndexScale } from '@serafort/theme'
-import LayoutContent from '../components/horizontal/LayoutContent'
+import { Box, alpha } from '@mui/material'
+import { ErrorBoundary, zIndexScale } from '@serafort/theme'
 import AmbientBackdrop, { type AmbientBackdropIntensity } from '../components/AmbientBackdrop'
 import type { ChildrenType } from '@serafort/shared-types'
 
@@ -26,17 +25,26 @@ const PublicLayout: React.FC<
         margin: 0,
         padding: 0,
         position: 'relative',
+        bgcolor: 'background.default',
+        color: 'text.primary',
+        overflowX: 'clip',
+        backgroundImage: (theme) => {
+          const pAlpha = theme.palette.mode === 'dark' ? 0.14 : 0.08
+          const sAlpha = theme.palette.mode === 'dark' ? 0.1 : 0.06
+          return [
+            `radial-gradient(640px 360px at 78% 22%, ${alpha(theme.palette.primary.main, pAlpha)}, transparent 70%)`,
+            `radial-gradient(520px 320px at 22% 18%, ${alpha(theme.palette.secondary.main, sAlpha)}, transparent 70%)`,
+          ].join(', ')
+        },
       }}
     >
       {backdrop !== false && <AmbientBackdrop intensity={backdrop} />}
 
-      {/* Header Section */}
+      {/* Sticky Header Slot */}
       <Box
-        component='header'
         sx={{
-          // Token, not the bare `white` keyword — the public navbar still
-          // controls its own foreground; this is only the inherited default.
-          color: 'common.white',
+          position: 'sticky',
+          top: 0,
           width: '100%',
           zIndex: zIndexScale.layout.header,
         }}
@@ -44,20 +52,32 @@ const PublicLayout: React.FC<
         {header || null}
       </Box>
 
-      {/* Main Content Area */}
-      <Box component='main' sx={{ flex: '1 1 auto', position: 'relative', zIndex: 1 }}>
-        <LayoutContent>{children}</LayoutContent>
+      {/* Main Content Area (single <main> landmark) */}
+      <Box
+        component='main'
+        id='main-content'
+        tabIndex={-1}
+        sx={{
+          flex: '1 1 auto',
+          position: 'relative',
+          zIndex: 1,
+          outline: 'none',
+          width: '100%',
+          minWidth: 0,
+          maxWidth: 1280,
+          mx: 'auto',
+          px: { xs: 2, sm: 3 },
+          pb: { xs: 3, sm: 0 },
+          boxSizing: 'border-box',
+        }}
+      >
+        <ErrorBoundary>{children}</ErrorBoundary>
       </Box>
 
-      {/* Footer Section */}
+      {/* Footer Slot (Footer component renders the <footer> landmark) */}
       <Box
-        component='footer'
         sx={{
-          backgroundColor: 'background.paper',
-          color: 'text.primary',
           width: '100%',
-          borderTop: 1,
-          borderColor: 'divider',
           position: 'relative',
           zIndex: 1,
         }}

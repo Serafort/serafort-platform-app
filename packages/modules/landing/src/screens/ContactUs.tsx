@@ -1,281 +1,102 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { Box } from '@mui/material'
+import { themeConfig } from '@serafort/theme'
 import {
-  Container,
-  Typography,
-  TextField,
-  Button,
-  Box,
-  Card,
-  CardContent,
-  Link,
-  IconButton,
-  Alert,
-  CircularProgress,
-  Stack,
-  Paper,
-} from '@mui/material'
-import Grid from '@mui/material/Grid'
-import { themeConfig } from '@serafort/platform-core'
-import EmailOutlined from '@mui/icons-material/EmailOutlined'
-import PeopleOutline from '@mui/icons-material/PeopleOutline'
-import HelpOutline from '@mui/icons-material/HelpOutline'
-import LinkedIn from '@mui/icons-material/LinkedIn'
-import Twitter from '@mui/icons-material/Twitter'
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
-import SendIcon from '@mui/icons-material/Send'
-import { contactService } from '@serafort/auth-contracts'
+  CONTACT_TOPICS,
+  ContactChannelsSidebar,
+  ContactFormCard,
+  parseTopicParam,
+  type ContactTopicId,
+} from '../components/contact'
+import { LandingPageHeader, LandingSection } from '../components/shared'
 
 const ContactUs: React.FC = () => {
-  const [fullName, setFullName] = useState('')
-  const [email, setEmail] = useState('')
-  const [subject, setSubject] = useState('')
-  const [message, setMessage] = useState('')
+  const { t } = useTranslation()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const formHeadingRef = useRef<HTMLHeadingElement | null>(null)
 
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [isSuccess, setIsSuccess] = useState(false)
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError(null)
-
-    if (!fullName.trim() || !email.trim() || !subject.trim() || !message.trim()) {
-      setError('Please fill in all required fields.')
-      return
-    }
-
-    if (!email.includes('@') || !email.includes('.')) {
-      setError('Please enter a valid email address.')
-      return
-    }
-
-    setIsLoading(true)
-    try {
-      const response = await contactService.submitContactMessage({
-        fullName: fullName.trim(),
-        email: email.trim(),
-        subject: subject.trim(),
-        message: message.trim(),
-      })
-
-      if (response?.data?.success) {
-        setIsSuccess(true)
-      } else {
-        setError('Failed to submit message. Please try again.')
-      }
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'An error occurred while submitting.')
-    } finally {
-      setIsLoading(false)
-    }
+  const initialTopic = parseTopicParam(searchParams.get('topic'))
+  const getTopicDefaultSubject = (topicId: ContactTopicId) => {
+    const meta = CONTACT_TOPICS.find((item) => item.id === topicId) || CONTACT_TOPICS[0]
+    return t(meta.defaultSubjectKey, meta.defaultSubject)
   }
 
-  const handleReset = () => {
-    setFullName('')
-    setEmail('')
-    setSubject('')
-    setMessage('')
-    setIsSuccess(false)
-    setError(null)
+  const [activeTopic, setActiveTopic] = useState<ContactTopicId>(initialTopic)
+  const [subject, setSubject] = useState<string>(() => getTopicDefaultSubject(initialTopic))
+
+  const topicMeta = CONTACT_TOPICS.find((item) => item.id === activeTopic) || CONTACT_TOPICS[0]
+
+  const isDefaultSubject = (value: string) =>
+    CONTACT_TOPICS.some(
+      (item) => value === item.defaultSubject || value === t(item.defaultSubjectKey, item.defaultSubject),
+    )
+
+  useEffect(() => {
+    const paramTopic = parseTopicParam(searchParams.get('topic'))
+    if (paramTopic !== activeTopic) {
+      setActiveTopic(paramTopic)
+      const nextDefault = getTopicDefaultSubject(paramTopic)
+      setSubject((prev) => (!prev.trim() || isDefaultSubject(prev) ? nextDefault : prev))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, activeTopic])
+
+  const handleSelectTopic = (nextTopic: ContactTopicId, focusForm = false) => {
+    setActiveTopic(nextTopic)
+    setSearchParams({ topic: nextTopic }, { replace: true })
+    const nextDefault = getTopicDefaultSubject(nextTopic)
+    setSubject((prev) => (!prev.trim() || isDefaultSubject(prev) ? nextDefault : prev))
+    if (focusForm && formHeadingRef.current && typeof formHeadingRef.current.scrollIntoView === 'function') {
+      formHeadingRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
   }
 
   return (
     <>
-      <title>Contact Us - {themeConfig.templateName}</title>
+      <title>{t('landing.contactScreen.seoTitle', `Contact - ${themeConfig.templateName}`)}</title>
       <meta
         name='description'
-        content={`Contact us for support or inquiries at ${themeConfig.templateName}`}
+        content={t(
+          'landing.contactScreen.seoDescription',
+          `Contact ${themeConfig.templateName} sales, security, SOC 2 compliance, and solutions engineering teams.`,
+        )}
       />
 
-      <Container maxWidth='lg' sx={{ py: 8 }}>
-        <Box sx={{ textAlign: 'center', mb: 8 }}>
-          <Typography variant='h2' component='h1' fontWeight={700} gutterBottom>
-            Get in Touch
-          </Typography>
-          <Typography variant='h6' color='text.secondary' sx={{ maxWidth: 650, mx: 'auto' }}>
-            Have a question, custom enterprise inquiry, or need technical support? Fill out the form
-            below and our team will get back to you promptly.
-          </Typography>
+      <LandingPageHeader
+        badge={t('landing.contactScreen.badge', 'Contact & Enterprise Sales')}
+        tone='primary'
+        title={t('landing.contactScreen.title', 'Get in Touch')}
+        subtitle={t(
+          'landing.contactScreen.subtitle',
+          'Reach our solutions engineering, security compliance, or enterprise sales teams. Every inquiry is routed directly to the right specialist within one business day.',
+        )}
+      />
+
+      <LandingSection sx={{ pt: 1 }}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'repeat(12, minmax(0, 1fr))' },
+            gap: { xs: 3, md: 4 },
+            alignItems: 'start',
+          }}
+        >
+          <Box sx={{ gridColumn: { xs: 'span 1', lg: 'span 7' }, minWidth: 0 }}>
+            <ContactFormCard
+              activeTopic={activeTopic}
+              topicMeta={topicMeta}
+              subject={subject}
+              formHeadingRef={formHeadingRef}
+              onSelectTopic={(topic) => handleSelectTopic(topic)}
+              onSubjectChange={setSubject}
+            />
+          </Box>
+
+          <ContactChannelsSidebar onRequestSoc2={(topic) => handleSelectTopic(topic, true)} />
         </Box>
-
-        <Grid container spacing={8}>
-          {/* Left Side: Contact Form / Confirmation */}
-          <Grid size={{ xs: 12, md: 7 }}>
-            <Typography variant='h4' component='h2' fontWeight={600} gutterBottom>
-              Send us a Message
-            </Typography>
-
-            {isSuccess ? (
-              <Paper
-                elevation={0}
-                sx={{
-                  p: 4,
-                  borderRadius: 3,
-                  border: '1px solid',
-                  borderColor: 'success.light',
-                  bgcolor: 'action.hover',
-                  textAlign: 'center',
-                }}
-              >
-                <CheckCircleOutlineIcon color='success' sx={{ fontSize: 64, mb: 2 }} />
-                <Typography variant='h5' fontWeight={700} gutterBottom>
-                  Thank You for Reaching Out!
-                </Typography>
-                <Typography variant='body1' color='text.secondary' sx={{ mb: 3 }}>
-                  Your inquiry has been received. Our solutions engineering team will review your
-                  message and respond to <strong>{email}</strong> within 1 business day.
-                </Typography>
-                <Button variant='outlined' onClick={handleReset}>
-                  Send Another Message
-                </Button>
-              </Paper>
-            ) : (
-              <Box component='form' onSubmit={handleSubmit} noValidate>
-                {error && (
-                  <Alert severity='error' sx={{ mb: 3 }} onClose={() => setError(null)}>
-                    {error}
-                  </Alert>
-                )}
-
-                <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextField
-                      required
-                      fullWidth
-                      id='full-name'
-                      label='Full Name'
-                      name='fullName'
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder='e.g. Alex Morgan'
-                      disabled={isLoading}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextField
-                      required
-                      fullWidth
-                      id='email'
-                      label='Email Address'
-                      name='email'
-                      type='email'
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder='e.g. alex@company.com'
-                      disabled={isLoading}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12 }}>
-                    <TextField
-                      required
-                      fullWidth
-                      id='subject'
-                      label='Subject'
-                      name='subject'
-                      value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
-                      placeholder='e.g. Enterprise SSO Inquiry / Dedicated Instance'
-                      disabled={isLoading}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12 }}>
-                    <TextField
-                      required
-                      fullWidth
-                      id='message'
-                      label='Message'
-                      name='message'
-                      multiline
-                      rows={6}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder='Tell us about your team and requirements...'
-                      disabled={isLoading}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12 }}>
-                    <Button
-                      type='submit'
-                      variant='contained'
-                      color='primary'
-                      size='large'
-                      startIcon={
-                        isLoading ? <CircularProgress size={20} color='inherit' /> : <SendIcon />
-                      }
-                      disabled={isLoading}
-                      sx={{ py: 1.5, px: 4, borderRadius: 2 }}
-                    >
-                      {isLoading ? 'Sending Inquiry...' : 'Send Message'}
-                    </Button>
-                  </Grid>
-                </Grid>
-              </Box>
-            )}
-          </Grid>
-
-          {/* Right Side: Other Ways to Reach Us */}
-          <Grid size={{ xs: 12, md: 5 }}>
-            <Typography variant='h4' component='h2' fontWeight={600} gutterBottom>
-              Other Ways to Reach Us
-            </Typography>
-            <Stack spacing={3}>
-              <Card variant='outlined' sx={{ borderRadius: 2 }}>
-                <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <EmailOutlined color='primary' sx={{ fontSize: 40 }} />
-                  <Box>
-                    <Typography variant='h6' fontWeight={600}>
-                      Support & Enterprise Sales
-                    </Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      For technical support and inquiries.
-                    </Typography>
-                    <Link href='mailto:support@mascayiti.com' color='primary' fontWeight={500}>
-                      support@mascayiti.com
-                    </Link>
-                  </Box>
-                </CardContent>
-              </Card>
-
-              <Card variant='outlined' sx={{ borderRadius: 2 }}>
-                <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <PeopleOutline color='primary' sx={{ fontSize: 40 }} />
-                  <Box>
-                    <Typography variant='h6' fontWeight={600}>
-                      Community & Socials
-                    </Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      Follow our engineering updates.
-                    </Typography>
-                    <Box sx={{ mt: 0.5 }}>
-                      <IconButton color='primary' size='small' aria-label="LinkedIn">
-                        <LinkedIn />
-                      </IconButton>
-                      <IconButton color='primary' size='small' aria-label="Twitter">
-                        <Twitter />
-                      </IconButton>
-                    </Box>
-                  </Box>
-                </CardContent>
-              </Card>
-
-              <Card variant='outlined' sx={{ borderRadius: 2 }}>
-                <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <HelpOutline color='primary' sx={{ fontSize: 40 }} />
-                  <Box>
-                    <Typography variant='h6' fontWeight={600}>
-                      Developer Documentation
-                    </Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      SDK references, API endpoints, and guides.
-                    </Typography>
-                    Browse API Reference & Guides
-                  </Box>
-                </CardContent>
-              </Card>
-            </Stack>
-          </Grid>
-        </Grid>
-      </Container>
+      </LandingSection>
     </>
   )
 }

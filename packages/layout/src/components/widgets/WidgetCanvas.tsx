@@ -34,7 +34,8 @@ const EmptySlotDroppableInner: React.FC<{
   layoutId: string;
   sizeConfig?: SlotSizeConfig;
   effectiveMode: DashboardMode;
-}> = ({ slotId, layoutId, sizeConfig, effectiveMode }) => {
+  maxCols: number;
+}> = ({ slotId, layoutId, sizeConfig, effectiveMode, maxCols }) => {
   const { t } = useTranslation();
   const removePanel = useAppStore((state) => state.removePanel);
   const transferWidget = useAppStore((state) => state.transferWidget);
@@ -100,6 +101,9 @@ const EmptySlotDroppableInner: React.FC<{
     });
   }
 
+  const resolvedMinHeight =
+    typeof sizeConfig?.height === "number" ? sizeConfig.height : 280;
+
   return (
     <Grid
       ref={setNodeRef}
@@ -107,9 +111,10 @@ const EmptySlotDroppableInner: React.FC<{
       onDragLeave={handleNativeDragLeave}
       onDrop={handleNativeDrop}
       sx={{
-        gridColumn: `span ${Math.min(12, sizeConfig?.span || 4)}`,
+        gridColumn: `span ${Math.min(maxCols, sizeConfig?.span || 4)}`,
+        minWidth: 0,
         height: "100%",
-        minHeight: sizeConfig?.height || 280,
+        minHeight: resolvedMinHeight,
         transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
       }}
     >
@@ -117,7 +122,7 @@ const EmptySlotDroppableInner: React.FC<{
         sx={{
           position: "relative",
           height: "100%",
-          minHeight: sizeConfig?.height || 280,
+          minHeight: resolvedMinHeight,
           border: (theme) =>
             `2px dashed ${isHighlighted ? theme.palette.primary.main : theme.palette.divider}`,
           bgcolor: isHighlighted ? "action.hover" : "transparent",
@@ -185,11 +190,13 @@ export const WidgetCanvas: React.FC<WidgetCanvasProps> = ({
 
   // Derive grid columns from measured canvas width, not viewport width.
   // This makes nested canvases (e.g. inside a drawer) self-adapting.
-  const gridCols = useMemo(() => {
-    if (containerSize === "xs") return "repeat(4, 1fr)";
-    if (containerSize === "sm") return "repeat(6, 1fr)";
-    return "repeat(12, 1fr)";
+  const maxCols = useMemo(() => {
+    if (containerSize === "xs") return 4;
+    if (containerSize === "sm") return 6;
+    return 12;
   }, [containerSize]);
+
+  const gridCols = useMemo(() => `repeat(${maxCols}, minmax(0, 1fr))`, [maxCols]);
 
   const defaultLayoutRef = useRef(defaultLayout);
   defaultLayoutRef.current = defaultLayout;
@@ -226,12 +233,15 @@ export const WidgetCanvas: React.FC<WidgetCanvasProps> = ({
           ref={containerRef}
           sx={{
             width: "100%",
+            minWidth: 0,
             display: "grid",
             gridTemplateColumns: gridCols,
-            gap: 2,
+            gap: { xs: 1.5, sm: 2 },
             gridAutoFlow: "dense",
             alignItems: "stretch",
-            p: 0.5,
+            px: { xs: 0, sm: 0.5 },
+            py: 0.5,
+            boxSizing: "border-box",
           }}
         >
           {uniqueSlots.map((slotId: string) => {
@@ -260,21 +270,33 @@ export const WidgetCanvas: React.FC<WidgetCanvasProps> = ({
                   layoutId={effectiveLayoutId}
                   sizeConfig={sizeConfig}
                   effectiveMode={effectiveMode}
+                  maxCols={maxCols}
                 />
               );
             }
 
-            const span = Math.min(12, sizeConfig?.span || 4);
+            const span = Math.min(maxCols, sizeConfig?.span || 4);
+            const isAutoHeight = sizeConfig?.height === "auto";
+            const fixedHeight =
+              typeof sizeConfig?.height === "number" ? sizeConfig.height : 280;
 
             return (
               <Box
                 key={slotId}
                 sx={{
                   gridColumn: `span ${span}`,
-                  height: "100%",
-                  minHeight: sizeConfig?.height || 280,
-                  maxHeight: sizeConfig?.height || 280,
-                  overflow: "hidden",
+                  minWidth: 0,
+                  height: isAutoHeight ? "auto" : "100%",
+                  ...(isAutoHeight
+                    ? {
+                        maxHeight: "none",
+                        overflow: "visible",
+                      }
+                    : {
+                        minHeight: fixedHeight,
+                        maxHeight: fixedHeight,
+                        overflow: "hidden",
+                      }),
                   transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
                   borderRadius: 2.5,
                 }}
@@ -294,7 +316,7 @@ export const WidgetCanvas: React.FC<WidgetCanvasProps> = ({
           {effectiveMode === "custom" && (
             <Box
               sx={{
-                gridColumn: "span 12",
+                gridColumn: `span ${maxCols}`,
                 transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
               }}
             >

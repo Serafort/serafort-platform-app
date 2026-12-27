@@ -31,7 +31,13 @@
     "components": "عناصر",
     "createDeal": "إنشاء صفقة",
     "crm": "إدارة علاقات العملاء",
+    "dashboard": "لوحة التحكم",
     "dashboards": "لوحات القيادة",
+    "getStarted": "ابدأ الآن",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "primary": "رئيسي",
+    "signIn": "تسجيل الدخول",
     "developer": "Developer",
     "dialogExamples": "أمثلة الحوار",
     "directorySync": "Directory Sync",
@@ -152,11 +158,37 @@
     "fr": "Français",
     "ar": "العربية"
   },
+  "search": {
+    "aria_label": "البحث في الوثائق والأوامر",
+    "short_placeholder": "بحث...",
+    "input_placeholder": "ابحث عن الصفحات والأوامر...",
+    "dialog_title": "بحث الأوامر",
+    "no_results": "لم يتم العثور على نتائج مطابقة."
+  },
   "footer": {
     "madeWith": "تم التطوير بـ",
     "by": "بواسطة",
     "license": "الترخيص",
     "documentation": "الوثائق",
-    "support": "الدعم الفني"
+    "support": "الدعم الفني",
+    "tagline": "مستوى تحكم الهوية وانعدام الثقة للبشر ووكلاء الذكاء الاصطناعي والوصول الفيزيائي.",
+    "copyright": "© {{year}} {{name}} Inc. جميع الحقوق محفوظة.",
+    "columns": {
+      "product": "المنتج",
+      "company": "الشركة",
+      "legal": "قانوني"
+    },
+    "links": {
+      "postgresRls": "PostgreSQL RLS",
+      "mcpAgentGates": "بوابات وكلاء MCP",
+      "passkeysSso": "مفاتيح المرور وSSO",
+      "pricing": "الأسعار",
+      "about": "عن Serafort",
+      "contactSales": "تواصل مع المبيعات",
+      "trustSecurity": "الثقة والأمان",
+      "systemStatus": "حالة النظام",
+      "dpa": "ملحق معالجة البيانات",
+      "soc2": "تقرير SOC 2"
+    }
   }
 }

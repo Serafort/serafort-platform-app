@@ -4,35 +4,34 @@ import Grid from '@mui/material/Grid'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AppPaths } from '@serafort/shared-types'
-import SearchIcon from '@mui/icons-material/Search'
-import BarChartIcon from '@mui/icons-material/BarChart'
-import TrendingUpIcon from '@mui/icons-material/TrendingUp'
+import { brandTypography } from '@serafort/theme'
+import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined'
+import KeyOutlinedIcon from '@mui/icons-material/KeyOutlined'
 import SpeedIcon from '@mui/icons-material/Speed'
 import SecurityIcon from '@mui/icons-material/Security'
+import { DirectionalArrowIcon } from '../components/shared'
 
 export const aboutSectionContent = {
-  title: 'Transform Your Job Search Experience',
-  description: `Harness the power of intelligent automation and data-driven insights. 
-  Our cutting-edge platform empowers job seekers, recruiters, and market analysts 
-  with real-time data aggregation, advanced analytics, and comprehensive market intelligence 
-  to make smarter career decisions.`,
+  title: 'Zero-Trust Identity Engineered for Modern Infrastructure',
+  description:
+    'Unify human authentication, autonomous AI agent governance, and physical NFC access inside a single cryptographic control plane backed by kernel-level PostgreSQL Row-Level Security.',
 }
 
 export const benefitsList = [
   {
-    icon: <TrendingUpIcon />,
-    title: 'Real-Time Updates',
-    description: 'Stay ahead with instant job posting notifications',
+    icon: <ShieldOutlinedIcon />,
+    title: 'Kernel-Level Isolation',
+    description: 'Verified tenant and agent claims enforced directly in PostgreSQL RLS policies.',
   },
   {
     icon: <SpeedIcon />,
-    title: 'Lightning Fast',
-    description: 'Optimized performance for seamless experience',
+    title: 'Sub-Millisecond Policy Graph',
+    description: 'Hardware-backed authorization decisions evaluated in under 1ms at the edge.',
   },
   {
     icon: <SecurityIcon />,
-    title: 'Secure & Private',
-    description: 'Your data is protected with enterprise-grade security',
+    title: 'Tamper-Evident Audit Anchors',
+    description: 'Cryptographic Merkle roots sealed every 60 seconds for SOC 2 and HIPAA compliance.',
   },
 ]
 
@@ -45,31 +44,33 @@ export const AboutWidget: React.FC = () => {
     <Paper
       elevation={0}
       sx={{
-        p: 5,
+        p: { xs: 3, md: 5 },
         bgcolor: 'background.paper',
         height: '100%',
-        border: '1px solid rgba(255, 255, 255, 0.05)',
+        borderRadius: '16px',
+        border: 1,
+        borderColor: 'divider',
       }}
     >
       <Chip
-        label='ABOUT THE PLATFORM'
+        label={t('landing.aboutWidget.eyebrow', 'ABOUT THE PLATFORM')}
         size='small'
         sx={{
           mb: 3,
-          bgcolor: alpha(theme.palette.primary.main, 0.1),
+          bgcolor: alpha(theme.palette.primary.main, 0.12),
           color: 'primary.main',
           fontWeight: 600,
         }}
       />
-      <Typography variant='h4' gutterBottom sx={{ fontWeight: 700, mb: 3 }}>
-        {aboutSectionContent.title}
-      </Typography>
       <Typography
-        variant='body1'
-        paragraph
-        sx={{ lineHeight: 1.9, color: 'text.secondary', mb: 4 }}
+        variant='h4'
+        gutterBottom
+        sx={{ fontFamily: brandTypography.display.stack, fontWeight: 700, mb: 2 }}
       >
-        {aboutSectionContent.description}
+        {t('landing.aboutWidget.title', aboutSectionContent.title)}
+      </Typography>
+      <Typography variant='body1' sx={{ lineHeight: 1.75, color: 'text.secondary', mb: 4 }}>
+        {t('landing.aboutWidget.description', aboutSectionContent.description)}
       </Typography>
 
       {/* Benefits List */}
@@ -84,8 +85,8 @@ export const AboutWidget: React.FC = () => {
                   justifyContent: 'center',
                   width: 40,
                   height: 40,
-                  borderRadius: 2,
-                  bgcolor: alpha(theme.palette.primary.main, 0.1),
+                  borderRadius: '10px',
+                  bgcolor: alpha(theme.palette.primary.main, 0.12),
                   color: 'primary.main',
                   flexShrink: 0,
                 }}
@@ -93,11 +94,11 @@ export const AboutWidget: React.FC = () => {
                 {benefit.icon}
               </Box>
               <Box>
-                <Typography variant='subtitle1' sx={{ fontWeight: 600, mb: 0.5 }}>
-                  {benefit.title}
+                <Typography variant='subtitle1' sx={{ fontWeight: 600, mb: 0.25 }}>
+                  {t(`landing.aboutWidget.benefits.${index}.title`, benefit.title)}
                 </Typography>
                 <Typography variant='body2' color='text.secondary'>
-                  {benefit.description}
+                  {t(`landing.aboutWidget.benefits.${index}.description`, benefit.description)}
                 </Typography>
               </Box>
             </Box>
@@ -109,22 +110,26 @@ export const AboutWidget: React.FC = () => {
         <Button
           variant='contained'
           size='large'
-          startIcon={<SearchIcon />}
+          endIcon={<DirectionalArrowIcon />}
           onClick={() => navigate(AppPaths.auth.signup)}
+          sx={{ minHeight: 44, borderRadius: '10px', textTransform: 'none', fontWeight: 600 }}
         >
-          {t('landing.aboutWidget.primary_cta', 'Get started')}
+          {t('landing.aboutWidget.primary_cta', 'Start Free')}
         </Button>
         <Button
           variant='outlined'
           size='large'
-          startIcon={<BarChartIcon />}
+          startIcon={<KeyOutlinedIcon />}
           onClick={() => navigate(AppPaths.landing.features)}
           sx={{
-            borderColor: alpha(theme.palette.primary.main, 0.5),
-            color: 'primary.main',
+            minHeight: 44,
+            borderRadius: '10px',
+            borderColor: 'divider',
+            color: 'text.primary',
+            textTransform: 'none',
             '&:hover': {
               borderColor: 'primary.main',
-              bgcolor: alpha(theme.palette.primary.main, 0.05),
+              bgcolor: alpha(theme.palette.primary.main, 0.08),
             },
           }}
         >

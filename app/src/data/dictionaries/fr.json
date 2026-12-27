@@ -31,7 +31,13 @@
     "components": "Composants",
     "createDeal": "Créer un accord",
     "crm": "GRC",
+    "dashboard": "Tableau de bord",
     "dashboards": "Tableaux de bord",
+    "getStarted": "Démarrer",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "primary": "Principal",
+    "signIn": "Connexion",
     "developer": "Developer",
     "dialogExamples": "Exemples de dialogue",
     "directorySync": "Directory Sync",
@@ -152,11 +158,37 @@
     "fr": "Français",
     "ar": "العربية"
   },
+  "search": {
+    "aria_label": "Rechercher dans la documentation et les commandes",
+    "short_placeholder": "Rechercher...",
+    "input_placeholder": "Rechercher des pages et des commandes...",
+    "dialog_title": "Recherche rapide",
+    "no_results": "Aucun résultat correspondant."
+  },
   "footer": {
     "madeWith": "Développé avec",
     "by": "par",
     "license": "Licence",
     "documentation": "Documentation",
-    "support": "Support"
+    "support": "Support",
+    "tagline": "Plan de contrôle d'identité et Zero-Trust pour humains, agents IA et accès physiques.",
+    "copyright": "© {{year}} {{name}} Inc. Tous droits réservés.",
+    "columns": {
+      "product": "Produit",
+      "company": "Entreprise",
+      "legal": "Mentions légales"
+    },
+    "links": {
+      "postgresRls": "PostgreSQL RLS",
+      "mcpAgentGates": "Portes d'agents MCP",
+      "passkeysSso": "Passkeys et SSO",
+      "pricing": "Tarifs",
+      "about": "À propos de Serafort",
+      "contactSales": "Contacter les ventes",
+      "trustSecurity": "Confiance et sécurité",
+      "systemStatus": "État du système",
+      "dpa": "Avenant de traitement des données",
+      "soc2": "Rapport SOC 2"
+    }
   }
 }

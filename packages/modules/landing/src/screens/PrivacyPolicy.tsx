@@ -1,209 +1,120 @@
-import {
-  Container,
-  Typography,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Box,
-  Link,
-} from '@mui/material'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { themeConfig } from '@serafort/platform-core'
+import React from 'react'
+import { useTranslation } from 'react-i18next'
+import { themeConfig } from '@serafort/theme'
+import { SERAFORT_CONTACT_CHANNELS } from '../data/landingCatalog'
+import { LegalDocumentLayout, type LegalClause } from '../components/shared'
 
-const PrivacyPolicy = () => {
+const PrivacyPolicy: React.FC = () => {
+  const { t } = useTranslation()
+
+  const clauses: LegalClause[] = [
+    {
+      title: t('landing.privacyScreen.c1.title', '1. Information We Collect'),
+      paragraphs: [
+        t(
+          'landing.privacyScreen.c1.p0',
+          'Serafort processes only the minimum identity and telemetry data required to enforce zero-trust authentication, authorization, and physical access policies.',
+        ),
+      ],
+      bullets: [
+        {
+          label: t('landing.privacyScreen.c1.b0.label', 'Account & Organization Metadata'),
+          text: t(
+            'landing.privacyScreen.c1.b0.text',
+            'Name, work email address, organization slug, and role assignments provided during workspace setup or SCIM 2.0 provisioning.',
+          ),
+        },
+        {
+          label: t('landing.privacyScreen.c1.b1.label', 'Cryptographic Credential Material'),
+          text: t(
+            'landing.privacyScreen.c1.b1.text',
+            'FIDO2 / WebAuthn public keys, authenticator attestation metadata, and Edge NFC DESFire EV3 badge identifiers. Private keys never leave your hardware device.',
+          ),
+        },
+        {
+          label: t('landing.privacyScreen.c1.b2.label', 'Audit & Telemetry Events'),
+          text: t(
+            'landing.privacyScreen.c1.b2.text',
+            'Timestamped authentication attempts, MCP agent approval gate decisions, IP addresses, and PostgreSQL RLS claim binding events used to maintain tamper-evident audit chains.',
+          ),
+        },
+      ],
+    },
+    {
+      title: t('landing.privacyScreen.c2.title', '2. Kernel-Level Tenant Isolation'),
+      paragraphs: [
+        t(
+          'landing.privacyScreen.c2.p0',
+          'All tenant data stored inside Serafort is isolated using kernel-level PostgreSQL Row-Level Security (RLS). Every database session binds verified organization claims prior to query execution, preventing cross-tenant disclosure even in the event of an application fault.',
+        ),
+      ],
+    },
+    {
+      title: t('landing.privacyScreen.c3.title', '3. How We Use Information'),
+      paragraphs: [
+        t(
+          'landing.privacyScreen.c3.p0',
+          'We use collected data strictly to operate the Serafort control plane, verify human and AI agent identity assertions, generate compliance audit proofs, and notify workspace administrators of security-relevant events.',
+        ),
+        t(
+          'landing.privacyScreen.c3.p1',
+          'Serafort does not sell personal data or share tenant audit logs with third-party advertisers.',
+        ),
+      ],
+    },
+    {
+      title: t('landing.privacyScreen.c4.title', '4. Audit Anchoring & Retention'),
+      paragraphs: [
+        t(
+          'landing.privacyScreen.c4.p0',
+          'Audit retention matches your subscribed tier: 7 days on Developer, 90 days on Growth, and up to 7 years with signed exports on Enterprise. Merkle roots anchored externally contain only cryptographic hashes—never raw user PII.',
+        ),
+      ],
+    },
+    {
+      title: t('landing.privacyScreen.c5.title', '5. Your Privacy Rights (GDPR & CCPA)'),
+      paragraphs: [
+        t(
+          'landing.privacyScreen.c5.p0',
+          'Authorized users and workspace administrators may request access, correction, export, or deletion of personal data from account privacy controls or by contacting our privacy team.',
+        ),
+      ],
+    },
+    {
+      title: t('landing.privacyScreen.c6.title', '6. Policy Updates'),
+      paragraphs: [
+        t(
+          'landing.privacyScreen.c6.p0',
+          'We review this Privacy Policy periodically as platform capabilities evolve. Material updates will be communicated to workspace administrators and reflected by the Last Updated date above.',
+        ),
+      ],
+    },
+  ]
+
   return (
     <>
-      <title>Privacy Policy - {themeConfig.templateName}</title>
-      <meta name='description' content={`Privacy Policy for ${themeConfig.templateName}`} />
-
-      <Container maxWidth='md' sx={{ py: 8 }}>
-        <Typography variant='h2' component='h1' gutterBottom>
-          Privacy Policy
-        </Typography>
-        <Typography variant='body2' color='text.secondary' gutterBottom>
-          Last Updated: October 26, 2023
-        </Typography>
-
-        <Box sx={{ my: 4 }}>
-          <Typography variant='h5' component='h2' gutterBottom>
-            Introduction
-          </Typography>
-          <Typography variant='body1' color='text.secondary'>
-            Welcome to the Job Application Tracker. We are committed to protecting your privacy and
-            handling your data in an open and transparent manner. This privacy policy sets out how
-            we collect, use, and safeguard your information when you use our web application.
-          </Typography>
-        </Box>
-
-        <div>
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>1. Information We Collect</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary' gutterBottom>
-                We collect information to provide and improve our service. The types of information
-                we collect include:
-              </Typography>
-              <ul>
-                <li>
-                  <Typography variant='body1' color='text.secondary'>
-                    <strong>Personal Identification Information:</strong> Name, email address, and
-                    contact details that you provide upon registration.
-                  </Typography>
-                </li>
-                <li>
-                  <Typography variant='body1' color='text.secondary'>
-                    <strong>Professional Information:</strong> Resumes, cover letters, work history,
-                    skills, and other career-related documents you upload.
-                  </Typography>
-                </li>
-                <li>
-                  <Typography variant='body1' color='text.secondary'>
-                    <strong>Usage Data:</strong> We automatically collect information on how the
-                    service is accessed and used. This may include your computer's IP address,
-                    browser type, pages visited, and timestamps.
-                  </Typography>
-                </li>
-              </ul>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>2. How We Use Your Information</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary' gutterBottom>
-                Your information is used for the following purposes:
-              </Typography>
-              <ul>
-                <li>
-                  <Typography variant='body1' color='text.secondary'>
-                    To provide the core functionality of our service, including automating job
-                    applications and tracking their status.
-                  </Typography>
-                </li>
-                <li>
-                  <Typography variant='body1' color='text.secondary'>
-                    To personalize your experience and tailor content.
-                  </Typography>
-                </li>
-                <li>
-                  <Typography variant='body1' color='text.secondary'>
-                    To communicate with you about your account or our services.
-                  </Typography>
-                </li>
-                <li>
-                  <Typography variant='body1' color='text.secondary'>
-                    To analyze usage patterns to monitor and improve our application.
-                  </Typography>
-                </li>
-              </ul>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>3. Data Sharing and Disclosure</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary' gutterBottom>
-                We do not sell your personal data. We may share your information under the following
-                circumstances:
-              </Typography>
-              <ul>
-                <li>
-                  <Typography variant='body1' color='text.secondary'>
-                    <strong>With Prospective Employers:</strong> Your professional information is
-                    shared when we submit an application on your behalf.
-                  </Typography>
-                </li>
-                <li>
-                  <Typography variant='body1' color='text.secondary'>
-                    <strong>With Third-Party Service Providers:</strong> We may employ third-party
-                    companies to facilitate our service, who are obligated not to disclose or use
-                    your information for any other purpose.
-                  </Typography>
-                </li>
-                <li>
-                  <Typography variant='body1' color='text.secondary'>
-                    <strong>For Legal Requirements:</strong> We may disclose your information if
-                    required to do so by law or in response to valid requests by public authorities.
-                  </Typography>
-                </li>
-              </ul>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>4. Data Security</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                The security of your data is important to us. We use commercially acceptable means
-                to protect your Personal Information, including encryption and secure server
-                infrastructure. However, remember that no method of transmission over the Internet
-                is 100% secure.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>5. Your Rights</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                You have the right to access, update, or delete the information we have on you. You
-                can do this at any time through your account settings or by contacting our support
-                team.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>6. Cookie Policy</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                We use cookies and similar tracking technologies to track activity on our service
-                and hold certain information. Cookies are files with a small amount of data. You can
-                instruct your browser to refuse all cookies or to indicate when a cookie is being
-                sent.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>7. Changes to This Policy</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                We may update our Privacy Policy from time to time. We will notify you of any
-                changes by posting the new Privacy Policy on this page and updating the "Last
-                Updated" date. You are advised to review this Privacy Policy periodically for any
-                changes.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-
-          <Accordion>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant='h6'>8. Contact Information</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant='body1' color='text.secondary'>
-                If you have any questions about this Privacy Policy, please contact us at:{' '}
-                <Link href='mailto:privacy@jobtracker.com'>privacy@jobtracker.com</Link>.
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-        </div>
-      </Container>
+      <title>{t('landing.privacyScreen.seoTitle', `Privacy Policy - ${themeConfig.templateName}`)}</title>
+      <meta
+        name='description'
+        content={t(
+          'landing.privacyScreen.seoDescription',
+          `Privacy Policy for ${themeConfig.templateName} Zero-Trust Identity Control Plane.`,
+        )}
+      />
+      <LegalDocumentLayout
+        title={t('landing.privacyPolicy', 'Privacy Policy')}
+        lastUpdated={t('landing.legal.december2026', 'December 2026')}
+        introduction={t(
+          'landing.privacyScreen.introduction',
+          `This Privacy Policy explains how ${themeConfig.templateName} Inc. collects, protects, isolates, and retains information across our human identity, AI agent MCP governance, and Edge NFC physical access control plane.`,
+        )}
+        clauses={clauses}
+        contactEmail={SERAFORT_CONTACT_CHANNELS.privacyEmail}
+        contactHeading={t(
+          'landing.privacyScreen.contactHeading',
+          'Questions about data protection or GDPR/CCPA requests?',
+        )}
+      />
     </>
   )
 }

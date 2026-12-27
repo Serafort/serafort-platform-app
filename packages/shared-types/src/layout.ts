@@ -83,7 +83,7 @@ export type SlotId = string;
 export type WidgetId = string;
 
 export type WidgetSpan = 4 | 8 | 12;
-export type WidgetHeight = 200 | 280 | 340 | 400;
+export type WidgetHeight = 200 | 280 | 340 | 400 | "auto";
 
 export interface SlotSizeConfig {
   span: WidgetSpan;
