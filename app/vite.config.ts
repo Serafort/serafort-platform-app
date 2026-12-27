@@ -42,8 +42,62 @@ const authShimPath = path.resolve(workspaceRoot, 'packages/platform-core/src/stu
 
 if (!authExists) {
   console.info(
-    `[vite.config] @cap/module-auth not found at ${authModulePath}. Using shim fallback.`,
+    `[vite.config] @serafort/module-auth not found at ${authModulePath}. Using shim fallback.`,
   )
+}
+
+// Fail the build immediately if manualChunks or Rollup introduces any static
+// import cycle between emitted chunks (which causes TDZ ReferenceErrors at boot).
+function enforceAcyclicChunks(): Plugin {
+  return {
+    name: 'enforce-acyclic-chunks',
+    generateBundle(_options, bundle) {
+      const graph = new Map<string, string[]>()
+      for (const [fileName, output] of Object.entries(bundle)) {
+        if (output.type === 'chunk') {
+          graph.set(fileName, [...new Set(output.imports)])
+        }
+      }
+
+      const WHITE = 0
+      const GRAY = 1
+      const BLACK = 2
+      const color = new Map<string, number>()
+      const stack: string[] = []
+      const cycles = new Set<string>()
+
+      const dfs = (node: string) => {
+        color.set(node, GRAY)
+        stack.push(node)
+
+        for (const dep of graph.get(node) ?? []) {
+          if (!graph.has(dep)) continue
+          const depColor = color.get(dep) ?? WHITE
+          if (depColor === GRAY) {
+            const start = stack.indexOf(dep)
+            cycles.add([...stack.slice(start), dep].join(' -> '))
+          } else if (depColor === WHITE) {
+            dfs(dep)
+          }
+        }
+
+        stack.pop()
+        color.set(node, BLACK)
+      }
+
+      for (const fileName of graph.keys()) {
+        if ((color.get(fileName) ?? WHITE) === WHITE) {
+          dfs(fileName)
+        }
+      }
+
+      if (cycles.size > 0) {
+        this.error(
+          `Circular static chunk dependency detected:\n${[...cycles].map((c) => `  - ${c}`).join('\n')}`,
+        )
+      }
+    },
+  }
 }
 
 // https://vite.dev/config/
@@ -51,6 +105,7 @@ export default defineConfig({
   envDir: workspaceRoot,
   plugins: [
     react(),
+    enforceAcyclicChunks(),
     ...(process.env.HTTPS === 'true'
       ? [
           mkcert({
@@ -70,7 +125,7 @@ export default defineConfig({
               enabled: true,
             },
             // Serafort brand kit (serafort_brand/brand-kit/web/site.webmanifest).
-            // Keep name/colours in sync with app/index.html and @cap/theme.
+            // Keep name/colours in sync with app/index.html and @serafort/theme.
             manifest: {
               name: 'Serafort',
               short_name: 'Serafort',
@@ -113,13 +168,13 @@ export default defineConfig({
     alias: [
       // ── Auth Module Catch-all ──
       {
-        find: '@cap/module-auth',
+        find: '@serafort/module-auth',
         replacement: authExists
           ? path.resolve(workspaceRoot, 'packages/modules/auth/src')
           : authShimPath,
       },
       {
-        find: /^@cap\/module-auth\/(.*)$/,
+        find: /^@serafort\/module-auth\/(.*)$/,
         replacement: authExists
           ? path.resolve(workspaceRoot, 'packages/modules/auth/src/$1')
           : authShimPath,
@@ -181,40 +236,40 @@ export default defineConfig({
       },
 
       // ── Workspace source package aliases ─────────────────────────────────────
-      { find: '@cap/layout', replacement: path.resolve(workspaceRoot, 'packages/layout/src') },
+      { find: '@serafort/layout', replacement: path.resolve(workspaceRoot, 'packages/layout/src') },
       {
-        find: '@cap/authorization',
+        find: '@serafort/authorization',
         replacement: path.resolve(workspaceRoot, 'packages/authorization/src'),
       },
-      { find: '@cap/theme', replacement: path.resolve(workspaceRoot, 'packages/theme/src') },
+      { find: '@serafort/theme', replacement: path.resolve(workspaceRoot, 'packages/theme/src') },
       {
-        find: '@cap/api-contracts',
+        find: '@serafort/api-contracts',
         replacement: path.resolve(workspaceRoot, 'packages/api-contracts/src'),
       },
       {
-        find: '@cap/auth-contracts',
+        find: '@serafort/auth-contracts',
         replacement: path.resolve(workspaceRoot, 'packages/auth-contracts/src'),
       },
       {
-        find: '@cap/shared-types',
+        find: '@serafort/shared-types',
         replacement: path.resolve(workspaceRoot, 'packages/shared-types/src'),
       },
       {
-        find: '@cap/platform-core',
+        find: '@serafort/platform-core',
         replacement: path.resolve(workspaceRoot, 'packages/platform-core/src'),
       },
       {
-        find: '@cap/platform-store',
+        find: '@serafort/platform-store',
         replacement: path.resolve(workspaceRoot, 'packages/platform-store/src'),
       },
 
       // ── Feature Modules (Dynamic for existing modules) ──────────────────────
       {
-        find: '@cap/module-landing',
+        find: '@serafort/module-landing',
         replacement: path.resolve(workspaceRoot, 'packages/modules/landing/src'),
       },
       {
-        find: /^@cap\/module-([a-z0-9-]+)$/,
+        find: /^@serafort\/module-([a-z0-9-]+)$/,
         replacement: path.resolve(workspaceRoot, 'packages/modules/$1/src'),
       },
 
@@ -237,8 +292,8 @@ export default defineConfig({
       '@emotion/react',
       '@emotion/styled',
       'zustand',
-      '@cap/platform-core',
-      '@cap/platform-store',
+      '@serafort/platform-core',
+      '@serafort/platform-store',
     ],
   },
   optimizeDeps: {
@@ -251,25 +306,26 @@ export default defineConfig({
     ],
     // Exclude workspace source packages — they are TypeScript source-linked
     exclude: [
-      '@cap/layout',
-      '@cap/authorization',
-      '@cap/theme',
-      '@cap/api-contracts',
-      '@cap/auth-contracts',
-      '@cap/shared-types',
-      '@cap/platform-core',
-      '@cap/platform-store',
-      '@cap/module-auth',
-      '@cap/module-admin',
-      '@cap/module-landing',
-      '@cap/module-widget-studio',
-      '@cap/module-user',
-      '@cap/module-kyc',
-      '@cap/module-digital-id',
-      '@cap/module-civil-registry',
-      '@cap/module-monitoring-alerts',
-      '@cap/module-blockchain-idaas',
-      '@cap/module-mfa',
+      '@serafort/layout',
+      '@serafort/authorization',
+      '@serafort/theme',
+      '@serafort/api-contracts',
+      '@serafort/auth-contracts',
+      '@serafort/shared-types',
+      '@serafort/platform-core',
+      '@serafort/platform-store',
+      '@serafort/module-auth',
+      '@serafort/module-admin',
+      '@serafort/module-landing',
+      '@serafort/module-widget-studio',
+      '@serafort/module-sandbox',
+      '@serafort/module-user',
+      '@serafort/module-kyc',
+      '@serafort/module-digital-id',
+      '@serafort/module-civil-registry',
+      '@serafort/module-monitoring-alerts',
+      '@serafort/module-blockchain-idaas',
+      '@serafort/module-mfa',
     ],
   },
   preview: {
@@ -315,46 +371,87 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: (id) => {
+        manualChunks: (id, { getModuleInfo }) => {
+          const normalizedId = id.replace(/\\/g, '/')
+
+          // Keep Vite's preload helper in a zero-dependency leaf chunk so vendor
+          // chunks never pull it from a feature chunk (e.g. module-theme).
+          if (normalizedId.includes('vite/preload-helper')) return 'vendor-preload'
+
           // ── Vendor splits — keeps the main entry chunk slim ───────────────────────
-          if (id.includes('recharts') || id.includes('d3-')) return 'vendor-charts'
-          if (id.includes('framer-motion')) return 'vendor-motion'
-          if (
-            id.includes('@mui/material') ||
-            id.includes('@mui/system') ||
-            id.includes('@mui/base')
-          )
-            return 'vendor-mui'
-          if (id.includes('@floating-ui')) return 'vendor-floating-ui'
-          if (id.includes('react-router') || id.includes('react-router-dom')) return 'vendor-router'
-          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/'))
-            return 'vendor-react'
-          if (id.includes('@tanstack/')) return 'vendor-tanstack'
-          if (id.includes('zustand')) return 'vendor-zustand'
-          if (id.includes('comlink')) return 'vendor-comlink'
-          if (id.includes('i18next') || id.includes('react-i18next')) return 'vendor-i18n'
+          if (normalizedId.includes('/node_modules/')) {
+            if (normalizedId.includes('recharts') || normalizedId.includes('d3-'))
+              return 'vendor-charts'
+            if (normalizedId.includes('framer-motion')) return 'vendor-motion'
+            if (
+              normalizedId.includes('@mui/material') ||
+              normalizedId.includes('@mui/system') ||
+              normalizedId.includes('@mui/base')
+            )
+              return 'vendor-mui'
+            if (normalizedId.includes('@floating-ui')) return 'vendor-floating-ui'
+            if (normalizedId.includes('react-router')) return 'vendor-router'
+            if (
+              normalizedId.includes('/node_modules/react/') ||
+              normalizedId.includes('/node_modules/react-dom/') ||
+              normalizedId.includes('/node_modules/scheduler/')
+            )
+              return 'vendor-react'
+            if (normalizedId.includes('@tanstack/')) return 'vendor-tanstack'
+            if (normalizedId.includes('zustand')) return 'vendor-zustand'
+            if (normalizedId.includes('comlink')) return 'vendor-comlink'
+            if (normalizedId.includes('i18next') || normalizedId.includes('react-i18next'))
+              return 'vendor-i18n'
+            return undefined
+          }
+
+          // Preserve React.lazy() code-splitting for dynamically-only-imported modules.
+          const info = getModuleInfo(id)
+          if (info && info.importers.length === 0 && info.dynamicImporters.length > 0) {
+            return undefined
+          }
 
           // ── Feature Module splits ────────────────────────────────────────────────
-          if (id.includes('packages/modules/auth') || id.includes('@cap/module-auth')) {
-            if (id.includes('user-directory')) return 'module-auth-user-directory'
-            if (id.includes('identity-broker')) return 'module-auth-identity-broker'
-            if (id.includes('platform-cluster')) return 'module-auth-platform-cluster'
-            if (id.includes('mfa-orchestrator') || id.includes('passwordless-service'))
-              return 'module-auth-mfa'
-            return 'module-auth-core'
+          // Keep the auth module in a single chunk: its sub-modules statically import
+          // route helpers from routes/routeHelpers.tsx while routes/routes.tsx aggregates
+          // them, so sub-splitting creates circular chunk TDZ ReferenceErrors.
+          if (
+            normalizedId.includes('packages/modules/auth') ||
+            normalizedId.includes('@serafort/module-auth')
+          ) {
+            return 'module-auth'
           }
-          if (id.includes('packages/modules/dashboard') || id.includes('@cap/module-dashboard'))
+          if (
+            normalizedId.includes('packages/modules/dashboard') ||
+            normalizedId.includes('@serafort/module-dashboard')
+          )
             return 'module-dashboard'
-          if (id.includes('packages/modules/landing') || id.includes('@cap/module-landing'))
+          if (
+            normalizedId.includes('packages/modules/landing') ||
+            normalizedId.includes('@serafort/module-landing')
+          )
             return 'module-landing'
           if (
-            id.includes('packages/modules/widget-studio') ||
-            id.includes('@cap/module-widget-studio')
+            normalizedId.includes('packages/modules/widget-studio') ||
+            normalizedId.includes('@serafort/module-widget-studio')
           )
             return 'module-widget-studio'
-          if (id.includes('packages/modules/theme') || id.includes('@cap/module-theme'))
+          if (
+            normalizedId.includes('packages/modules/sandbox') ||
+            normalizedId.includes('@serafort/module-sandbox')
+          )
+            return 'module-sandbox'
+          if (
+            normalizedId.includes('packages/modules/theme') ||
+            normalizedId.includes('@serafort/module-theme')
+          )
             return 'module-theme'
-          if (id.includes('packages/layout') || id.includes('@cap/layout')) return 'module-layout'
+          if (
+            normalizedId.includes('packages/layout') ||
+            normalizedId.includes('@serafort/layout')
+          )
+            return 'module-layout'
+          return undefined
         },
       },
     },

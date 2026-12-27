@@ -39,7 +39,7 @@ vi.mock('../services/mfa.service', () => ({
   },
 }))
 
-vi.mock('@cap/module-auth/modules/authentication-core/store', () => ({
+vi.mock('@auth/modules/authentication-core/store', () => ({
   useAuthStore: () => ({
     setAuthenticated: mockSetAuthenticated,
     setUser: mockSetUser,
@@ -48,7 +48,7 @@ vi.mock('@cap/module-auth/modules/authentication-core/store', () => ({
   }),
 }))
 
-vi.mock('@cap/platform-core', async (importOriginal) => {
+vi.mock('@serafort/platform-core', async (importOriginal) => {
   const actual: any = await importOriginal()
   return {
     ...actual,

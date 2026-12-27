@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { MenuItem, SubMenu, CollapsibleMenuSection } from '../vertical-menu'
 import { SubMenu as HorizontalDropdownSection } from '../horizontal-menu'
-import type { NavVariant, Dictionary } from '@cap/shared-types'
-import { useNavigationMenu } from '@cap/platform-core'
+import type { NavVariant, Dictionary } from '@serafort/shared-types'
+import { useShellNav } from '../../contexts/ShellAdapterContext'
 import { MenuTreeAdapter, ProcessedNavItem } from '../adapters/MenuTreeAdapter'
 import { resolveMenuIcon } from '../utils/resolveMenuIcon'
 
@@ -22,7 +22,7 @@ interface Props {
 
 const ModuleMenuRenderer: React.FC<Props> = ({ variant, dictionary }) => {
   const { t } = useTranslation()
-  const sortedItems = useNavigationMenu(variant)
+  const sortedItems = useShellNav(variant)
 
   const renderedSections = React.useMemo(() => {
     const sections = MenuTreeAdapter.buildMenuTree(sortedItems, dictionary, t)

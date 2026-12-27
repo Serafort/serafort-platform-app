@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { errorMessage, serverMessage } from '../../utils/errors'
-import type { FetchResponse } from '@cap/platform-core'
+import type { FetchResponse } from '@serafort/platform-core'
 import type { MfaLoginCompletionResponse } from '../../services/mfa.service'
 import { useNavigate, useLocation } from 'react-router-dom'
 import {
@@ -14,8 +14,9 @@ import {
   alpha,
   useTheme,
   Stack,
-  Tabs,
-  Tab,
+  Collapse,
+  Card,
+  Chip,
   Link as MuiLink,
 } from '@mui/material'
 import Shield from '@mui/icons-material/Shield'
@@ -34,12 +35,12 @@ import {
   AuthCodeInput,
   AuthTextField,
 } from '../../../authentication-core/components/shared/auth'
-import { useAppStore } from '@cap/platform-store'
-import { secureTokenManager } from '@cap/platform-core'
+import { useAppStore } from '@serafort/platform-store'
+import { secureTokenManager } from '@serafort/platform-core'
 import { mfaService } from '../../services/mfa.service'
 import { usePasskey } from '../../hooks'
 import Path from '../path'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 /** Router state handed over by whichever login step redirected to this screen. */
 interface MfaVerificationRouteState {
@@ -67,6 +68,7 @@ export default function MFAVerificationScreen() {
   const email = stateData.email || ''
 
   const [activeMethod, setActiveMethod] = useState<MfaVerificationMethod>('totp')
+  const [showAltMethods, setShowAltMethods] = useState(false)
   const [code, setCode] = useState('')
   const [smsCode, setSmsCode] = useState('')
   const [recoveryCode, setRecoveryCode] = useState('')
@@ -101,9 +103,14 @@ export default function MFAVerificationScreen() {
     try {
       setSendingSms(true)
       setError(null)
-      const res = await mfaService.sms.sendCode()
-      setSmsSentMessage(res.data?.message || 'Verification code sent to your registered phone.')
-      setSmsCooldown(60)
+      // The backend has no route that sends a fresh SMS code from this screen (only `sms/verify-login`), so
+      // a new code cannot be requested here.
+      setError(
+        t(
+          'mfa.smsResendUnavailable',
+          'A new SMS code cannot be requested here. Use your authenticator app or a recovery code.',
+        ),
+      )
     } catch (err: unknown) {
       setError(errorMessage(err) || 'Failed to send SMS code.')
     } finally {
@@ -289,51 +296,23 @@ export default function MFAVerificationScreen() {
           </Alert>
         )}
 
-        <Tabs
-          value={activeMethod}
-          onChange={(_e, val) => {
-            setError(null)
-            setActiveMethod(val)
-          }}
-          variant='fullWidth'
-          sx={{
-            mb: 3,
-            minHeight: 44,
-            borderBottom: 1,
-            borderColor: 'divider',
-            '& .MuiTab-root': {
-              minHeight: 44,
-              textTransform: 'none',
-              fontWeight: 700,
-              fontSize: '0.8125rem',
-            },
-          }}
-        >
-          <Tab
-            icon={<PhoneAndroid fontSize='small' />}
-            iconPosition='start'
-            label={t('mfa.tabTotp', 'TOTP App')}
-            value='totp'
+        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+          <Chip
+            icon={methodIcon}
+            label={
+              activeMethod === 'totp'
+                ? t('mfa.tabTotp', 'Authenticator App')
+                : activeMethod === 'passkey'
+                  ? t('mfa.tabPasskey', 'Passkey & Biometrics')
+                  : activeMethod === 'sms'
+                    ? t('mfa.tabSms', 'SMS OTP')
+                    : t('mfa.tabRecovery', 'Backup Recovery Code')
+            }
+            color='primary'
+            variant='outlined'
+            sx={{ fontWeight: 700, borderRadius: 'var(--sf-radius-md, 8px)', px: 1, height: 32 }}
           />
-          <Tab
-            icon={<Sms fontSize='small' />}
-            iconPosition='start'
-            label={t('mfa.tabSms', 'SMS OTP')}
-            value='sms'
-          />
-          <Tab
-            icon={<Fingerprint fontSize='small' />}
-            iconPosition='start'
-            label={t('mfa.tabPasskey', 'Passkey')}
-            value='passkey'
-          />
-          <Tab
-            icon={<VpnKey fontSize='small' />}
-            iconPosition='start'
-            label={t('mfa.tabRecovery', 'Backup Code')}
-            value='recovery'
-          />
-        </Tabs>
+        </Box>
 
         <Stack spacing={3}>
           {activeMethod === 'recovery' && (
@@ -467,10 +446,15 @@ export default function MFAVerificationScreen() {
                   fontWeight: 800,
                   fontSize: '1rem',
                   textTransform: 'none',
-                  bgcolor: 'info.main',
-                  color: 'info.contrastText',
+                  bgcolor: '#0284C7',
+                  color: '#FFFFFF',
                   boxShadow: 'var(--sf-shadow-glow, none)',
-                  '&:hover': { bgcolor: 'info.dark' },
+                  '&:hover': { bgcolor: '#0369A1' },
+                  '&.Mui-disabled': {
+                    bgcolor: '#F1F5F9',
+                    color: '#94A3B8',
+                    border: '1px solid #E2E8F0',
+                  },
                 }}
               >
                 {isPasskeyLoading
@@ -500,9 +484,15 @@ export default function MFAVerificationScreen() {
                 fontWeight: 800,
                 fontSize: '1rem',
                 textTransform: 'none',
-                bgcolor: 'primary.main',
+                bgcolor: '#0284C7',
+                color: '#FFFFFF',
                 boxShadow: 'var(--sf-shadow-glow, none)',
-                '&:hover': { bgcolor: 'primary.dark' },
+                '&:hover': { bgcolor: '#0369A1' },
+                '&.Mui-disabled': {
+                  bgcolor: '#F1F5F9',
+                  color: '#94A3B8',
+                  border: '1px solid #E2E8F0',
+                },
               }}
             >
               {loading
@@ -510,6 +500,108 @@ export default function MFAVerificationScreen() {
                 : t('mfa.verifyButton', 'Verify & Sign In')}
             </Button>
           )}
+
+          <Box sx={{ textAlign: 'center', pt: 0.5 }}>
+            <Button
+              variant='text'
+              onClick={() => setShowAltMethods((prev) => !prev)}
+              sx={{
+                fontWeight: 600,
+                fontSize: '0.875rem',
+                textTransform: 'none',
+                color: 'primary.main',
+                '&:hover': { textDecoration: 'underline', bgcolor: 'transparent' },
+              }}
+            >
+              {showAltMethods
+                ? t('mfa.hideAlternateMethods', 'Hide other verification methods')
+                : t('mfa.tryAnotherMethod', 'Try another verification method')}
+            </Button>
+          </Box>
+
+          <Collapse in={showAltMethods}>
+            <Card
+              variant='outlined'
+              sx={{
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                borderColor: 'divider',
+                bgcolor: alpha(theme.palette.background.default, 0.5),
+                p: 1,
+              }}
+            >
+              <Stack spacing={0.5}>
+                {[
+                  {
+                    id: 'totp' as const,
+                    icon: <PhoneAndroid fontSize='small' />,
+                    label: t('mfa.tabTotp', 'Authenticator App'),
+                    desc: t('mfa.totpShortDesc', 'Enter a 6-digit code from your authenticator app'),
+                  },
+                  {
+                    id: 'passkey' as const,
+                    icon: <Fingerprint fontSize='small' />,
+                    label: t('mfa.tabPasskey', 'Passkey & Biometrics'),
+                    desc: t('mfa.passkeyShortDesc', 'Authenticate with Touch ID, Windows Hello, or security key'),
+                  },
+                  {
+                    id: 'sms' as const,
+                    icon: <Sms fontSize='small' />,
+                    label: t('mfa.tabSms', 'SMS OTP'),
+                    desc: t('mfa.smsShortDesc', 'Receive a text message code on your mobile phone'),
+                  },
+                  {
+                    id: 'recovery' as const,
+                    icon: <VpnKey fontSize='small' />,
+                    label: t('mfa.tabRecovery', 'Backup Recovery Code'),
+                    desc: t('mfa.recoveryShortDesc', 'Use a one-time emergency backup recovery code'),
+                  },
+                ]
+                  .filter((m) => m.id !== activeMethod)
+                  .map((m) => (
+                    <Box
+                      key={m.id}
+                      onClick={() => {
+                        setError(null)
+                        setActiveMethod(m.id)
+                        setShowAltMethods(false)
+                      }}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5,
+                        p: 1.25,
+                        borderRadius: 'var(--sf-radius-sm, 6px)',
+                        cursor: 'pointer',
+                        transition: 'background-color 0.15s ease',
+                        '&:hover': {
+                          bgcolor: alpha(theme.palette.primary.main, 0.08),
+                        },
+                      }}
+                    >
+                      <Avatar
+                        sx={{
+                          width: 34,
+                          height: 34,
+                          bgcolor: alpha(theme.palette.primary.main, 0.1),
+                          color: 'primary.main',
+                          borderRadius: 'var(--sf-radius-sm, 6px)',
+                        }}
+                      >
+                        {m.icon}
+                      </Avatar>
+                      <Box sx={{ flex: 1, textAlign: 'start' }}>
+                        <Typography variant='body2' sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.8125rem' }}>
+                          {m.label}
+                        </Typography>
+                        <Typography variant='caption' sx={{ color: 'text.secondary', display: 'block', fontSize: '0.6875rem' }}>
+                          {m.desc}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  ))}
+              </Stack>
+            </Card>
+          </Collapse>
 
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
             <Timer sx={{ fontSize: 18, color: 'text.secondary' }} />

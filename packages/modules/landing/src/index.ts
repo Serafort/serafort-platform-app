@@ -1,7 +1,7 @@
-import type { CAPModule, NavItemConfig } from '@cap/shared-types'
+import type { CAPModule, NavItemConfig } from '@serafort/shared-types'
 import { landingRouteConfig, LandingPath } from './routes'
 import { landingDictionaries, registerDictionary } from './i18n/registry'
-import { registerModuleWidgets } from '@cap/platform-core'
+import { registerModuleWidgets } from '@serafort/platform-core'
 import { LANDING_WIDGET_IDS } from './widgets'
 
 // Routes
@@ -26,19 +26,21 @@ export { default as Pricing } from './screens/Pricing'
 export * from './widgets'
 
 // Dynamically register all widgets in ./widgets/*.tsx with titleKey `landing.widgets.<widgetKey>.title`
-registerModuleWidgets(
-  'landing',
-  import.meta.glob('./widgets/*.tsx') as Record<string, () => Promise<any>>,
-  {
-    idMapping: {
-      heroBanner: LANDING_WIDGET_IDS.heroBanner,
-      features: LANDING_WIDGET_IDS.features,
-      about: LANDING_WIDGET_IDS.about,
-      stats: LANDING_WIDGET_IDS.stats,
-      cta: LANDING_WIDGET_IDS.cta,
+if (typeof import.meta !== 'undefined' && typeof (import.meta as any).glob === 'function') {
+  registerModuleWidgets(
+    'landing',
+    (import.meta as any).glob('./widgets/*.tsx') as Record<string, () => Promise<any>>,
+    {
+      idMapping: {
+        heroBanner: LANDING_WIDGET_IDS.heroBanner,
+        features: LANDING_WIDGET_IDS.features,
+        about: LANDING_WIDGET_IDS.about,
+        stats: LANDING_WIDGET_IDS.stats,
+        cta: LANDING_WIDGET_IDS.cta,
+      },
     },
-  },
-)
+  )
+}
 
 // I18n Registry & Dictionaries
 export {

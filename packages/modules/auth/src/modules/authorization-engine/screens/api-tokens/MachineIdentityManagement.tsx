@@ -16,14 +16,26 @@ import {
   TextField,
   Tooltip,
   Typography,
+  Tab,
+  Tabs,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+  IconButton,
 } from '@mui/material'
 import Add from '@mui/icons-material/Add'
 import VpnKey from '@mui/icons-material/VpnKey'
 import Delete from '@mui/icons-material/Delete'
 import TimerIcon from '@mui/icons-material/Timer'
 import HistoryToggleOff from '@mui/icons-material/HistoryToggleOff'
+import MoreVert from '@mui/icons-material/MoreVert'
+import ContentCopy from '@mui/icons-material/ContentCopy'
+import Terminal from '@mui/icons-material/Terminal'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
+import { Path } from '@auth/routes/path'
 
 import {
   useDeveloperApiKeys,
@@ -62,6 +74,7 @@ const daysUntil = (iso: string | null): number | null => {
 
 const MachineIdentityManagement: React.FC = () => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   // Organization ids are UUIDs. This was `Number(orgId) || undefined`, which
   // is always undefined for a UUID — and create/revoke returned early on it,
   // so both buttons silently did nothing. The endpoints are user-scoped, so
@@ -73,6 +86,8 @@ const MachineIdentityManagement: React.FC = () => {
   const [newKeyName, setNewKeyName] = useState('')
   const [createdKey, setCreatedKey] = useState<string | null>(null)
   const [pendingRevoke, setPendingRevoke] = useState<DeveloperApiKey | null>(null)
+  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null)
+  const [selectedKeyForMenu, setSelectedKeyForMenu] = useState<DeveloperApiKey | null>(null)
 
   const { data: keysResponse, isLoading, isError, refetch } = useDeveloperApiKeys(orgId)
   const createKeyMutation = useCreateDeveloperApiKey()
@@ -167,6 +182,11 @@ const MachineIdentityManagement: React.FC = () => {
         textTransform: 'none',
         fontWeight: 700,
         width: { xs: '100%', sm: 'auto' },
+        bgcolor: 'var(--sf-color-primary, #0284C7)',
+        color: '#FFFFFF',
+        '&:hover': {
+          bgcolor: 'var(--sf-color-primary-hover, #0369A1)',
+        },
       }}
     >
       {t('auth.admin.machineIdentity.provision', 'Provision new key')}
@@ -177,13 +197,51 @@ const MachineIdentityManagement: React.FC = () => {
     <Box sx={{ p: { xs: 2, md: 4 }, maxWidth: 1200, mx: 'auto' }}>
       <AdminPageHeader
         icon={<VpnKey sx={{ fontSize: 28 }} />}
-        title={t('auth.admin.machineIdentity.title', 'Developer API keys')}
+        title={t('auth.credentials.title', 'Credentials & Machine Identities')}
         description={t(
           'auth.admin.machineIdentity.subtitle',
           'Machine identities that call the API on their own behalf, without a person signing in.',
         )}
+        breadcrumbs={[
+          {
+            label: t('auth.account.overview_title', 'Account Overview'),
+            to: Path.account.overview,
+          },
+          { label: t('auth.credentials.title', 'Credentials & Machine Identities') },
+        ]}
         actions={provisionButton}
       />
+
+      <Tabs
+        value={1}
+        onChange={(_, val) => {
+          if (val === 0) navigate(Path.apiTokens.dashboard)
+        }}
+        sx={{
+          mb: 3,
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+          '& .MuiTab-root': {
+            textTransform: 'none',
+            fontWeight: 600,
+            fontSize: '0.875rem',
+            minHeight: 44,
+          },
+        }}
+      >
+        <Tab
+          icon={<VpnKey fontSize='small' />}
+          iconPosition='start'
+          value={0}
+          label={t('auth.credentials.tab_personal', 'Personal Access Tokens')}
+        />
+        <Tab
+          icon={<Terminal fontSize='small' />}
+          iconPosition='start'
+          value={1}
+          label={t('auth.credentials.tab_machine', 'Service Account Keys (Machine)')}
+        />
+      </Tabs>
 
       <Box
         sx={{
@@ -203,7 +261,7 @@ const MachineIdentityManagement: React.FC = () => {
         {/* Amber only when something is actually due, as on the API tokens screen. */}
         <AdminStatCard
           icon={<TimerIcon />}
-          tone={stats.expiring > 0 ? 'warning' : 'success'}
+          tone={stats.expiring > 0 ? 'warning' : 'primary'}
           label={t('auth.admin.machineIdentity.stat_expiring', 'Expiring soon')}
           value={isLoading ? undefined : stats.expiring}
           caption={t('auth.api_tokens.expiring_soon_caption', 'within 30 days')}
@@ -292,24 +350,43 @@ const MachineIdentityManagement: React.FC = () => {
                       </TableCell>
                       <TableCell>
                         {identity.prefix ? (
-                          <Typography
-                            component='code'
-                            variant='caption'
-                            // Attribute rather than a CSS declaration: stylis
-                            // rewrites the value under RTL, which would reverse
-                            // a key prefix.
-                            dir='ltr'
-                            sx={{
-                              fontFamily: 'monospace',
-                              bgcolor: 'action.selected',
-                              px: 1,
-                              py: 0.5,
-                              borderRadius: 'var(--sf-radius-xs, 4px)',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {`${identity.prefix}…`}
-                          </Typography>
+                          <Stack direction='row' spacing={0.5} alignItems='center'>
+                            <Typography
+                              component='code'
+                              variant='caption'
+                              dir='ltr'
+                              sx={{
+                                fontFamily: 'monospace',
+                                bgcolor: 'action.selected',
+                                px: 1,
+                                py: 0.5,
+                                borderRadius: 'var(--sf-radius-xs, 4px)',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {`${identity.prefix}…`}
+                            </Typography>
+                            <Tooltip title={t('common.copy', 'Copy prefix')}>
+                              <IconButton
+                                size='small'
+                                onClick={() => {
+                                  if (identity.prefix) {
+                                    navigator.clipboard.writeText(identity.prefix)
+                                    toast.success(
+                                      t('auth.admin.machineIdentity.prefix_copied', 'Prefix copied'),
+                                    )
+                                  }
+                                }}
+                                sx={{ p: 0.5 }}
+                                aria-label={t(
+                                  'auth.admin.machineIdentity.copy_prefix',
+                                  'Copy prefix',
+                                )}
+                              >
+                                <ContentCopy sx={{ fontSize: 14 }} />
+                              </IconButton>
+                            </Tooltip>
+                          </Stack>
                         ) : (
                           // Keys made before prefixes were stored have none, and
                           // the raw key is never kept, so it can't be recovered.
@@ -372,15 +449,16 @@ const MachineIdentityManagement: React.FC = () => {
                         </Typography>
                       </TableCell>
                       <TableCell align='right'>
-                        <Tooltip title={t('auth.admin.machineIdentity.revoke', 'Revoke key')}>
-                          <AdminRowActionButton
-                            color='error'
-                            aria-label={t('auth.admin.machineIdentity.revoke', 'Revoke key')}
-                            onClick={() => setPendingRevoke(identity)}
-                          >
-                            <Delete fontSize='small' />
-                          </AdminRowActionButton>
-                        </Tooltip>
+                        <AdminRowActionButton
+                          aria-label={t('auth.admin.machineIdentity.actions_title', 'Manage key')}
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            setMenuAnchor(event.currentTarget)
+                            setSelectedKeyForMenu(identity)
+                          }}
+                        >
+                          <MoreVert fontSize='small' />
+                        </AdminRowActionButton>
                       </TableCell>
                     </AdminTableRow>
                   )
@@ -389,6 +467,44 @@ const MachineIdentityManagement: React.FC = () => {
             </TableBody>
           </Table>
         </TableContainer>
+
+        <Menu
+          anchorEl={menuAnchor}
+          open={Boolean(menuAnchor)}
+          onClose={() => setMenuAnchor(null)}
+        >
+          {selectedKeyForMenu?.prefix && (
+            <MenuItem
+              onClick={() => {
+                if (selectedKeyForMenu?.prefix) {
+                  navigator.clipboard.writeText(selectedKeyForMenu.prefix)
+                  toast.success(t('auth.admin.machineIdentity.prefix_copied', 'Prefix copied'))
+                }
+                setMenuAnchor(null)
+              }}
+              sx={{ minHeight: 44 }}
+            >
+              <ListItemIcon>
+                <ContentCopy fontSize='small' />
+              </ListItemIcon>
+              <ListItemText
+                primary={t('auth.admin.machineIdentity.copy_prefix_action', 'Copy key prefix')}
+              />
+            </MenuItem>
+          )}
+          <MenuItem
+            onClick={() => {
+              setPendingRevoke(selectedKeyForMenu)
+              setMenuAnchor(null)
+            }}
+            sx={{ minHeight: 44, color: 'error.main' }}
+          >
+            <ListItemIcon>
+              <Delete fontSize='small' color='error' />
+            </ListItemIcon>
+            <ListItemText primary={t('auth.admin.machineIdentity.revoke', 'Revoke key')} />
+          </MenuItem>
+        </Menu>
       </AdminTableCard>
 
       <Dialog

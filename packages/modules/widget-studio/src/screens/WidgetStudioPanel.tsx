@@ -16,7 +16,7 @@ import HistoryRounded from "@mui/icons-material/HistoryRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import PublishRounded from "@mui/icons-material/PublishRounded";
 import StopRounded from "@mui/icons-material/StopRounded";
-import { useWidgetStudio, useAppStore } from "@cap/platform-store";
+import { useWidgetStudio, useAppStore } from "@serafort/platform-store";
 import { stopPipelineRun } from "../agents/pipeline";
 import {
   useGenerateWidget,

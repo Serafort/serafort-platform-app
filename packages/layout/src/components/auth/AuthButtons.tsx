@@ -2,7 +2,7 @@ import React from 'react'
 import { Button, Stack } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 /**
  * Shared component for authentication buttons (Sign In / Sign Up)

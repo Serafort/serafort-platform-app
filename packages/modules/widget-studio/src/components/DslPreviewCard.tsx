@@ -3,10 +3,10 @@ import { Box, Typography, Stack, CircularProgress } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
 import CodeRounded from "@mui/icons-material/CodeRounded";
-import type { WidgetAuditEntry, WidgetDefinition } from "@cap/shared-types";
+import type { WidgetAuditEntry, WidgetDefinition } from "@serafort/shared-types";
 import { isAttestedTrail } from "../agents/auditTrail";
 import { useWidgetData } from "../hooks/useWidgetData";
-import { globalWidgetRegistry } from "@cap/platform-core";
+import { globalWidgetRegistry } from "@serafort/platform-core";
 import {
   RADIUS,
   codeBlock,

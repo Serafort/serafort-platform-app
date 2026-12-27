@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { workerService } from '@cap/platform-core'
+import { workerService } from '@serafort/platform-core'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>

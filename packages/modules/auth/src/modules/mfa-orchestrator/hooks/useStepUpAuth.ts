@@ -240,6 +240,29 @@ export function useStepUpAuth() {
     [isElevated, openPrompt],
   )
 
+  /**
+   * Ask for the second factor now, whatever this browser believes about its own elevation. The server is the
+   * authority: when it answers `MFA_REQUIRED` the elevation this hook remembers has lapsed there (a different
+   * session, or the window closed), so the remembered state is dropped and the prompt opens. `requireStepUp`
+   * cannot do this in the same tick, because it still sees the stale `isElevated` and would run the action
+   * straight away and be refused again.
+   */
+  const challengeStepUp = useCallback(
+    (action: () => void | Promise<void>, metadata?: StepUpActionMetadata) => {
+      setElevatedUntil(null)
+      setElevationToken(null)
+      setRemainingSeconds(0)
+      try {
+        sessionStorage.removeItem(ELEVATION_STORAGE_KEY)
+      } catch {
+        // Ignore storage write error
+      }
+      pendingActionRef.current = action
+      openPrompt(metadata)
+    },
+    [openPrompt],
+  )
+
   const clearElevation = useCallback(() => {
     setElevatedUntil(null)
     setElevationToken(null)
@@ -261,6 +284,7 @@ export function useStepUpAuth() {
     error,
     actionMetadata,
     requireStepUp,
+    challengeStepUp,
     verifyBiometric,
     verifyTotp,
     verifyRecoveryCode,

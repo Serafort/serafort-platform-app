@@ -5,7 +5,7 @@ import type { BoxProps } from "@mui/material/Box";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 import type { ToastContainerProps } from "react-toastify";
-import type { Skin } from "@cap/shared-types";
+import type { Skin } from "@serafort/shared-types";
 import { useThemeSettings } from "../../context/ThemeSettingsContext";
 
 type Props = ToastContainerProps & {

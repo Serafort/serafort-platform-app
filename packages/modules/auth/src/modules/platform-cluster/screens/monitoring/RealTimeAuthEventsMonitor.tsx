@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useDeferredValue, useEffect, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AdminPageHeader } from '@auth/modules/authentication-core/components/shared/admin'
-import { buildLayoutSurfaceEffect } from '@cap/layout'
-import { getTenantThemeEffects } from '@cap/theme'
+import { buildLayoutSurfaceEffect } from '@serafort/layout'
+import { getTenantThemeEffects } from '@serafort/theme'
 import {
   Box,
   Button,
@@ -32,7 +32,7 @@ import ContentCopy from '@mui/icons-material/ContentCopy'
 import Group from '@mui/icons-material/Group'
 import Speed from '@mui/icons-material/Speed'
 import Timer from '@mui/icons-material/Timer'
-import { themeConfig, useNotifications } from '@cap/platform-core'
+import { themeConfig, useNotifications } from '@serafort/platform-core'
 import { alpha, useTheme } from '@mui/material/styles'
 import type { Theme } from '@mui/material/styles'
 import useLiveAuthEventFeed, {
@@ -393,31 +393,23 @@ export const RealTimeAuthEventsMonitor: React.FC = () => {
 
       <Container maxWidth={false} sx={{ maxWidth: 1600, px: { xs: 2, lg: 5 }, py: 3 }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, mb: 4 }}>
-          <AdminPageHeader
-            icon={<Sensors />}
-            title={t('monitoring.events.title', 'Real-time Auth Events Monitor')}
-            description={t(
-              'monitoring.events.subtitle',
-              'Live stream of authentication activities, security verification, and token lifecycle events.',
-            )}
-            actions={
-              <Button
-                startIcon={<Download />}
-                variant='outlined'
-                onClick={handleExportCSV}
-                sx={{
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  borderRadius: 'var(--sf-radius-md, 8px)',
-                  minHeight: 44,
-                }}
-              >
-                {t('monitoring.events.export', 'Export CSV ({{count}})', {
-                  count: filteredEvents.length,
-                })}
-              </Button>
-            }
-          />
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+            <Button
+              startIcon={<Download />}
+              variant='outlined'
+              onClick={handleExportCSV}
+              sx={{
+                textTransform: 'none',
+                fontWeight: 600,
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                minHeight: 44,
+              }}
+            >
+              {t('monitoring.events.export', 'Export CSV ({{count}})', {
+                count: filteredEvents.length,
+              })}
+            </Button>
+          </Box>
 
           <Box
             sx={{
@@ -592,7 +584,7 @@ export const RealTimeAuthEventsMonitor: React.FC = () => {
                 t('monitoring.events.column.ip', 'IP SOURCE'),
                 t('monitoring.events.column.severity', 'SEVERITY'),
               ].map((heading) => (
-                <Typography key={heading} variant='caption' fontWeight={700} color='text.secondary'>
+                <Typography key={heading} variant='caption' fontWeight={600} color='text.secondary' sx={{ fontSize: '11px', fontFamily: '"Inter", sans-serif', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   {heading}
                 </Typography>
               ))}

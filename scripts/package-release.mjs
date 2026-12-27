@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * package-release.mjs — turn a built `@cap/app` bundle into a deployable,
+ * package-release.mjs — turn a built `@serafort/app` bundle into a deployable,
  * verifiable release package.
  *
- * `@cap/app` ships as a static site (analysis/production-readiness-runbook.md:
- * "Deploy `@cap/app` static build to the same edge platform intended for prod
+ * `@serafort/app` ships as a static site (analysis/production-readiness-runbook.md:
+ * "Deploy `@serafort/app` static build to the same edge platform intended for prod
  * ... so `app/public/_headers` is honoured"), so packaging for production means:
  * take `app/dist`, prove it is a real production build and not a mis-configured
  * one, record exactly what is in it, and emit a single checksummed tarball that
@@ -14,7 +14,7 @@
  * (.github/workflows/release.yml) and a developer running it locally, so a local
  * package is comparable with a CI one.
  *
- *   pnpm --filter @cap/app run build
+ *   pnpm --filter @serafort/app run build
  *   pnpm run release:package -- --version 1.4.0
  *
  * Options:
@@ -124,7 +124,7 @@ const packageName = `serafort-app-${version}-${shortCommit}`
 if (!fs.existsSync(distDir) || !fs.statSync(distDir).isDirectory()) {
   console.error(
     `\n✗ No build found at ${path.relative(repoRoot, distDir) || distDir}.\n` +
-      `  Build first:  pnpm --filter @cap/app run build\n`,
+      `  Build first:  pnpm --filter @serafort/app run build\n`,
   )
   process.exit(1)
 }
@@ -245,7 +245,7 @@ let inventory = null
 if (withInventory) {
   try {
     inventory = JSON.parse(
-      run('pnpm', ['--filter', '@cap/app', 'licenses', 'list', '--prod', '--json']),
+      run('pnpm', ['--filter', '@serafort/app', 'licenses', 'list', '--prod', '--json']),
     )
   } catch {
     warnings.push('Could not build the dependency/licence inventory (pnpm licenses list failed).')
@@ -255,7 +255,7 @@ if (withInventory) {
 // ── 5. Manifest ──────────────────────────────────────────────────────────────
 
 const manifest = {
-  name: '@cap/app',
+  name: '@serafort/app',
   package: packageName,
   version,
   packagedAt: new Date().toISOString(),

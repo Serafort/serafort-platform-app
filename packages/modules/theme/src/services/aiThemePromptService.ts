@@ -3,13 +3,13 @@ import type {
   ThemePresetId,
   ColorToken,
   EffectType,
-} from "@cap/theme";
+} from "@serafort/theme";
 import {
   DEFAULT_TENANT_THEME,
   THEME_PRESETS,
   applyPreset,
   normalizeEffectConfig,
-} from "@cap/theme";
+} from "@serafort/theme";
 import { themeService } from "./theme.service";
 
 export interface PromptAnalysisResult {

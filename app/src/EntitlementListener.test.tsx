@@ -1,7 +1,7 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
-import type { FeatureNotEntitledPayload } from '@cap/platform-core'
+import type { FeatureNotEntitledPayload } from '@serafort/platform-core'
 
 const { navigate, toastWarning, capture } = vi.hoisted(() => ({
   navigate: vi.fn(),
@@ -19,7 +19,7 @@ vi.mock('react-i18next', () => ({
   }),
 }))
 vi.mock('react-toastify', () => ({ toast: { warning: toastWarning } }))
-vi.mock('@cap/platform-core', () => ({
+vi.mock('@serafort/platform-core', () => ({
   onEntitlementRequired: (handler: (p: FeatureNotEntitledPayload) => void) => {
     capture.handler = handler
     return () => {

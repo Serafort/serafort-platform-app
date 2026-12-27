@@ -24,7 +24,7 @@ import ArrowForward from '@mui/icons-material/ArrowForward'
 import { useTranslation } from 'react-i18next'
 import { adminService } from '../../../authorization-engine/services/adminService'
 import { Path } from '../../../../routes/path'
-import { useAppStore } from '@cap/platform-core'
+import { useAppStore } from '@serafort/platform-core'
 import {
   AuthPageLayout,
   AuthCard,
@@ -32,7 +32,7 @@ import {
   AuthOutcomeScreen,
   type AuthTone,
 } from '../../components/shared/auth'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 interface InvitationDetails {
   id: number

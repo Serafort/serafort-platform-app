@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 
-// Mock @cap/platform-core so tests are independent of the package resolution
-vi.mock('@cap/platform-core', () => ({
+// Mock @serafort/platform-core so tests are independent of the package resolution
+vi.mock('@serafort/platform-core', () => ({
   Roles: {
     USER: 1,
     PARTICIPANT: 2,

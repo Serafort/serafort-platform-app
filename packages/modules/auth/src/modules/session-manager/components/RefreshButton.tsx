@@ -1,4 +1,5 @@
-import { IconButton, Tooltip } from '@mui/material'
+import { IconButton, Tooltip, Button } from '@mui/material'
+import type { Theme } from '@mui/material/styles'
 import Refresh from '@mui/icons-material/Refresh'
 import { useTranslation } from 'react-i18next'
 
@@ -24,30 +25,39 @@ export default function RefreshButton({
   return (
     <Tooltip title={label}>
       <span>
-        <IconButton
+        <Button
           onClick={onRefresh}
           disabled={disabled}
           aria-label={label}
-          sx={(theme) => ({
-            width: 44,
-            height: 44,
-            border: '1px solid',
-            borderColor: 'divider',
+          variant="outlined"
+          size="small"
+          startIcon={
+            <Refresh
+              sx={{
+                animation: isRefreshing ? 'sfSpin 1s linear infinite' : 'none',
+                '@keyframes sfSpin': { to: { transform: 'rotate(360deg)' } },
+                '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+              }}
+            />
+          }
+          sx={(theme: Theme) => ({
+            minHeight: 44,
             borderRadius: 'var(--sf-radius-md, 8px)',
+            borderColor: 'divider',
+            color: 'text.primary',
+            textTransform: 'none',
             '&:focus-visible': {
               outline: `2px solid ${theme.palette.primary.main}`,
               outlineOffset: 2,
             },
+            '&:hover': {
+              borderColor: 'text.secondary',
+              backgroundColor: 'action.hover'
+            }
           })}
         >
-          <Refresh
-            sx={{
-              animation: isRefreshing ? 'sfSpin 1s linear infinite' : 'none',
-              '@keyframes sfSpin': { to: { transform: 'rotate(360deg)' } },
-              '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-            }}
-          />
-        </IconButton>
+          {label}
+        </Button>
       </span>
     </Tooltip>
   )

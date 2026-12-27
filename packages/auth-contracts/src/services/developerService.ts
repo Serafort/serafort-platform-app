@@ -1,5 +1,5 @@
-import { apiClient, type FetchResponse } from "@cap/platform-store";
-import { ENDPOINTS } from "@cap/api-contracts";
+import { apiClient, type FetchResponse } from "@serafort/platform-store";
+import { ENDPOINTS } from "@serafort/api-contracts";
 
 export interface DeveloperApiKeyItem {
   id: number;

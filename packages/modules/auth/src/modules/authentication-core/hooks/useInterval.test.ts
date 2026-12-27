@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { useInterval } from '@cap/module-auth/modules/authentication-core/hooks/useInterval'
+import { useInterval } from '@auth/modules/authentication-core/hooks/useInterval'
 
 describe('useInterval', () => {
   beforeEach(() => {

@@ -3,8 +3,8 @@ import { errorMessage, errorName } from '../utils/errors'
 import { normalizeAuthUser } from '../../authentication-core/utils/normalizeAuthUser'
 import { startAuthentication, browserSupportsWebAuthnAutofill } from '@simplewebauthn/browser'
 import { mfaService } from '../services/mfa.service'
-import { useAuthStore } from '@cap/module-auth/modules/authentication-core/store'
-import { secureTokenManager, sessionStorageManager } from '@cap/platform-core'
+import { useAuthStore } from '@auth/modules/authentication-core/store'
+import { secureTokenManager, sessionStorageManager } from '@serafort/platform-core'
 
 /**
  * Hook to implement WebAuthn Conditional UI (Passkey Autofill)

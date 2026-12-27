@@ -14,6 +14,7 @@ import {
 } from '@mui/material'
 import Fingerprint from '@mui/icons-material/Fingerprint'
 import Security from '@mui/icons-material/Security'
+import Lock from '@mui/icons-material/Lock'
 import { useTranslation } from 'react-i18next'
 import { usePasskey } from '../../hooks'
 
@@ -54,7 +55,7 @@ export default function PasskeySetup({
   }
 
   const handleCancel = () => {
-    if (!isLoading) onClose?.()
+    if (!isLoading && !waitingForConfirmation) onClose?.()
   }
 
   return (
@@ -64,33 +65,39 @@ export default function PasskeySetup({
       maxWidth='xs'
       fullWidth
       aria-labelledby='passkey-setup-title'
-      // `PaperProps` is deprecated in MUI v7 in favour of slotProps.
       slotProps={{
         paper: {
           sx: {
-            borderRadius: 'var(--sf-radius-lg, 12px)',
-            p: 2,
+            borderRadius: 'var(--sf-radius-lg, 16px)',
+            p: { xs: 2, sm: 3 },
+            maxWidth: 440,
             bgcolor: 'background.paper',
             backgroundImage: 'none',
             border: '1px solid',
             borderColor: 'divider',
+            boxShadow: 'var(--sf-shadow-modal, 0 10px 15px -3px rgba(15, 23, 42, 0.08))',
           },
         },
       }}
     >
-      <DialogContent sx={{ px: 4, py: 5, textAlign: 'center' }}>
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+      <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 3, textAlign: 'center' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2.5 }}>
           <Avatar
             aria-hidden
-            variant='square'
             sx={{
-              width: 56,
-              height: 56,
-              bgcolor: 'transparent',
-              color: 'primary.main',
+              width: 52,
+              height: 52,
+              bgcolor: alpha(theme.palette.primary.main, 0.08),
+              color: 'var(--sf-mfa-primary, #0284C7)',
               borderRadius: 'var(--sf-radius-lg, 12px)',
               border: '2px solid',
-              borderColor: alpha(theme.palette.primary.main, 0.2),
+              borderColor: alpha(theme.palette.primary.main, 0.25),
+              '@keyframes pulseGlow': {
+                '0%': { boxShadow: '0 0 0 0 rgba(2, 132, 199, 0.45)' },
+                '70%': { boxShadow: '0 0 0 12px rgba(2, 132, 199, 0)' },
+                '100%': { boxShadow: '0 0 0 0 rgba(2, 132, 199, 0)' },
+              },
+              animation: waitingForConfirmation ? 'pulseGlow 1.8s infinite' : 'none',
             }}
           >
             <Fingerprint sx={{ fontSize: 32 }} />
@@ -108,7 +115,7 @@ export default function PasskeySetup({
         <Typography
           variant='body2'
           color='text.secondary'
-          sx={{ mb: 4, lineHeight: 1.6, maxInlineSize: 340, mx: 'auto' }}
+          sx={{ mb: 2.5, lineHeight: 1.55, maxInlineSize: 360, mx: 'auto', fontSize: '0.875rem' }}
         >
           {t(
             'passkey.setupDesc',
@@ -116,9 +123,36 @@ export default function PasskeySetup({
           )}
         </Typography>
 
+        {/* Benefit lockup */}
+        <Stack
+          direction='row'
+          spacing={1}
+          justifyContent='center'
+          alignItems='center'
+          sx={{
+            mb: 3,
+            py: 1,
+            px: 1.5,
+            borderRadius: 'var(--sf-radius-md, 8px)',
+            bgcolor: alpha(theme.palette.action.selected, 0.05),
+            border: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
+          <Typography variant='caption' sx={{ fontWeight: 600, color: 'text.secondary', fontSize: '0.75rem' }}>
+            ⚡ {t('passkey.benefitFaster', 'Faster sign-in')}
+          </Typography>
+          <Typography variant='caption' sx={{ color: 'text.disabled' }}>•</Typography>
+          <Typography variant='caption' sx={{ fontWeight: 600, color: 'text.secondary', fontSize: '0.75rem' }}>
+            🛡️ {t('passkey.benefitPhishingResistant', 'Phishing-resistant')}
+          </Typography>
+          <Typography variant='caption' sx={{ color: 'text.disabled' }}>•</Typography>
+          <Typography variant='caption' sx={{ fontWeight: 600, color: 'text.secondary', fontSize: '0.75rem' }}>
+            ☁️ {t('passkey.benefitSynced', 'Syncs across devices')}
+          </Typography>
+        </Stack>
+
         {error && (
-          // `textAlign: 'left'` pinned the message to the left even in Arabic.
-          // The logical value follows the writing direction.
           <Alert severity='error' sx={{ mb: 3, borderRadius: 'var(--sf-radius-md, 8px)', textAlign: 'start' }}>
             {error}
           </Alert>
@@ -135,12 +169,12 @@ export default function PasskeySetup({
               sx={{ bgcolor: 'action.hover', borderRadius: 'var(--sf-radius-md, 8px)', py: 2, px: 3 }}
             >
               <CircularProgress size={20} thickness={4} />
-              <Typography variant='body2' color='text.secondary' sx={{ fontWeight: 500 }}>
+              <Typography variant='body2' color='text.secondary' sx={{ fontWeight: 600 }}>
                 {t('passkey.waitingConfirmation', 'Waiting for confirmation…')}
               </Typography>
             </Stack>
             <Typography variant='caption' color='text.secondary'>
-              {t('passkey.checkBrowser', 'Your browser or device should be asking you to confirm.')}
+              {t('passkey.checkBrowser', 'Touch your sensor or follow your browser’s prompt.')}
             </Typography>
           </Stack>
         )}
@@ -148,44 +182,48 @@ export default function PasskeySetup({
         <Button
           fullWidth
           variant='contained'
-          // `color='info'` rather than a hand-set bgcolor: MUI then picks the
-          // channel's own contrastText, which stays legible under a tenant
-          // palette with a pale info colour.
-          color='info'
-          startIcon={<Security />}
+          startIcon={waitingForConfirmation ? <CircularProgress size={18} color='inherit' /> : <Security />}
           onClick={handleSetupPasskey}
-          disabled={isLoading}
+          disabled={isLoading || waitingForConfirmation}
           sx={{
-            minHeight: 48,
-            mb: 2,
-            borderRadius: 'var(--sf-radius-lg, 12px)',
-            fontWeight: 800,
+            minHeight: 44,
+            mb: 1.5,
+            borderRadius: 'var(--sf-radius-md, 8px)',
+            fontWeight: 700,
             textTransform: 'none',
-            boxShadow: 'var(--sf-shadow-glow, none)',
+            bgcolor: 'var(--sf-mfa-primary, #0284C7)',
+            color: '#FFFFFF',
+            '&:hover': {
+              bgcolor: 'var(--sf-mfa-primary-hover, #0369A1)',
+            },
+            '&.Mui-disabled': {
+              bgcolor: 'var(--sf-mfa-surface-subtle, #F1F5F9)',
+              color: 'var(--sf-mfa-text-disabled, #94A3B8)',
+            },
           }}
         >
-          {isLoading
+          {isLoading || waitingForConfirmation
             ? t('passkey.settingUp', 'Setting up…')
             : t('passkey.useSecurityKey', 'Use this device')}
         </Button>
 
-        {/*
-          Was a `<Link component='button' disabled>`. `disabled` is not a Link
-          prop, so it reached the DOM without disabling anything: the cancel
-          control stayed clickable during registration despite being styled as
-          though it were not.
-        */}
         <Button
           fullWidth
-          variant='text'
+          variant='outlined'
           onClick={handleCancel}
-          disabled={isLoading}
+          disabled={isLoading || waitingForConfirmation}
           sx={{
             minHeight: 44,
             fontWeight: 600,
             textTransform: 'none',
+            borderRadius: 'var(--sf-radius-md, 8px)',
+            borderColor: 'divider',
             color: 'text.secondary',
-            '&:hover': { color: 'text.primary' },
+            '&:hover': {
+              borderColor: 'text.primary',
+              color: 'text.primary',
+              bgcolor: 'transparent',
+            },
           }}
         >
           {t('common.cancel', 'Cancel')}
@@ -193,12 +231,12 @@ export default function PasskeySetup({
 
         <Stack
           direction='row'
-          spacing={0.5}
+          spacing={0.75}
           alignItems='center'
           justifyContent='center'
-          sx={{ mt: 4 }}
+          sx={{ mt: 3 }}
         >
-          <Security aria-hidden sx={{ fontSize: 14, color: 'text.disabled' }} />
+          <Lock aria-hidden sx={{ fontSize: 14, color: 'text.disabled' }} />
           <Typography variant='caption' color='text.disabled' sx={{ fontWeight: 500 }}>
             {t('passkey.securedByWebauthn', 'Secured by WebAuthn')}
           </Typography>

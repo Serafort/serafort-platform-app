@@ -1,8 +1,6 @@
 import type { StateCreator } from "zustand";
 import type { AppStore } from "../../types";
-import type { NavItemConfig } from "@cap/shared-types/module";
-
-import { VerticalNavState, HorizontalNavState } from "@cap/shared-types";
+import type { NavItemConfig, VerticalNavState, HorizontalNavState } from "@serafort/shared-types";
 
 export interface NavigationSlice {
   verticalNav: VerticalNavState;

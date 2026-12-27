@@ -4,7 +4,7 @@ import {
   type DeveloperApiKeyItem,
   type WebhookItem,
   type WebhookTestResult,
-} from '@cap/auth-contracts'
+} from '@serafort/auth-contracts'
 
 // ---------------------------------------------------------------------------
 // Query Key Registry

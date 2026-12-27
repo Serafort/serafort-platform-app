@@ -17,29 +17,50 @@ This directory serves as the inter-agent shared blackboard for the **Serafort Mu
 
 ## Active Task Schema (`active-task.json`)
 
-When an agent initiates a task or passes context to another specialist, it writes or updates `active-task.json`:
+When an agent initiates a task or passes context to another specialist, it writes or updates `active-task.json` conforming to the unified schema:
 
 ```json
 {
+  "$schema": "http://json-schema.org/draft-07/schema#",
   "taskId": "task-uuid-or-slug",
+  "feature": "tenant-storage-isolation-hardening",
+  "phase": "frontend",
   "originatingAgent": "@architect",
   "activeSpecialist": "@tenant-lifecycle",
-  "status": "in_progress",
-  "phase": "plan",
-  "context": {
-    "affectedPackages": ["@cap/platform-store", "@cap/layout"],
-    "tierRange": [1, 2],
-    "graphifyNodes": ["useTenant", "TenantProvider", "secureStorage"]
+  "targetFiles": {
+    "backend": [],
+    "contracts": [],
+    "frontend": [
+      "packages/platform-store/src/slices/tenantSlice.ts",
+      "packages/layout/src/components/ThemeBridge.tsx"
+    ]
   },
-  "findings": [
-    "Identified un-prefixed storage key in secureStorage slice for tenant preferences"
-  ],
+  "verificationStatus": {
+    "tenantScope": "skipped",
+    "routeParity": "skipped",
+    "architecture": "passed",
+    "typeCheck": "passed"
+  },
+  "notes": "Verified AES-GCM encryption on tenant-scoped key (tenantId:userId:key).",
   "verificationArtifacts": [
     ".agents/blackboard/shots/tenant-switch-verified.png"
-  ],
-  "nextAction": "Invoke @security to verify AES-GCM encryption on the new tenant scoped key"
+  ]
 }
 ```
+
+### Schema Property Specifications
+
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| `taskId` | `string` | Unique task identifier |
+| `feature` | `string` | Descriptive feature or bugfix slug |
+| `phase` | `enum` | `"backend"`, `"contract-sync"`, `"frontend"`, `"verification"`, `"completed"`, `"idle"` |
+| `originatingAgent` | `string` | Agent persona who created or initiated the task |
+| `activeSpecialist` | `string` | Specialist persona currently operating on the task |
+| `targetFiles` | `object` | Workspace-relative paths split into `backend`, `contracts`, and `frontend` arrays |
+| `verificationStatus` | `object` | Gate status (`pending`, `passed`, `failed`, or `skipped`). In isolated frontend workflows, `tenantScope` and `routeParity` are marked `"skipped"`, while `architecture` and `typeCheck` track local gates |
+| `notes` | `string` | Contextual notes, findings, or handoff comments |
+| `verificationArtifacts` | `array` | Output paths to Playwright screenshots, reports, or test logs |
 
 ---
 

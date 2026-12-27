@@ -1,4 +1,4 @@
-import { IAuthPlugin } from '@cap/platform-core'
+import { IAuthPlugin } from '@serafort/platform-core'
 import { Button } from '@mui/material'
 import PhonelinkLock from '@mui/icons-material/PhonelinkLock'
 

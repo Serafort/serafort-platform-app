@@ -17,7 +17,7 @@
  * it resolves each import to a real file before checking the tier, so it also
  * catches a relative-path escape across a package boundary (e.g. a file in
  * packages/layout/src doing `import x from '../../../platform-core/src/foo'`
- * instead of `from '@cap/platform-core'`) - a violation this script's
+ * instead of `from '@serafort/platform-core'`) - a violation this script's
  * specifier-string regex cannot see. Keep the two gates on ONE tier map by
  * always importing it here rather than copying it.
  *
@@ -32,43 +32,47 @@ const ROOT = resolve(import.meta.dirname, '..')
 
 /** Canonical tier ordinals. Higher may import lower; never the reverse. */
 export const TIERS = {
-  '@cap/shared-types': 0,      // Tier 0  Foundation
-  '@cap/api-contracts': 1,     // Tier 1  Contracts
-  '@cap/platform-store': 2,    // Tier 1  Core domain (state)
-  '@cap/theme': 3,             // Tier 1  Core domain (design system)
-  '@cap/auth-contracts': 4,    // Tier 2  Platform services
-  '@cap/authorization': 4,     // Tier 2  Platform services
-  '@cap/platform-core': 5,     // Tier 3  Platform facade
-  '@cap/layout': 6,            // Tier 4  Shell / layout engine
-  '@cap/module-auth': 7,       // Tier 5  Feature modules
-  '@cap/module-dashboard': 7,
-  '@cap/module-landing': 7,
-  '@cap/module-theme': 7,
-  '@cap/module-widget-studio': 7,
-  '@cap/app': 8,               // Tier 6  Shell app
+  '@serafort/shared-types': 0,      // Tier 0  Foundation
+  '@serafort/api-contracts': 1,     // Tier 1  Contracts
+  '@serafort/platform-store': 2,    // Tier 1  Core domain (state)
+  '@serafort/theme': 3,             // Tier 1  Core domain (design system)
+  '@serafort/auth-contracts': 4,    // Tier 2  Platform services
+  '@serafort/authorization': 4,     // Tier 2  Platform services
+  '@serafort/platform-core': 5,     // Tier 3  Platform facade
+  '@serafort/layout': 6,            // Tier 4  Shell / layout engine
+  '@serafort/module-auth': 7,       // Tier 5  Feature modules
+  '@serafort/module-dashboard': 7,
+  '@serafort/module-landing': 7,
+  '@serafort/module-theme': 7,
+  '@serafort/module-widget-studio': 7,
+  '@serafort/module-edge-nfc': 7,
+  '@serafort/module-sandbox': 7,
+  '@serafort/app': 8,               // Tier 6  Shell app
 }
 
 /** Package name -> source directory. */
 export const PACKAGE_DIRS = {
-  '@cap/shared-types': 'packages/shared-types/src',
-  '@cap/api-contracts': 'packages/api-contracts/src',
-  '@cap/platform-store': 'packages/platform-store/src',
-  '@cap/theme': 'packages/theme/src',
-  '@cap/auth-contracts': 'packages/auth-contracts/src',
-  '@cap/authorization': 'packages/authorization/src',
-  '@cap/platform-core': 'packages/platform-core/src',
-  '@cap/layout': 'packages/layout/src',
-  '@cap/module-auth': 'packages/modules/auth/src',
-  '@cap/module-dashboard': 'packages/modules/dashboard/src',
-  '@cap/module-landing': 'packages/modules/landing/src',
-  '@cap/module-theme': 'packages/modules/theme/src',
-  '@cap/module-widget-studio': 'packages/modules/widget-studio/src',
-  '@cap/app': 'app/src',
+  '@serafort/shared-types': 'packages/shared-types/src',
+  '@serafort/api-contracts': 'packages/api-contracts/src',
+  '@serafort/platform-store': 'packages/platform-store/src',
+  '@serafort/theme': 'packages/theme/src',
+  '@serafort/auth-contracts': 'packages/auth-contracts/src',
+  '@serafort/authorization': 'packages/authorization/src',
+  '@serafort/platform-core': 'packages/platform-core/src',
+  '@serafort/layout': 'packages/layout/src',
+  '@serafort/module-auth': 'packages/modules/auth/src',
+  '@serafort/module-dashboard': 'packages/modules/dashboard/src',
+  '@serafort/module-landing': 'packages/modules/landing/src',
+  '@serafort/module-theme': 'packages/modules/theme/src',
+  '@serafort/module-widget-studio': 'packages/modules/widget-studio/src',
+  '@serafort/module-edge-nfc': 'packages/modules/edge-nfc/src',
+  '@serafort/module-sandbox': 'packages/modules/sandbox/src',
+  '@serafort/app': 'app/src',
 }
 
-// Matches real module specifiers only - `from '@cap/x'`, `import('@cap/x')`,
-// `require('@cap/x')` - so @cap names inside comments or strings are ignored.
-const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*)["'](@cap\/[a-z0-9-]+)(?:\/[^"']*)?["']/g
+// Matches real module specifiers only - `from '@serafort/x'`, `import('@serafort/x')`,
+// `require('@serafort/x')` - so @cap names inside comments or strings are ignored.
+const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*)["'](@serafort\/[a-z0-9-]+)(?:\/[^"']*)?["']/g
 
 function walk(dir, out = []) {
   if (!existsSync(dir)) return out

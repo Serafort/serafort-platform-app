@@ -1,8 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Stack, Typography } from "@mui/material";
-import { LayoutModeEnum } from "@cap/shared-types";
-import type { Layout } from "@cap/shared-types";
+import { LayoutModeEnum } from "@serafort/shared-types";
+import type { Layout } from "@serafort/shared-types";
 import { ChoiceChip, SectionLabel } from "./studioUi";
 
 interface NavigationLayoutFieldProps {

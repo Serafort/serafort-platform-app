@@ -82,7 +82,7 @@ export const compilePath = (
 // the corresponding routes, so a module's `path.ts` is a one-line projection.
 // ===========================================================================
 
-/** @cap/module-landing */
+/** @serafort/module-landing */
 const landing = {
   home: "/",
   about: "/about",
@@ -93,18 +93,18 @@ const landing = {
   termsOfService: "/terms-of-service",
 } as const;
 
-/** @cap/module-dashboard */
+/** @serafort/module-dashboard */
 const dashboard = {
   dashboard: "/dashboard",
 } as const;
 
-/** @cap/module-theme */
+/** @serafort/module-theme */
 const theme = {
   theme: "/theme",
 } as const;
 
 /**
- * @cap/module-widget-studio
+ * @serafort/module-widget-studio
  * The studio is a panel on the dashboard, so `root` is its registry identity
  * rather than a routed page.
  */
@@ -115,10 +115,16 @@ const widgetStudio = {
 /**
  * auth :: authentication-core -- sign in/up, recovery, verification, email change.
  *
- * `/auth/verify-email/:email` and `/auth/recovery/forgot-password` are the URLs
- * the Authentication service emails to users. Changing either requires the
- * matching change in `Authentication/app/listeners/account_listener.ts` and
- * `Authentication/app/controllers/scim/users_controller.ts`.
+ * `/auth/verify-email`, `/auth/reset-password` (both token-only, `?token=`) and
+ * `/auth/recovery/forgot-password` are the URLs the Authentication service
+ * emails to users. Changing any of them requires the matching change in
+ * `Authentication/packages/core-auth/app/listeners/account_listener.ts` and
+ * `Authentication/packages/core-auth/app/controllers/scim/users_controller.ts`.
+ *
+ * The emailed links carry NO email address: an address in a URL leaks into
+ * proxy/CDN access logs, browser history and `Referer`, and moving it to a
+ * query string would not change that. The opaque `?token=` alone identifies the
+ * account.
  */
 const authenticationCore = {
   // --- sign in ---
@@ -128,6 +134,13 @@ const authenticationCore = {
   signup: "/auth/sign-up",
   checkEmail: "/auth/verify-email-confirmation",
   emailVerification: "/auth/verification/email-sent",
+  /** Token-only link: `/auth/verify-email?token=...` (current emailed form). */
+  verifyEmailToken: "/auth/verify-email",
+  /**
+   * @deprecated Links mailed before the token-only format carry the address in
+   * the path. Kept registered (additive) until those 24h links can no longer
+   * be outstanding; new mail uses `verifyEmailToken`.
+   */
   verifyEmail: "/auth/verify-email/:email",
   verificationLinkExpired: "/auth/verification-link-expired",
   registrationSuccess: "/auth/registration-success",
@@ -136,6 +149,13 @@ const authenticationCore = {
 
   // --- password recovery ---
   forgotPassword: "/auth/recovery/forgot-password",
+  /** Token-only link: `/auth/reset-password?token=...` (current emailed form). */
+  resetPasswordToken: "/auth/reset-password",
+  /**
+   * @deprecated Links mailed before the token-only format carry the address in
+   * the path. Kept registered (additive) until those 1h links can no longer be
+   * outstanding; new mail uses `resetPasswordToken`.
+   */
   resetPassword: "/auth/reset-password/:email",
   passwordResetSuccess: "/auth/recovery/password-reset-success",
 
@@ -178,12 +198,13 @@ const authorizationEngine = {
   domainVerification: "/admin/domain-verification",
 } as const;
 
-/** auth :: access-control -- physical NFC access, organization-scoped. */
-const accessControl = {
+/** edge-nfc :: physical NFC access, organization-scoped. */
+const edgeNfc = {
   cards: "/admin/access-control/cards",
   points: "/admin/access-control/points",
   logs: "/admin/access-control/logs",
 } as const;
+const accessControl = edgeNfc;
 
 /** auth :: billing -- plan, usage and upgrade screens. */
 const billing = {
@@ -285,6 +306,7 @@ const platformCluster = {
     queues: "/admin/monitoring/queues",
     anomalies: "/admin/monitoring/anomalies",
     alerts: "/admin/monitoring/alerts",
+    sessions: "/admin/monitoring/sessions",
   },
   system: {
     browserNotSupported: "/system/browser-not-supported",
@@ -461,6 +483,7 @@ export const AppPaths = {
   dashboard,
   theme,
   widgetStudio,
+  edgeNfc,
   auth: authenticationCore,
   authorization: authorizationEngine,
   accessControl,
@@ -493,8 +516,52 @@ export const AppPaths = {
  * Removing the gap means routing a screen and deleting the entry.
  */
 export const UNIMPLEMENTED_PATHS: Readonly<Record<string, string>> = {
-  // Empty, and worth keeping that way: every path in AppPaths currently
-  // resolves to a screen the router serves.
+  // These screens were parked in packages/modules/auth/_retired when the API moved to /api/v1: each one
+  // called a route the backend no longer serves. Route a screen again, and delete its entry, once the
+  // backend has the route.
+  "/auth/validate/:id?/:token?": "Retired screen: email-change and account-validation routes were removed from the API; no /api/v1 equivalent (see packages/modules/auth/_retired)",
+  "/auth/email/change-status": "Retired screen: email-change and account-validation routes were removed from the API; no /api/v1 equivalent (see packages/modules/auth/_retired)",
+  "/auth/email/verify-change/:token": "Retired screen: email-change and account-validation routes were removed from the API; no /api/v1 equivalent (see packages/modules/auth/_retired)",
+  "/auth/api-tokens": "Retired screen: role, permission, domain and personal-token management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/api-tokens/create/basic": "Retired screen: role, permission, domain and personal-token management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/api-tokens/create/restrictions": "Retired screen: role, permission, domain and personal-token management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/api-tokens/:tokenId": "Retired screen: role, permission, domain and personal-token management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/api-tokens/:tokenId/display": "Retired screen: role, permission, domain and personal-token management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/api-tokens/:tokenId/actions": "Retired screen: role, permission, domain and personal-token management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/roles/:id": "Retired screen: role, permission, domain and personal-token management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/domain-verification": "Retired screen: role, permission, domain and personal-token management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/mfa/setup/sms": "Retired screen: MFA method, SMS and passkey management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/mfa/manage": "Retired screen: MFA method, SMS and passkey management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/passkey/management": "Retired screen: MFA method, SMS and passkey management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/passkey/recovery": "Retired screen: MFA method, SMS and passkey management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/passkey/usage-stats": "Retired screen: MFA method, SMS and passkey management routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/developer": "Retired screen: monitoring, audit-chain, queue and scope routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/developer/scopes-registry": "Retired screen: monitoring, audit-chain, queue and scope routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/monitoring": "Retired screen: monitoring, audit-chain, queue and scope routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/monitoring/email-preview/:id": "Retired screen: monitoring, audit-chain, queue and scope routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/monitoring/email-testing": "Retired screen: monitoring, audit-chain, queue and scope routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/monitoring/export-audit": "Retired screen: monitoring, audit-chain, queue and scope routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/monitoring/mfa-analytics": "Retired screen: monitoring, audit-chain, queue and scope routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/monitoring/audit-chain": "Retired screen: monitoring, audit-chain, queue and scope routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/monitoring/anchors": "Retired screen: monitoring, audit-chain, queue and scope routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/monitoring/queues": "Retired screen: monitoring, audit-chain, queue and scope routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/account/active-sessions": "Retired screen: session, password and activity routes for the signed-in user are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/account/password/change": "Retired screen: session, password and activity routes for the signed-in user are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/auth/account/activity-timeline": "Retired screen: session, password and activity routes for the signed-in user are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/organizations/:id": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/organizations/:id/invitations": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/user/:id": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/user/:id/ban": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/admin/compliance/reports": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/profile": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/profile/linked-accounts": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/user/change-email": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/user/deactivate": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/user/delete": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/user/email-change-status": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/user/initiate-email-change": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/account/privacy": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
+  "/account/privacy/erasure": "Retired screen: profile, settings, privacy, organization and user-admin routes are not on /api/v1 (see packages/modules/auth/_retired)",
 } as const;
 
 export type AppPathsType = typeof AppPaths;

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { apiClient } from '@cap/platform-core'
+import { apiClient } from '@serafort/platform-core'
 import billingService, { getBillingErrorCode, getBillingErrorStatus } from './billing.service'
 import { UnsafeRedirectError } from '../utils/redirect'
 
-vi.mock('@cap/platform-core', async () => {
-  const actual = await vi.importActual('@cap/platform-core')
+vi.mock('@serafort/platform-core', async () => {
+  const actual = await vi.importActual('@serafort/platform-core')
   return {
     ...actual,
     apiClient: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },

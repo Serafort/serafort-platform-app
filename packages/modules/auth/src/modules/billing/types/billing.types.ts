@@ -1,5 +1,5 @@
-// The wire shapes live in @cap/api-contracts (Tier 1) so the 402 handler in
-// @cap/platform-store and this module agree on them. Re-exported here so the
+// The wire shapes live in @serafort/api-contracts (Tier 1) so the 402 handler in
+// @serafort/platform-store and this module agree on them. Re-exported here so the
 // screens import one place.
 export {
   BILLING_FEATURES,
@@ -8,7 +8,7 @@ export {
   BILLING_PLAN_KEYS,
   BILLING_PURCHASABLE_PLANS,
   parseFeatureNotEntitled,
-} from '@cap/platform-core'
+} from '@serafort/platform-core'
 export type {
   BillingCheckoutRequest,
   BillingEntitlements,
@@ -27,7 +27,7 @@ export type {
   BillingUsage,
   BillingUsageMetric,
   FeatureNotEntitledPayload,
-} from '@cap/platform-core'
+} from '@serafort/platform-core'
 
 /** How full a metered limit is, for choosing the meter's colour. */
 export type UsageSeverity = 'ok' | 'warning' | 'error' | 'unlimited' | 'excluded'

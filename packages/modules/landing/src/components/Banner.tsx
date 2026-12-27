@@ -62,11 +62,11 @@ const Banner: React.FC = () => {
               component='h1'
               variant='h3'
               gutterBottom
-              sx={{ fontWeight: 600, color: '#fff' }}
+              sx={{ fontWeight: 600, color: 'common.white' }}
             >
               {bannerContent.title}
             </Typography>
-            <Typography variant='h5' paragraph sx={{ color: '#fff' }}>
+            <Typography variant='h5' paragraph sx={{ color: 'common.white' }}>
               {bannerContent.description}
             </Typography>
             {/* Optional: Add link/CTA button here */}

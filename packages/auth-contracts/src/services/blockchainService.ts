@@ -1,5 +1,5 @@
-import { apiClient, FetchResponse } from "@cap/platform-store";
-import { API_ENDPOINTS } from "@cap/api-contracts";
+import { apiClient, FetchResponse } from "@serafort/platform-store";
+import { API_ENDPOINTS } from "@serafort/api-contracts";
 
 export interface DIDDocument {
   id: string;

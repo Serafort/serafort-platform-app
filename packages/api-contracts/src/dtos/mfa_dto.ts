@@ -6,7 +6,7 @@
 
 /**
  * Multi-Factor Authentication (MFA) DTOs
- * Aligned with @cap/shared-types and @cap/auth-contracts.
+ * Aligned with @serafort/shared-types and @serafort/auth-contracts.
  */
 
 export interface TotpSetupResponseDTO {

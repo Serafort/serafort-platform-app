@@ -2,8 +2,8 @@ import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react'
 import GlobalStyles from '@mui/material/GlobalStyles'
 import CssBaseline from '@mui/material/CssBaseline'
 import { ThemeProvider as MuiThemeProvider, StyledEngineProvider } from '@mui/material/styles'
-import { useSettings } from '@cap/platform-store'
-import { useTenant } from '@cap/platform-core'
+import { useSettings } from '@serafort/platform-store'
+import { useShellTenant } from '../contexts/ShellAdapterContext'
 import {
   composeMuiThemeMemoized,
   TenantThemeProvider,
@@ -21,10 +21,10 @@ import {
   semanticTextCssVars,
   serafortAliasCssVars,
   brandCssVariables,
-} from '@cap/theme'
-import type { TenantThemeConfig } from '@cap/theme'
-import type { Settings, Mode, SystemMode, Direction } from '@cap/shared-types'
-import { getLangDirection } from '@cap/shared-types'
+} from '@serafort/theme'
+import type { TenantThemeConfig } from '@serafort/theme'
+import type { Settings, Mode, SystemMode, Direction } from '@serafort/shared-types'
+import { getLangDirection } from '@serafort/shared-types'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -79,7 +79,7 @@ export const ThemeBridge = ({ children }: { children: React.ReactNode }) => {
     refetchTheme,
     updateTheme,
     saveTheme,
-  } = useTenant()
+  } = useShellTenant()
 
   const isEditing = useThemeEditorStore((s) => s.isEditing)
   const draftConfig = useThemeEditorStore((s) => s.draftConfig)
@@ -124,7 +124,7 @@ export const ThemeBridge = ({ children }: { children: React.ReactNode }) => {
   }, [persistedConfig, updateSettings])
 
   // Writing direction follows the active language, not a separate setting.
-  // `langDirection` in @cap/shared-types is the single source of truth.
+  // `langDirection` in @serafort/shared-types is the single source of truth.
   const { i18n: i18nInstance } = useTranslation()
   const activeLocale = i18nInstance?.language ?? 'en'
   const direction = getLangDirection(activeLocale)
@@ -221,6 +221,7 @@ export const ThemeBridge = ({ children }: { children: React.ReactNode }) => {
 
   const handleUpdateTheme = useCallback(
     async (updates: any) => {
+      if (!updateTheme) return
       if (tenantConfig) {
         await updateTheme({ ...(tenantConfig as any), ...updates })
       } else {
@@ -232,6 +233,7 @@ export const ThemeBridge = ({ children }: { children: React.ReactNode }) => {
 
   const handleSaveTheme = useCallback(
     async (updatedConfig: any) => {
+      if (!saveTheme) return
       if (tenantConfig) {
         await saveTheme({ ...(tenantConfig as any), ...updatedConfig })
       } else {
@@ -247,9 +249,9 @@ export const ThemeBridge = ({ children }: { children: React.ReactNode }) => {
       <ThemeSettingsProvider settings={settings}>
         <TenantThemeProvider
           theme={activeConfig as any}
-          isLoading={isLoadingTheme}
-          error={errorTheme}
-          refetch={refetchTheme}
+          isLoading={Boolean(isLoadingTheme)}
+          error={errorTheme ?? null}
+          refetch={refetchTheme ?? (async () => {})}
           updateTheme={handleUpdateTheme}
           saveTheme={handleSaveTheme}
         >
@@ -263,7 +265,7 @@ export const ThemeBridge = ({ children }: { children: React.ReactNode }) => {
                   // scale-alias layer (space / radius / shadow / feedback text),
                   // all mode-resolved. These carry no per-tenant knob, so they
                   // are emitted here from the composed MUI theme rather than
-                  // through applyThemeVariablesSync. The `@cap/theme`
+                  // through applyThemeVariablesSync. The `@serafort/theme`
                   // GlobalStyles also emits them, but it only renders under
                   // DesignSystemProvider (Storybook / tests), not in the app
                   // shell — this is the live path.

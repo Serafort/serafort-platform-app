@@ -1,14 +1,14 @@
 import { useTheme } from '@mui/material/styles'
 import PerfectScrollbar from 'react-perfect-scrollbar'
-import type { Dictionary } from '@cap/shared-types'
-import { useSettings } from '@cap/platform-store'
+import type { Dictionary } from '@serafort/shared-types'
+import { useSettings } from '@serafort/platform-store'
 import {
   adminMenuTokens,
   getAdminMenuButtonActiveShadow,
   getAdminMenuButtonActiveBg,
   getAdminMenuButtonHoverBg,
   getAdminMenuSectionLabelColor,
-} from '@cap/theme'
+} from '@serafort/theme'
 import { useVerticalNav } from '../../hooks/useVerticalNav'
 import { Menu } from '../vertical-menu'
 import type { VerticalMenuContextProps } from '../components/vertical-menu/Menu'

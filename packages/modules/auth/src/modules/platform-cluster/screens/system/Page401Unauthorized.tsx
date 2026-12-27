@@ -1,116 +1,76 @@
 import { useNavigate } from 'react-router-dom'
-import { Box, Button, Typography, Avatar, alpha, useTheme, Stack } from '@mui/material'
+import { Button, Box, Typography, alpha, useTheme } from '@mui/material'
 import LockOutlined from '@mui/icons-material/LockOutlined'
 import Home from '@mui/icons-material/Home'
 import { ForwardIcon as ArrowForward } from '../../components/common/DirectionalIcon'
 import { useTranslation } from 'react-i18next'
-import { AuthPageLayout } from '@idaas/authentication-core/components/shared/auth'
+import { AppPaths } from '@serafort/shared-types'
 import { Path } from '../../../../routes/path'
+import SystemErrorLayout from './components/SystemErrorLayout'
 
 export default function Page401Unauthorized() {
   const { t } = useTranslation('auth')
-  const theme = useTheme()
   const navigate = useNavigate()
+  const theme = useTheme()
 
   return (
-    <AuthPageLayout maxWidth={480}>
-      <Box sx={{ width: '100%', textAlign: 'center' }}>
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-          <Avatar
-            variant='rounded'
-            sx={{
-              width: 64,
-              height: 64,
-              bgcolor: alpha(theme.palette.warning.main, 0.1),
-              color: 'warning.main',
-              borderRadius: 'var(--sf-radius-lg, 16px)',
-              border: '1px solid',
-              borderColor: alpha(theme.palette.warning.main, 0.2),
-            }}
-          >
-            <LockOutlined sx={{ fontSize: 32 }} />
-          </Avatar>
-        </Box>
-
-        <Typography
-          variant='overline'
-          sx={{
-            fontWeight: 800,
-            color: 'warning.main',
-            letterSpacing: '0.1em',
-            display: 'block',
-            mb: 1,
-          }}
-        >
-          401 {t('system.error', 'Error')}
-        </Typography>
-        <Typography variant='h4' sx={{ fontWeight: 800, mb: 1.5, letterSpacing: '-0.025em' }}>
-          {t('system.unauthorizedHeading', 'Access Denied')}
-        </Typography>
-        <Typography
-          variant='body2'
-          color='text.secondary'
-          sx={{ fontWeight: 500, mb: 4, lineHeight: 1.6, maxWidth: 400, mx: 'auto' }}
-        >
-          {t(
-            'system.unauthorizedDescription',
-            "You don't have permission to access this page. Please make sure you're signed in with the correct account.",
-          )}
-        </Typography>
-
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+    <SystemErrorLayout
+      icon={<LockOutlined sx={{ fontSize: 32 }} />}
+      iconColor="#B45309"
+      overline={`401 · ${t('system.error_401', 'UNAUTHORIZED')}`}
+      overlineColor="#B45309"
+      title={t('system.unauthorizedHeading', 'Access Denied')}
+      description={t(
+        'system.unauthorizedDescription',
+        "You don't have permission to access this page. Please make sure you're signed in with the correct account.",
+      )}
+      actions={
+        <>
           <Button
             variant='outlined'
-            fullWidth
-            onClick={() => navigate('/')}
+            onClick={() => navigate(AppPaths.landing.home)}
             startIcon={<Home />}
             sx={{
-              minHeight: 48,
-              borderRadius: 'var(--sf-radius-md, 8px)',
               fontWeight: 600,
               textTransform: 'none',
-              borderColor: 'divider',
-              color: 'text.primary',
+              borderColor: '#CBD5E1',
+              color: '#0F172A',
               '&:hover': {
-                borderColor: 'text.primary',
+                borderColor: '#0F172A',
                 bgcolor: alpha(theme.palette.action.hover, 0.5),
               },
             }}
           >
-            {t('system.backHome', 'Back Home')}
+            {t('system.backHome', 'Return to Home')}
           </Button>
           <Button
             variant='contained'
-            fullWidth
             onClick={() => navigate(Path.auth.signin)}
             endIcon={<ArrowForward />}
             sx={{
-              minHeight: 48,
-              borderRadius: 'var(--sf-radius-md, 8px)',
               fontWeight: 700,
               textTransform: 'none',
-              bgcolor: 'primary.main',
-              color: 'primary.contrastText',
+              bgcolor: '#0284C7',
+              color: '#FFFFFF',
               boxShadow: 'none',
               '&:hover': {
+                bgcolor: '#0369A1',
                 boxShadow: 1,
               },
             }}
           >
-            {t('common.loginButton', 'Log In')}
+            {t('common.signinButton', 'Sign In')}
           </Button>
-        </Stack>
-
+        </>
+      }
+      footer={
         <Typography
           variant='caption'
-          sx={{ mt: 4, display: 'block', color: 'text.disabled', fontWeight: 500 }}
+          sx={{ display: 'block', color: '#94A3B8', fontWeight: 500, fontFamily: 'monospace' }}
         >
-          {t('system.incidentId', 'Incident ID')}:{' '}
-          <Box component='span' sx={{ fontFamily: 'monospace' }}>
-            UNAUTH-{new Date().getFullYear()}-REF-4829
-          </Box>
+          {t('system.incidentId', 'Trace ID')}: UNAUTH-{new Date().getFullYear()}-REF-4829
         </Typography>
-      </Box>
-    </AuthPageLayout>
+      }
+    />
   )
 }

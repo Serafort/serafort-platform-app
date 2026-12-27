@@ -33,8 +33,8 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile'
 import { useTranslation } from 'react-i18next'
 
-import { modulesRouterService } from '@cap/platform-core'
-import type { ModulePipelineJob, PipelineStage } from '@cap/shared-types'
+import { modulesRouterService } from '@serafort/platform-core'
+import type { ModulePipelineJob, PipelineStage } from '@serafort/shared-types'
 
 interface ModuleUploadModalProps {
   open: boolean

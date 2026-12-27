@@ -4,9 +4,9 @@ import { Box, Button, Typography, Link as MuiLink } from '@mui/material'
 import CheckCircle from '@mui/icons-material/CheckCircle'
 import ArrowForward from '@mui/icons-material/ArrowForward'
 import { useTranslation } from 'react-i18next'
-import { Path } from '@cap/module-auth/routes/path'
+import { Path } from '@auth/routes/path'
 import { AuthOutcomeScreen, AuthRedirectChip } from '../../components/shared/auth'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 
 const REDIRECT_SECONDS = 5
 

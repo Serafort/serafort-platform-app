@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import CircleIcon from "@mui/icons-material/Circle";
 import { resolveDynamicIcon } from "./dynamicIconRegistry";
-import type { WidgetRenderNode, WidgetAction } from "@cap/shared-types";
+import type { WidgetRenderNode, WidgetAction } from "@serafort/shared-types";
 
 export interface DynamicLayoutWidgetProps {
   nodes?: WidgetRenderNode[];

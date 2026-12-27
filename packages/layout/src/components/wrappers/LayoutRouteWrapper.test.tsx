@@ -11,8 +11,8 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import React from 'react'
 import { render, cleanup } from '@testing-library/react'
 import { LayoutRouteWrapper } from './LayoutRouteWrapper'
-import { useAppStore } from '@cap/platform-store'
-import { RouteLayoutEnum } from '@cap/shared-types'
+import { useAppStore } from '@serafort/platform-store'
+import { RouteLayoutEnum } from '@serafort/shared-types'
 
 describe('LayoutRouteWrapper', () => {
   beforeEach(() => {

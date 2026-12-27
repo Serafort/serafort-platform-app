@@ -3,7 +3,7 @@ import { Link as RouterLink, useSearchParams } from 'react-router-dom'
 import { Alert, Box, Button, Chip, Stack } from '@mui/material'
 import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined'
 import { useTranslation } from 'react-i18next'
-import { useCan } from '@cap/authorization'
+import { useCan } from '@serafort/authorization'
 import { AdminDataState, AdminPageHeader } from '../../authentication-core/components/shared/admin'
 import {
   BILLING_FEATURES,
@@ -43,6 +43,8 @@ const asPlanKey = (value: string | null): BillingPlanKey | null =>
 const isPurchasable = (key: BillingPlanKey): key is BillingPurchasablePlan =>
   (BILLING_PURCHASABLE_PLANS as readonly string[]).includes(key)
 
+import LayersOutlined from '@mui/icons-material/LayersOutlined'
+
 export const BillingUpgrade: React.FC = () => {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()
@@ -51,6 +53,7 @@ export const BillingUpgrade: React.FC = () => {
   const entitlementsQuery = useEntitlementsQuery()
   const checkout = useCheckoutMutation()
   const portal = usePortalMutation()
+  const [interval, setInterval] = React.useState<'monthly' | 'annual'>('annual')
 
   const feature = asFeature(searchParams.get('feature'))
   const requiredPlan = asPlanKey(searchParams.get('required_plan'))
@@ -73,7 +76,7 @@ export const BillingUpgrade: React.FC = () => {
       <AdminPageHeader
         title={t('billing.upgrade.title', 'Choose a plan')}
         description={t('billing.upgrade.subtitle', 'Compare plans and upgrade when you need more.')}
-        icon={<WorkspacePremiumOutlined />}
+        icon={<LayersOutlined />}
         breadcrumbs={[
           { label: t('billing.overview.title', 'Billing & plan'), to: Path.overview },
           { label: t('billing.upgrade.title', 'Choose a plan') },
@@ -126,48 +129,148 @@ export const BillingUpgrade: React.FC = () => {
         error={plansQuery.error}
         onRetry={() => plansQuery.refetch()}
       >
+        {/* Billing Interval Segmented Switch */}
+        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+          <Box
+            sx={{
+              display: 'inline-flex',
+              p: 0.5,
+              borderRadius: 2,
+              bgcolor: (theme) =>
+                theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : '#F1F5F9',
+              border: 1,
+              borderColor: 'divider',
+              gap: 0.5,
+            }}
+          >
+            <Button
+              size='small'
+              onClick={() => setInterval('monthly')}
+              sx={{
+                px: 2.5,
+                py: 0.75,
+                borderRadius: 1.5,
+                fontWeight: interval === 'monthly' ? 700 : 500,
+                color: interval === 'monthly' ? 'text.primary' : 'text.secondary',
+                bgcolor:
+                  interval === 'monthly'
+                    ? (theme) => (theme.palette.mode === 'dark' ? 'action.selected' : '#FFFFFF')
+                    : 'transparent',
+                boxShadow: interval === 'monthly' ? 1 : 0,
+                '&:hover': {
+                  bgcolor:
+                    interval === 'monthly'
+                      ? (theme) => (theme.palette.mode === 'dark' ? 'action.selected' : '#FFFFFF')
+                      : 'action.hover',
+                },
+              }}
+            >
+              {t('billing.upgrade.monthly', 'Monthly Billing')}
+            </Button>
+            <Button
+              size='small'
+              onClick={() => setInterval('annual')}
+              sx={{
+                px: 2.5,
+                py: 0.75,
+                borderRadius: 1.5,
+                fontWeight: interval === 'annual' ? 700 : 500,
+                color: interval === 'annual' ? 'text.primary' : 'text.secondary',
+                bgcolor:
+                  interval === 'annual'
+                    ? (theme) => (theme.palette.mode === 'dark' ? 'action.selected' : '#FFFFFF')
+                    : 'transparent',
+                boxShadow: interval === 'annual' ? 1 : 0,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                '&:hover': {
+                  bgcolor:
+                    interval === 'annual'
+                      ? (theme) => (theme.palette.mode === 'dark' ? 'action.selected' : '#FFFFFF')
+                      : 'action.hover',
+                },
+              }}
+            >
+              <span>{t('billing.upgrade.annual', 'Annual Billing')}</span>
+              <Chip
+                label='Save 20%'
+                size='small'
+                sx={{
+                  bgcolor: 'success.main',
+                  color: '#FFFFFF',
+                  fontWeight: 700,
+                  fontSize: '0.6875rem',
+                  height: 20,
+                  cursor: 'pointer',
+                }}
+              />
+            </Button>
+          </Box>
+        </Box>
+
         <Box
           sx={{
             display: 'grid',
-            gap: 2,
+            gap: 2.5,
             gridTemplateColumns: { xs: '1fr', md: `repeat(${Math.max(plans.length, 1)}, 1fr)` },
           }}
         >
           {plans.map((plan) => {
             const isCurrent = plan.key === currentKey
             const canPurchase = isPurchasable(plan.key) && plan.sort_order > currentOrder
+            const isPro = plan.key === 'pro'
             return (
               <PlanCard
                 key={plan.key}
                 plan={plan}
                 isCurrent={isCurrent}
                 isRecommended={plan.key === recommendedKey}
+                interval={interval}
                 action={
                   canPurchase ? (
                     <Button
                       fullWidth
-                      variant={plan.key === recommendedKey ? 'contained' : 'outlined'}
+                      variant={isPro || plan.key === recommendedKey ? 'contained' : 'outlined'}
                       disabled={!isAdmin || checkout.isPending}
                       onClick={() => checkout.mutate(plan.key as BillingPurchasablePlan)}
-                      sx={{ minHeight: 44 }}
+                      sx={{
+                        minHeight: 44,
+                        fontWeight: 600,
+                        ...(isPro && {
+                          bgcolor: '#0284C7',
+                          color: '#FFFFFF',
+                          '&:hover': { bgcolor: '#0369A1' },
+                        }),
+                      }}
                     >
                       {pendingPlan === plan.key
                         ? '…'
                         : t('billing.upgrade.select', 'Upgrade to {{plan}}', { plan: plan.name })}
                     </Button>
                   ) : isCurrent ? (
-                    <Chip label={t('billing.upgrade.current', 'Current plan')} color='primary' />
+                    <Button
+                      fullWidth
+                      disabled
+                      sx={{
+                        minHeight: 44,
+                        bgcolor: (theme) =>
+                          theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.04)' : '#F8FAFC',
+                        color: 'text.disabled',
+                        border: 1,
+                        borderColor: 'divider',
+                        fontWeight: 600,
+                        cursor: 'default',
+                      }}
+                    >
+                      {t('billing.upgrade.current', 'Current plan')}
+                    </Button>
                   ) : null
                 }
               />
             )
           })}
         </Box>
-        <Stack direction='row' sx={{ mt: 3 }}>
-          <Button component={RouterLink} to={Path.overview}>
-            {t('billing.overview.title', 'Billing & plan')}
-          </Button>
-        </Stack>
       </AdminDataState>
     </Box>
   )

@@ -2,10 +2,10 @@
  * I18n registry for the billing module.
  *
  * Registers the module's dictionaries and re-exports the canonical i18n
- * functions from @cap/platform-core.
+ * functions from @serafort/platform-core.
  */
 
-import { registerDictionary } from '@cap/platform-core'
+import { registerDictionary } from '@serafort/platform-core'
 import en from '../data/dictionaries/en.json'
 import fr from '../data/dictionaries/fr.json'
 import ar from '../data/dictionaries/ar.json'
@@ -25,4 +25,4 @@ export {
   type DictionaryMap,
   i18n,
   type Locale,
-} from '@cap/platform-core'
+} from '@serafort/platform-core'

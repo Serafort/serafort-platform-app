@@ -471,37 +471,52 @@ export default function SSFConfiguration() {
                 : t('auth.sso.transmitter_paused', 'Transmitter Paused')
             }
           >
-            <FormControlLabel
-              control={
-                <Switch checked={ssfEnabled} onChange={handleSsfEnabledChange} color='success' />
-              }
-              label={
+            <Box
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 1.5,
+                bgcolor: alpha(
+                  ssfEnabled ? theme.palette.success.main : theme.palette.warning.main,
+                  0.08,
+                ),
+                px: 2,
+                py: 0.75,
+                borderRadius: 'var(--sf-radius-md, 8px)',
+                border: '1px solid',
+                borderColor: alpha(
+                  ssfEnabled ? theme.palette.success.main : theme.palette.warning.main,
+                  0.25,
+                ),
+              }}
+            >
+              <Switch checked={ssfEnabled} onChange={handleSsfEnabledChange} color='success' size='small' />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                <Box
+                  sx={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: '50%',
+                    bgcolor: ssfEnabled ? 'success.main' : 'warning.main',
+                    boxShadow: ssfEnabled ? `0 0 6px ${theme.palette.success.main}` : 'none',
+                  }}
+                />
                 <Typography
                   variant='caption'
-                  sx={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}
+                  sx={{
+                    fontWeight: 800,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                    fontSize: '0.6875rem',
+                    color: ssfEnabled ? 'success.dark' : 'warning.dark',
+                  }}
                 >
                   {ssfEnabled
                     ? t('auth.sso.status_active', 'Active')
                     : t('auth.sso.status_paused', 'Paused')}
                 </Typography>
-              }
-              sx={{
-                bgcolor: alpha(
-                  ssfEnabled ? theme.palette.success.main : theme.palette.error.main,
-                  0.1,
-                ),
-                px: 2,
-                py: 0.5,
-                borderRadius: 'var(--sf-radius-md, 12px)',
-                border: '1px solid',
-                borderColor: alpha(
-                  ssfEnabled ? theme.palette.success.main : theme.palette.error.main,
-                  0.2,
-                ),
-                backdropFilter: 'blur(10px)',
-                mr: 0,
-              }}
-            />
+              </Box>
+            </Box>
           </Tooltip>
           <Tooltip
             title={
@@ -588,6 +603,7 @@ export default function SSFConfiguration() {
                     fullWidth
                     label={t('auth.sso.issuer_url', 'Issuer URL')}
                     value={issuerUrl}
+                    placeholder='https://auth.serafort.com/api/auth/ssf'
                     onChange={handleIssuerUrlChange}
                     sx={fieldSx}
                     slotProps={{

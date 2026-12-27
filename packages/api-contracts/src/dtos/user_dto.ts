@@ -6,7 +6,7 @@
 
 /**
  * User & Profile DTOs
- * Aligned with @cap/shared-types and @cap/auth-contracts.
+ * Aligned with @serafort/shared-types and @serafort/auth-contracts.
  */
 
 export interface UserDTO {

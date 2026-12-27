@@ -1,6 +1,5 @@
 import React from 'react'
-import { IAuthPlugin, IAuthRegistry } from '@cap/platform-core'
-import TenantService from '@cap/platform-core/services/tenantService'
+import { IAuthPlugin, IAuthRegistry, TenantService } from '@serafort/platform-core'
 
 // Statically define the metadata and lazy load the implementations
 const knownPlugins: Record<string, IAuthPlugin> = {

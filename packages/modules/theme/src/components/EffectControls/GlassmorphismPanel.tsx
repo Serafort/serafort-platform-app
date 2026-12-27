@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Box, TextField, Typography } from "@mui/material";
-import type { GlassmorphismConfig } from "@cap/theme";
+import type { GlassmorphismConfig } from "@serafort/theme";
 import {
   EmptyHint,
   FieldLabel,

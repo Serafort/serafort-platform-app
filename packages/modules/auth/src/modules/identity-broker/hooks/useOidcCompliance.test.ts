@@ -8,7 +8,7 @@ import {
   useOidcTokenRevocation,
   useOidcEndSession,
   oidcComplianceKeys,
-} from '@cap/module-auth/modules/identity-broker/hooks/useOidcCompliance'
+} from '@auth/modules/identity-broker/hooks/useOidcCompliance'
 
 const { mockUserinfo, mockIntrospect, mockRevoke, mockEndSession } = vi.hoisted(() => ({
   mockUserinfo: vi.fn(),

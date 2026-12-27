@@ -4,7 +4,7 @@
  * Defines the Widget DSL (Widget Definition Language), agent pipeline types,
  * and widget lifecycle types for the AI-Powered Agentic Widget Generation Platform.
  *
- * These types are in @cap/shared-types (Tier 0) so they are available to all packages
+ * These types are in @serafort/shared-types (Tier 0) so they are available to all packages
  * without circular dependency concerns.
  */
 
@@ -119,7 +119,7 @@ export interface WidgetDefinition {
    *
    * Drafts are persisted in the browser, so definitions written by an older
    * build outlive that build. Absent means "before versioning existed" - see
-   * DSL_SCHEMA_VERSION and migrateWidgetDsl in @cap/module-widget-studio.
+   * DSL_SCHEMA_VERSION and migrateWidgetDsl in @serafort/module-widget-studio.
    */
   schemaVersion?: number;
   /** Unique widget instance identifier (UUID) */

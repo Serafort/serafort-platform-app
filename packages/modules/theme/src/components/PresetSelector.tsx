@@ -1,8 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Chip, Typography, useTheme } from "@mui/material";
-import type { ThemePresetId } from "@cap/theme";
-import { PRESET_LIST } from "@cap/theme";
+import type { ThemePresetId } from "@serafort/theme";
+import { PRESET_LIST } from "@serafort/theme";
 import {
   AutoGrid,
   PanelHeader,

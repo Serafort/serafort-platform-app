@@ -8,7 +8,7 @@ import type {} from "@mui/lab/themeAugmentation";
 import { useMedia } from "react-use";
 import stylisRTLPlugin from "stylis-plugin-rtl";
 
-import type { ChildrenType, Direction, SystemMode } from "@cap/shared-types";
+import type { ChildrenType, Direction, SystemMode } from "@serafort/shared-types";
 import ModeChanger from "./ModeChanger";
 import { useTenantThemeContext } from "../../../context/TenantThemeContext";
 import { composeMuiTheme } from "../../../utils/composeMuiTheme";

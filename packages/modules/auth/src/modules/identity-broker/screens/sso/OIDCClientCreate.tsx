@@ -25,6 +25,7 @@ import {
   AlertTitle,
   Tooltip,
   Stack,
+  Chip,
 } from '@mui/material'
 import Add from '@mui/icons-material/Add'
 import ContentCopy from '@mui/icons-material/ContentCopy'
@@ -39,9 +40,10 @@ import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'react-toastify'
-import { Path, useCreateOIDCClient } from '@auth'
-import { buildLayoutSurfaceEffect } from '@cap/layout'
-import { getTenantThemeEffects } from '@cap/theme'
+import { Path } from '../../../../routes/path'
+import { useCreateOIDCClient } from '../../hooks/useOidcCompliance'
+import { buildLayoutSurfaceEffect } from '@serafort/layout'
+import { getTenantThemeEffects } from '@serafort/theme'
 import { errorMessage } from '../../utils/errorMessage'
 
 const createOidcSchema = z.object({
@@ -53,6 +55,37 @@ const createOidcSchema = z.object({
   grantTypes: z.array(z.string()).min(1, 'Select at least one grant type'),
   responseTypes: z.array(z.string()).min(1, 'Select at least one response type'),
 })
+
+const CLIENT_TEMPLATES = [
+  {
+    label: 'Next.js / Vercel',
+    name: 'Next.js Web Portal',
+    redirectUris: 'https://myapp.vercel.app/api/auth/callback/oidc',
+    grantTypes: ['authorization_code', 'refresh_token'],
+    responseTypes: ['code'],
+  },
+  {
+    label: 'Single Page App',
+    name: 'Single Page App (SPA)',
+    redirectUris: 'https://app.example.com/oauth/callback',
+    grantTypes: ['authorization_code'],
+    responseTypes: ['code'],
+  },
+  {
+    label: 'Backend M2M',
+    name: 'Internal Microservice',
+    redirectUris: 'https://service.example.com/oauth/callback',
+    grantTypes: ['client_credentials'],
+    responseTypes: ['token'],
+  },
+  {
+    label: 'CLI / Desktop',
+    name: 'Developer CLI Tool',
+    redirectUris: 'http://localhost:8080/callback',
+    grantTypes: ['authorization_code', 'refresh_token'],
+    responseTypes: ['code'],
+  },
+] as const
 
 type OidcFormData = z.infer<typeof createOidcSchema>
 
@@ -71,6 +104,7 @@ export default function OIDCClientCreate() {
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<OidcFormData>({
     resolver: zodResolver(createOidcSchema),
@@ -99,8 +133,8 @@ export default function OIDCClientCreate() {
         if (res.data) {
           toast.success(t('auth.sso.client_created', 'OIDC Client registered successfully'))
           setNewCredentials({
-            clientId: res.data.client_id,
-            clientSecret: res.data.client_secret || '',
+            clientId: res.data.client_id || res.data.clientId || '',
+            clientSecret: res.data.client_secret || res.data.clientSecret || '',
           })
         }
       },
@@ -320,6 +354,61 @@ export default function OIDCClientCreate() {
           })}
         >
           <Box component='form' onSubmit={handleSubmit(onSubmit)} sx={{ p: 4 }}>
+            {/* Quick Templates Bar */}
+            <Box
+              sx={{
+                mb: 4,
+                p: 2.5,
+                bgcolor: alpha(theme.palette.primary.main, 0.03),
+                borderRadius: 'var(--sf-radius-md, 10px)',
+                border: '1px solid',
+                borderColor: alpha(theme.palette.primary.main, 0.12),
+              }}
+            >
+              <Typography
+                variant='caption'
+                sx={{
+                  fontWeight: 800,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.075em',
+                  color: 'text.secondary',
+                  display: 'block',
+                  mb: 1.5,
+                }}
+              >
+                {t('auth.sso.quick_templates', 'Quick 1-Click Templates')}:
+              </Typography>
+              <Stack direction='row' spacing={1} flexWrap='wrap' useFlexGap>
+                {CLIENT_TEMPLATES.map((tmpl) => (
+                  <Chip
+                    key={tmpl.label}
+                    label={`+ ${tmpl.label}`}
+                    clickable
+                    size='small'
+                    onClick={() => {
+                      setValue('name', tmpl.name, { shouldValidate: true })
+                      setValue('redirectUris', tmpl.redirectUris, { shouldValidate: true })
+                      setValue('grantTypes', [...tmpl.grantTypes], { shouldValidate: true })
+                      setValue('responseTypes', [...tmpl.responseTypes], { shouldValidate: true })
+                      toast.info(t('auth.sso.template_applied', `Applied ${tmpl.label} template`))
+                    }}
+                    sx={{
+                      fontWeight: 700,
+                      fontSize: '0.75rem',
+                      borderRadius: 'var(--sf-radius-sm, 6px)',
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      bgcolor: 'background.paper',
+                      '&:hover': {
+                        borderColor: 'primary.main',
+                        bgcolor: alpha(theme.palette.primary.main, 0.06),
+                      },
+                    }}
+                  />
+                ))}
+              </Stack>
+            </Box>
+
             <Typography variant='h6' sx={{ fontWeight: 800, mb: 3 }}>
               {t('auth.sso.basic_information', 'Basic Information')}
             </Typography>
@@ -385,7 +474,37 @@ export default function OIDCClientCreate() {
                 render={({ field }) => (
                   <FormControl fullWidth error={!!errors.grantTypes}>
                     <InputLabel>{t('auth.sso.grant_types', 'Grant Types')}</InputLabel>
-                    <Select {...field} multiple label={t('auth.sso.grant_types', 'Grant Types')}>
+                    <Select
+                      {...field}
+                      multiple
+                      label={t('auth.sso.grant_types', 'Grant Types')}
+                      renderValue={(selected) => (
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                          {(selected as string[]).map((val) => {
+                            const labels: Record<string, string> = {
+                              authorization_code: 'Auth Code',
+                              client_credentials: 'M2M',
+                              implicit: 'Implicit',
+                              refresh_token: 'Refresh Token',
+                            }
+                            return (
+                              <Chip
+                                key={val}
+                                label={labels[val] || val}
+                                size='small'
+                                sx={{
+                                  borderRadius: 'var(--sf-radius-xs, 4px)',
+                                  fontWeight: 700,
+                                  fontSize: '0.75rem',
+                                  bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                  color: 'primary.main',
+                                }}
+                              />
+                            )
+                          })}
+                        </Box>
+                      )}
+                    >
                       <MenuItem value='authorization_code'>
                         {t('auth.sso.grant_option_authorization_code', 'Authorization Code (Standard)')}
                       </MenuItem>
@@ -414,6 +533,24 @@ export default function OIDCClientCreate() {
                       {...field}
                       multiple
                       label={t('auth.sso.response_types', 'Response Types')}
+                      renderValue={(selected) => (
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                          {(selected as string[]).map((val) => (
+                            <Chip
+                              key={val}
+                              label={val.toUpperCase()}
+                              size='small'
+                              sx={{
+                                borderRadius: 'var(--sf-radius-xs, 4px)',
+                                fontWeight: 700,
+                                fontSize: '0.75rem',
+                                bgcolor: alpha(theme.palette.action.hover, 0.08),
+                                color: 'text.primary',
+                              }}
+                            />
+                          ))}
+                        </Box>
+                      )}
                     >
                       <MenuItem value='code'>Code</MenuItem>
                       <MenuItem value='token'>Token</MenuItem>
@@ -448,8 +585,15 @@ export default function OIDCClientCreate() {
               <Button
                 component={RouterLink}
                 to={Path.identity.oidcConfigBrowser}
+                variant='outlined'
                 color='inherit'
-                sx={{ fontWeight: 600, minHeight: 48, borderRadius: 'var(--sf-radius-md, 8px)' }}
+                sx={{
+                  fontWeight: 700,
+                  minHeight: 48,
+                  borderRadius: 'var(--sf-radius-md, 8px)',
+                  borderColor: 'divider',
+                  px: 3,
+                }}
               >
                 {t('auth.common.cancel', 'Cancel')}
               </Button>

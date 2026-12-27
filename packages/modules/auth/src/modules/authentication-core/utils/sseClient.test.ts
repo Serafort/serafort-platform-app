@@ -5,7 +5,7 @@ const { getAccessTokenMock } = vi.hoisted(() => ({
   getAccessTokenMock: vi.fn<() => string | null>(() => 'test-access-token'),
 }))
 
-vi.mock('@cap/platform-core', () => ({
+vi.mock('@serafort/platform-core', () => ({
   secureTokenManager: { getAccessToken: getAccessTokenMock },
 }))
 

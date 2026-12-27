@@ -19,7 +19,7 @@ vi.mock('react-router-dom', () => ({
   Suspense: ({ children }: any) => <>{children}</>,
 }))
 
-vi.mock('@cap/platform-core', async (importOriginal) => {
+vi.mock('@serafort/platform-core', async (importOriginal) => {
   const actual: any = await importOriginal()
   return {
     ...actual,
@@ -31,7 +31,7 @@ vi.mock('@cap/platform-core', async (importOriginal) => {
   }
 })
 
-vi.mock('@cap/authorization', () => ({
+vi.mock('@serafort/authorization', () => ({
   useCan: (action: string, subject: any) => {
     const session = mockUseSessionGuard()
     const userRole = session?.user?.role
@@ -195,5 +195,11 @@ describe('AdminRoute', () => {
     renderRoute({ minimumRole: 200 as any })
 
     expect(screen.getByText('Admin Content')).toBeTruthy()
+  })
+
+  it('does not mutate layoutOverride (owned solely by LayoutRouteWrapper)', () => {
+    guard({ isAuthenticated: true, user: makeUser(100) })
+    renderRoute({ layout: 'admin' })
+    expect(mockUpdateLayoutOverride).not.toHaveBeenCalled()
   })
 })

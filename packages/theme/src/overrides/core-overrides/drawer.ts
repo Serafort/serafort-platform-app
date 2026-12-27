@@ -1,5 +1,5 @@
 import type { Theme } from "@mui/material";
-import type { Skin } from "@cap/shared-types";
+import type { Skin } from "@serafort/shared-types";
 
 const drawer = (skin: Skin): Theme["components"] => ({
   MuiDrawer: {

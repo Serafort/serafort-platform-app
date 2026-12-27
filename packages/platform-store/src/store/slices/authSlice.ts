@@ -13,7 +13,7 @@ import {
   normalizeRole,
   TenantMembership,
   ImpersonationSession,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 import {
   secureTokenManager,
   TokenData as AuthTokens,
@@ -97,6 +97,15 @@ const normalizeUserData = (userData: any) => {
 
   if (!Array.isArray(normalized.memberships)) {
     normalized.memberships = [];
+  }
+
+  if (normalized.two_factor_enabled !== undefined && normalized.mfaEnabled === undefined) {
+    normalized.mfaEnabled = Boolean(normalized.two_factor_enabled);
+  }
+  if (Array.isArray(normalized.factors)) {
+    if (normalized.factors.some((f: any) => f.status === 'active')) {
+      normalized.mfaEnabled = true;
+    }
   }
 
   return normalized;

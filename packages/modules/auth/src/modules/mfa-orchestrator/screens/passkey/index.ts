@@ -1,6 +1,3 @@
 export { default as PasskeyLoginOptions } from './PasskeyLoginOption'
-export { default as PasskeyManagement } from './PasskeyManagement'
-export { default as PasskeyRecoveryOptions } from './PasskeyRecoveryOptions'
 export { default as PasskeyRegistrationPrompt } from './PasskeyRegistrationPrompt'
 export { default as PasskeySetup } from './PasskeySetup'
-export { default as PasskeyUsageStats } from './PasskeyUsageStats'

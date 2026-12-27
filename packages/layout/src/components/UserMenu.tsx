@@ -10,22 +10,22 @@ import {
   Typography,
   Box,
   dropdownTokens,
-} from '@cap/theme'
+} from '@serafort/theme'
 import AccountCircle from '@mui/icons-material/AccountCircle'
 import Settings from '@mui/icons-material/Settings'
 import Dashboard from '@mui/icons-material/Dashboard'
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '@cap/platform-core'
-import { useAppStore } from '@cap/platform-store'
-import { AppPaths, resolveDynamicPath } from '@cap/shared-types'
+import { useShellAuth } from '../contexts/ShellAdapterContext'
+import { useAppStore } from '@serafort/platform-store'
+import { AppPaths, UNIMPLEMENTED_PATHS, resolveDynamicPath } from '@serafort/shared-types'
 import { useTranslation } from 'react-i18next'
 import { useSignOut } from '../hooks/useSignOut'
 
 export const UserMenu: React.FC = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user } = useShellAuth()
   const navItems = useAppStore((state) => state.navItems)
   const { signOut, isSigningOut } = useSignOut({
     onSuccess: () => {
@@ -45,6 +45,8 @@ export const UserMenu: React.FC = () => {
     () => resolveDynamicPath(navItems, 'account-settings', AppPaths.account.edit),
     [navItems],
   )
+  // A menu item for a screen that is not routed would be a link to a 404 (see UNIMPLEMENTED_PATHS).
+  const hasSettingsScreen = !(settingsPath in UNIMPLEMENTED_PATHS)
   const dashboardPath = useMemo(
     () => resolveDynamicPath(navItems, 'admin-dashboard', AppPaths.dashboard.dashboard),
     [navItems],
@@ -165,12 +167,14 @@ export const UserMenu: React.FC = () => {
           <ListItemText>{t('navigation.profile')}</ListItemText>
         </MenuItem>
 
-        <MenuItem onClick={() => handleNavigate(settingsPath)}>
-          <ListItemIcon>
-            <Settings fontSize='small' />
-          </ListItemIcon>
-          <ListItemText>{t('navigation.settings')}</ListItemText>
-        </MenuItem>
+        {hasSettingsScreen && (
+          <MenuItem onClick={() => handleNavigate(settingsPath)}>
+            <ListItemIcon>
+              <Settings fontSize='small' />
+            </ListItemIcon>
+            <ListItemText>{t('navigation.settings')}</ListItemText>
+          </MenuItem>
+        )}
 
         <Divider />
 

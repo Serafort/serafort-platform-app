@@ -4,7 +4,7 @@ import {
   getTenantId,
   getImpersonationContext,
 } from "../../services/api/api.client";
-import { TenantRoles, PlatformRoles } from "@cap/shared-types";
+import { TenantRoles, PlatformRoles } from "@serafort/shared-types";
 
 describe("authSlice Multi-Tenant and Impersonation", () => {
   let slice: any;

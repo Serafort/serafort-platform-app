@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
-import { assembleApp, markModuleInstalledAt, moduleEnablementService } from '@cap/platform-core'
-import { LayoutRouteWrapper } from '@cap/layout'
-import type { CAPModule } from '@cap/shared-types'
+import { assembleApp, markModuleInstalledAt, moduleEnablementService } from '@serafort/platform-core'
+import { LayoutRouteWrapper } from '@serafort/layout'
+import type { CAPModule } from '@serafort/shared-types'
 
 // Dynamic runtime store for uploaded / runtime registered modules
 const dynamicModulesStore: CAPModule[] = []
@@ -15,8 +15,13 @@ export const registerDynamicModule = (moduleContract: CAPModule) => {
   }
 }
 
-// The glob automatically imports all index.ts files it finds in the modules directory
-const moduleImports = import.meta.glob('../../packages/modules/*/src/index.ts', { eager: true })
+// The glob automatically imports all index.ts files it finds in the modules directory.
+// The sandbox module is not a CAPModule (no routes or menu entries of its own) and must stay out of this
+// eager import: it is loaded on demand by SandboxGate, only on the sandbox deployment.
+const moduleImports = import.meta.glob(
+  ['../../packages/modules/*/src/index.ts', '!../../packages/modules/sandbox/src/index.ts'],
+  { eager: true },
+)
 
 export const assembleModules = (): CAPModule[] => {
   const assembledModules: CAPModule[] = []

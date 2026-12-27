@@ -42,7 +42,7 @@ import {
   useDeleteWebhookMutation,
   useTestWebhookMutation,
 } from '../hooks/useDeveloperConsoleQuery'
-import type { WebhookItem, WebhookTestResult } from '@cap/auth-contracts'
+import type { WebhookItem, WebhookTestResult } from '@serafort/auth-contracts'
 import { ConfirmDeleteModal } from '../../authentication-core/components/shared'
 import { MONO_FONT } from '../../authorization-engine/components/tokens'
 import {

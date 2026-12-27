@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
 
 import { usePermissions } from './usePermissions'
-import { useAppStore } from '@cap/platform-store'
+import { useAppStore } from '@serafort/platform-store'
 
 const { mockStore } = vi.hoisted(() => {
   let currentState = { user: null, isAuthenticated: false }
@@ -18,7 +18,7 @@ const { mockStore } = vi.hoisted(() => {
   return { mockStore: fn }
 })
 
-vi.mock('@cap/platform-store', () => ({
+vi.mock('@serafort/platform-store', () => ({
   useAppStore: mockStore,
 }))
 

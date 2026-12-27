@@ -31,9 +31,9 @@ import {
   getGuestNavbarMobileIconButtonColor,
   getGuestNavbarMobileIconButtonHoverBg,
   getGuestNavbarMobileListItemHoverBg,
-} from '@cap/theme'
-import { useNavigationMenu } from '@cap/platform-core'
-import { AppPaths } from '@cap/shared-types'
+} from '@serafort/theme'
+import { useShellNav } from '../../../contexts/ShellAdapterContext'
+import { AppPaths } from '@serafort/shared-types'
 import { useTranslation } from 'react-i18next'
 
 const GuestNavbar = () => {
@@ -43,7 +43,7 @@ const GuestNavbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
 
   // Fetch dynamic public navigation links
-  const navLinks = useNavigationMenu('public')
+  const navLinks = useShellNav('public')
 
   const translateLabel = (label?: string) => {
     if (!label) return ''

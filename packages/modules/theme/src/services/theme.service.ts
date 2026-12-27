@@ -1,5 +1,5 @@
-import { apiClient, type FetchResponse } from "@cap/platform-core";
-import type { TenantThemeConfig, ThemePresetId } from "@cap/theme";
+import { apiClient, type FetchResponse } from "@serafort/platform-core";
+import type { TenantThemeConfig, ThemePresetId } from "@serafort/theme";
 
 export interface TenantThemeResponse {
   isCustom?: boolean;
@@ -72,6 +72,15 @@ export interface ThemePresetsResponse {
   presets: ThemePresetDto[];
 }
 
+/**
+ * "default" and "current" are stand-ins for "the organization this session belongs to", not organization ids.
+ * Sent as `orgId` or `x-organization-id` they name a tenant that does not exist, and the backend answers 404.
+ */
+const isNamedOrganization = (
+  organizationId: string | number | undefined,
+): organizationId is string | number =>
+  Boolean(organizationId) && organizationId !== "default" && organizationId !== "current";
+
 export class ThemeService {
   private static getHeaders(
     organizationId?: string | number,
@@ -79,7 +88,7 @@ export class ThemeService {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (organizationId && organizationId !== "default") {
+    if (isNamedOrganization(organizationId)) {
       headers["x-organization-id"] = String(organizationId);
     }
     return headers;
@@ -94,7 +103,7 @@ export class ThemeService {
   ): Promise<FetchResponse<TenantThemeResponse>> {
     const headers = this.getHeaders(organizationId);
     const query =
-      organizationId && organizationId !== "default"
+      isNamedOrganization(organizationId)
         ? `?orgId=${organizationId}`
         : "";
     return apiClient.get<TenantThemeResponse>(`/api/v1/themes/tenant${query}`, {
@@ -112,7 +121,7 @@ export class ThemeService {
   ): Promise<FetchResponse<TenantThemeResponse>> {
     const headers = this.getHeaders(organizationId);
     const query =
-      organizationId && organizationId !== "default"
+      isNamedOrganization(organizationId)
         ? `?orgId=${organizationId}`
         : "";
     return apiClient.put<TenantThemeResponse>(

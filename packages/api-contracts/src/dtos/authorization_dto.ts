@@ -6,7 +6,7 @@
 
 /**
  * Authorization & RBAC/ABAC DTOs
- * Aligned with @cap/authorization, @cap/auth-contracts, and @cap/shared-types.
+ * Aligned with @serafort/authorization, @serafort/auth-contracts, and @serafort/shared-types.
  */
 
 export interface PermissionDto {

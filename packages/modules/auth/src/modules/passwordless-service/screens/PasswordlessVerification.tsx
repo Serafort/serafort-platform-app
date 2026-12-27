@@ -20,7 +20,7 @@ import { usePasswordlessVerify, usePasswordlessSend } from '../hooks'
 import Path from './path'
 import { Path as AuthPath } from '../../../routes/path'
 import { useAuthStore } from '../../authentication-core/store'
-import { secureTokenManager, useAppStore, safeRedirectPath } from '@cap/platform-core'
+import { secureTokenManager, useAppStore, safeRedirectPath } from '@serafort/platform-core'
 import { resolveRedirectPathForUser } from '../../authentication-core/utils/resolveRedirect'
 import { useResendCooldown } from '../../authentication-core/hooks'
 import {

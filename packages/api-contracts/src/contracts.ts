@@ -44,14 +44,24 @@ import {
   UserStats,
   MessageResponse,
   UserSessionDto,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 import { defineEndpoint, contractType } from "./types/endpoint-contract";
 import { ENDPOINTS } from "./endpoints";
+import type {
+  IspmAppListResponse,
+  IspmAppStatusRequest,
+  IspmAppStatusResponse,
+} from "./ispm";
+import type {
+  SandboxAgentRenewRequest,
+  SandboxAgentRenewResponse,
+  SandboxLaunchResponse,
+} from "./sandbox";
 
 // ---------------------------------------------------------------------------
-// Admin entity shapes (defined here so `@cap/api-contracts` stays a leaf).
+// Admin entity shapes (defined here so `@serafort/api-contracts` stays a leaf).
 // These mirror the payloads the admin endpoints return. If a shape already
-// lives in `@cap/shared-types`, prefer referencing it instead of redeclaring.
+// lives in `@serafort/shared-types`, prefer referencing it instead of redeclaring.
 // ---------------------------------------------------------------------------
 
 export interface AdminUser {
@@ -270,6 +280,36 @@ export interface ImpersonationToken {
 // ---------------------------------------------------------------------------
 
 export const API_CONTRACTS = {
+  sandbox: {
+    launch: defineEndpoint({
+      id: "sandbox.launch",
+      method: "POST",
+      resolve: () => ENDPOINTS.sandbox.launch,
+      response: contractType<SandboxLaunchResponse>(),
+    }),
+    agent: defineEndpoint({
+      id: "sandbox.agent",
+      method: "POST",
+      resolve: () => ENDPOINTS.sandbox.agent,
+      request: contractType<SandboxAgentRenewRequest>(),
+      response: contractType<SandboxAgentRenewResponse>(),
+    }),
+  },
+  ispm: {
+    apps: defineEndpoint({
+      id: "ispm.apps",
+      method: "GET",
+      resolve: () => ENDPOINTS.ispm.apps,
+      response: contractType<IspmAppListResponse>(),
+    }),
+    updateApp: defineEndpoint({
+      id: "ispm.updateApp",
+      method: "PATCH",
+      resolve: (id: string) => ENDPOINTS.ispm.app(id),
+      request: contractType<IspmAppStatusRequest>(),
+      response: contractType<IspmAppStatusResponse>(),
+    }),
+  },
   health: {
     basic: defineEndpoint({
       id: "health.basic",
@@ -330,12 +370,6 @@ export const API_CONTRACTS = {
       resolve: () => ENDPOINTS.auth.refresh,
       response: contractType<RefreshResponseDto>(),
     }),
-    session: defineEndpoint({
-      id: "auth.session",
-      method: "GET",
-      resolve: () => ENDPOINTS.auth.session,
-      response: contractType<ApiResponse<UserDto>>(),
-    }),
     me: defineEndpoint({
       id: "auth.me",
       method: "GET",
@@ -367,6 +401,10 @@ export const API_CONTRACTS = {
       id: "auth.verifyEmail",
       method: "POST",
       resolve: (search?: string) => ENDPOINTS.auth.verifyEmail(search),
+      // Token-only links post `{ token }` in the body (the address is derived
+      // server-side). Links mailed before that change carry their signed query
+      // string instead (`search`) and no body.
+      request: contractType<{ token?: string }>(),
       response: contractType<
         ApiResponse<{
           message: string;
@@ -379,46 +417,11 @@ export const API_CONTRACTS = {
       id: "auth.resendVerification",
       method: "POST",
       resolve: () => ENDPOINTS.auth.resendVerification,
-      request: contractType<{ email: string }>(),
+      // Send `email`, or `token` (the old token of a link the verify call answered with code
+      // VERIFICATION_LINK_OUTDATED, so the address is never handled client-side).
+      request: contractType<{ email?: string; token?: string }>(),
       response:
         contractType<ApiResponse<{ message: string; success: boolean }>>(),
-    }),
-    validateUser: defineEndpoint({
-      id: "auth.validateUser",
-      method: "POST",
-      resolve: () => ENDPOINTS.auth.validateUser,
-      request: contractType<{ id: string | number; token: string }>(),
-      response: contractType<ApiResponse<{ valid: boolean }>>(),
-    }),
-    sessions: defineEndpoint({
-      id: "auth.sessions",
-      method: "GET",
-      resolve: () => ENDPOINTS.auth.sessions,
-      response: contractType<ApiResponse<UserSessionDto[]>>(),
-    }),
-    revokeSession: defineEndpoint({
-      id: "auth.revokeSession",
-      method: "DELETE",
-      resolve: (sessionId: string) => ENDPOINTS.auth.revokeSession(sessionId),
-      response: contractType<MessageResponse>(),
-    }),
-    revokeAllSessions: defineEndpoint({
-      id: "auth.revokeAllSessions",
-      method: "POST",
-      resolve: () => ENDPOINTS.auth.revokeAllSessions,
-      response: contractType<MessageResponse>(),
-    }),
-    loginHistory: defineEndpoint({
-      id: "auth.loginHistory",
-      method: "GET",
-      resolve: () => ENDPOINTS.auth.loginHistory,
-      response: contractType<ApiResponse<unknown[]>>(),
-    }),
-    securityLogs: defineEndpoint({
-      id: "auth.securityLogs",
-      method: "GET",
-      resolve: () => ENDPOINTS.auth.securityLogs,
-      response: contractType<ApiResponse<unknown[]>>(),
     }),
     mfa: {
       setup: defineEndpoint({
@@ -440,21 +443,6 @@ export const API_CONTRACTS = {
         request: contractType<{ code: string }>(),
         response: contractType<ApiResponse<{ verified: boolean }>>(),
       }),
-      disable: defineEndpoint({
-        id: "auth.mfa.disable",
-        method: "POST",
-        resolve: () => ENDPOINTS.auth.mfa.disable,
-        request: contractType<{ code: string }>(),
-        response: contractType<MessageResponse>(),
-      }),
-      // POST, not GET: issuing recovery codes mints new ones and invalidates
-      // the previous set, so it is not a safe read.
-      recoveryCodes: defineEndpoint({
-        id: "auth.mfa.recoveryCodes",
-        method: "POST",
-        resolve: () => ENDPOINTS.auth.mfa.recoveryCodes,
-        response: contractType<ApiResponse<{ recoveryCodes: string[] }>>(),
-      }),
       verifyLogin: defineEndpoint({
         id: "auth.mfa.verifyLogin",
         method: "POST",
@@ -473,7 +461,7 @@ export const API_CONTRACTS = {
           method: "POST",
           resolve: () => ENDPOINTS.auth.mfa.stepUp.totp,
           request: contractType<{ code: string }>(),
-          response: contractType<ApiResponse<{ verified: boolean }>>(),
+          response: contractType<{ verified: boolean }>(),
         }),
         recovery: defineEndpoint({
           id: "auth.mfa.stepUp.recovery",
@@ -501,9 +489,12 @@ export const API_CONTRACTS = {
       id: "auth.verifyResetToken",
       method: "POST",
       resolve: () => ENDPOINTS.auth.verifyResetToken,
-      request: contractType<{ email: string; token: string }>(),
+      // `email` is only sent for links mailed before the token-only format;
+      // the token alone identifies the account, and the reply echoes `email`
+      // back only when the caller supplied it.
+      request: contractType<{ email?: string; token: string }>(),
       response:
-        contractType<ApiResponse<{ valid: boolean; email: string }>>(),
+        contractType<ApiResponse<{ valid: boolean; email?: string }>>(),
     }),
     oidcInteraction: {
       get: defineEndpoint({
@@ -692,138 +683,10 @@ export const API_CONTRACTS = {
       resolve: () => ENDPOINTS.user.me,
       response: contractType<ApiResponse<UserDto>>(),
     }),
-    update: defineEndpoint({
-      id: "user.update",
-      method: "PUT",
-      resolve: () => ENDPOINTS.user.update,
-      request: contractType<Partial<UserDto>>(),
-      response: contractType<ApiResponse<UserDto>>(),
-    }),
-    changeEmail: defineEndpoint({
-      id: "user.changeEmail",
-      method: "POST",
-      resolve: () => ENDPOINTS.user.changeEmail,
-      request: contractType<{ email: string }>(),
-      response:
-        contractType<ApiResponse<{ message: string; success: boolean }>>(),
-    }),
-    changePassword: defineEndpoint({
-      id: "user.changePassword",
-      method: "POST",
-      resolve: () => ENDPOINTS.user.changePassword,
-      request: contractType<{ currentPassword: string; newPassword: string }>(),
-      response: contractType<MessageResponse>(),
-    }),
-    destroy: defineEndpoint({
-      id: "user.destroy",
-      method: "DELETE",
-      resolve: () => ENDPOINTS.user.destroy,
-      response: contractType<MessageResponse>(),
-    }),
-    deactivateSelf: defineEndpoint({
-      id: "user.deactivateSelf",
-      method: "POST",
-      resolve: () => ENDPOINTS.user.deactivateSelf,
-      response: contractType<MessageResponse>(),
-    }),
-    deactivate: defineEndpoint({
-      id: "user.deactivate",
-      method: "PATCH",
-      resolve: (id: string | number) => ENDPOINTS.user.deactivate(id),
-      response: contractType<MessageResponse>(),
-    }),
-    linkedAccounts: defineEndpoint({
-      id: "user.linkedAccounts",
-      method: "GET",
-      resolve: () => ENDPOINTS.user.linkedAccounts,
-      response: contractType<ApiResponse<unknown[]>>(),
-    }),
-    unlinkAccount: defineEndpoint({
-      id: "user.unlinkAccount",
-      method: "DELETE",
-      resolve: (id: string | number) => ENDPOINTS.user.unlinkAccount(id),
-      response: contractType<MessageResponse>(),
-    }),
     emailPreferences: defineEndpoint({
       id: "user.emailPreferences",
       method: "GET",
       resolve: () => ENDPOINTS.user.emailPreferences,
-      response: contractType<ApiResponse<unknown>>(),
-    }),
-    tokens: {
-      index: defineEndpoint({
-        id: "user.tokens.index",
-        method: "GET",
-        resolve: () => ENDPOINTS.user.tokens.index,
-        response: contractType<ApiResponse<unknown[]>>(),
-      }),
-      destroy: defineEndpoint({
-        id: "user.tokens.destroy",
-        method: "DELETE",
-        resolve: (id: string | number) => ENDPOINTS.user.tokens.destroy(id),
-        response: contractType<MessageResponse>(),
-      }),
-    },
-    passkeys: {
-      index: defineEndpoint({
-        id: "user.passkeys.index",
-        method: "GET",
-        resolve: () => ENDPOINTS.user.passkeys.index,
-        response: contractType<ApiResponse<unknown[]>>(),
-      }),
-      destroy: defineEndpoint({
-        id: "user.passkeys.destroy",
-        method: "DELETE",
-        resolve: (id: string | number) => ENDPOINTS.user.passkeys.destroy(id),
-        response: contractType<MessageResponse>(),
-      }),
-    },
-    mfa: {
-      methods: defineEndpoint({
-        id: "user.mfa.methods",
-        method: "GET",
-        resolve: () => ENDPOINTS.user.mfa.methods,
-        response: contractType<ApiResponse<unknown[]>>(),
-      }),
-    },
-  },
-
-  profiles: {
-    list: defineEndpoint({
-      id: "profiles.list",
-      method: "GET",
-      resolve: () => ENDPOINTS.profiles.list,
-      response: contractType<ApiResponse<unknown[]>>(),
-    }),
-    upload: defineEndpoint({
-      id: "profiles.upload",
-      method: "POST",
-      resolve: () => ENDPOINTS.profiles.upload,
-      response: contractType<ApiResponse<{ url: string }>>(),
-    }),
-    byId: defineEndpoint({
-      id: "profiles.byId",
-      method: "GET",
-      resolve: (id: number) => ENDPOINTS.profiles.byId(id),
-      response: contractType<ApiResponse<unknown>>(),
-    }),
-    update: defineEndpoint({
-      id: "profiles.update",
-      method: "PUT",
-      resolve: (id: number) => ENDPOINTS.profiles.update(id),
-      request: contractType<Record<string, unknown>>(),
-      response: contractType<ApiResponse<unknown>>(),
-    }),
-    delete: defineEndpoint({
-      id: "profiles.delete",
-      method: "DELETE",
-      resolve: (id: number) => ENDPOINTS.profiles.delete(id),
-      response: contractType<MessageResponse>(),
-    }),
-    setActive: defineEndpoint({
-      id: "profiles.setActive",
-      method: "POST",
-      resolve: (id: number) => ENDPOINTS.profiles.setActive(id),
       response: contractType<ApiResponse<unknown>>(),
     }),
   },
@@ -836,25 +699,6 @@ export const API_CONTRACTS = {
       request: contractType<Record<string, unknown>>(),
       response: contractType<ApiResponse<unknown>>(),
     }),
-    matchAnonymous: defineEndpoint({
-      id: "guest.matchAnonymous",
-      method: "POST",
-      resolve: () => ENDPOINTS.guest.matchAnonymous,
-      request: contractType<Record<string, unknown>>(),
-      response: contractType<ApiResponse<unknown>>(),
-    }),
-    getSession: defineEndpoint({
-      id: "guest.getSession",
-      method: "GET",
-      resolve: (sessionId: string) => ENDPOINTS.guest.getSession(sessionId),
-      response: contractType<ApiResponse<unknown>>(),
-    }),
-    deleteSession: defineEndpoint({
-      id: "guest.deleteSession",
-      method: "DELETE",
-      resolve: (sessionId: string) => ENDPOINTS.guest.deleteSession(sessionId),
-      response: contractType<MessageResponse>(),
-    }),
     tenantConfig: defineEndpoint({
       id: "guest.tenantConfig",
       method: "GET",
@@ -864,12 +708,6 @@ export const API_CONTRACTS = {
   },
 
   admin: {
-    dashboard: defineEndpoint({
-      id: "admin.dashboard",
-      method: "GET",
-      resolve: () => ENDPOINTS.admin.dashboard,
-      response: contractType<DashboardSummary>(),
-    }),
     users: {
       index: defineEndpoint({
         id: "admin.users.index",
@@ -883,76 +721,6 @@ export const API_CONTRACTS = {
         resolve: () => ENDPOINTS.admin.users.store,
         request: contractType<CreateUserRequest>(),
         response: contractType<AdminUser>(),
-      }),
-      byId: defineEndpoint({
-        id: "admin.users.byId",
-        method: "GET",
-        resolve: (id: number) => ENDPOINTS.admin.users.byId(id),
-        response: contractType<AdminUser>(),
-      }),
-      activate: defineEndpoint({
-        id: "admin.users.activate",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.users.activate(id),
-        response: contractType<MessageResponse>(),
-      }),
-      deactivate: defineEndpoint({
-        id: "admin.users.deactivate",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.users.deactivate(id),
-        response: contractType<MessageResponse>(),
-      }),
-      ban: defineEndpoint({
-        id: "admin.users.ban",
-        method: "PATCH",
-        resolve: (id: number) => ENDPOINTS.admin.users.ban(id),
-        request: contractType<{ reason?: string }>(),
-        response: contractType<MessageResponse>(),
-      }),
-      unban: defineEndpoint({
-        id: "admin.users.unban",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.users.unban(id),
-        response: contractType<MessageResponse>(),
-      }),
-      resetPassword: defineEndpoint({
-        id: "admin.users.resetPassword",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.users.resetPassword(id),
-        request: contractType<{ password?: string }>(),
-        response: contractType<MessageResponse>(),
-      }),
-      resetMfa: defineEndpoint({
-        id: "admin.users.resetMfa",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.users.resetMfa(id),
-        response: contractType<MessageResponse>(),
-      }),
-      impersonate: defineEndpoint({
-        id: "admin.users.impersonate",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.users.impersonate(id),
-        response: contractType<{ token: string }>(),
-      }),
-      unlock: defineEndpoint({
-        id: "admin.users.unlock",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.users.unlock(id),
-        response: contractType<MessageResponse>(),
-      }),
-      assignRole: defineEndpoint({
-        id: "admin.users.assignRole",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.users.assignRole(id),
-        request: contractType<{ role_id: number }>(),
-        response: contractType<MessageResponse>(),
-      }),
-      bulkAction: defineEndpoint({
-        id: "admin.users.bulkAction",
-        method: "POST",
-        resolve: () => ENDPOINTS.admin.users.bulkAction,
-        request: contractType<BulkActionRequest>(),
-        response: contractType<BulkActionResult>(),
       }),
       sessions: defineEndpoint({
         id: "admin.users.sessions",
@@ -973,31 +741,7 @@ export const API_CONTRACTS = {
         response: contractType<MessageResponse>(),
       }),
     },
-    appeals: {
-      index: defineEndpoint({
-        id: "admin.appeals.index",
-        method: "GET",
-        resolve: () => ENDPOINTS.admin.appeals.index,
-        response: contractType<PaginatedResponse<unknown>>(),
-      }),
-      resolve: defineEndpoint({
-        id: "admin.appeals.resolve",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.appeals.resolve(id),
-        request: contractType<{
-          status: "APPROVED" | "DENIED";
-          reviewNotes?: string;
-        }>(),
-        response: contractType<MessageResponse>(),
-      }),
-    },
     scim: {
-      config: defineEndpoint({
-        id: "admin.scim.config",
-        method: "GET",
-        resolve: () => ENDPOINTS.admin.scim.config,
-        response: contractType<SCIMConfig>(),
-      }),
       tokens: {
         index: defineEndpoint({
           id: "admin.scim.tokens.index",
@@ -1020,16 +764,6 @@ export const API_CONTRACTS = {
           response: contractType<MessageResponse>(),
         }),
       },
-      test: defineEndpoint({
-        id: "admin.scim.test",
-        method: "POST",
-        resolve: () => ENDPOINTS.admin.scim.test,
-        response: contractType<{
-          status: string;
-          message: string;
-          diagnostics: unknown;
-        }>(),
-      }),
     },
     clients: {
       index: defineEndpoint({
@@ -1089,18 +823,6 @@ export const API_CONTRACTS = {
         method: "GET",
         resolve: () => ENDPOINTS.admin.saml.metadata,
         response: contractType<string>(),
-      }),
-      uploadMetadata: defineEndpoint({
-        id: "admin.saml.uploadMetadata",
-        method: "POST",
-        resolve: () => ENDPOINTS.admin.saml.uploadMetadata,
-        response: contractType<MessageResponse>(),
-      }),
-      recentEntities: defineEndpoint({
-        id: "admin.saml.recentEntities",
-        method: "GET",
-        resolve: () => ENDPOINTS.admin.saml.recentEntities,
-        response: contractType<unknown[]>(),
       }),
     },
     ssf: {
@@ -1174,40 +896,6 @@ export const API_CONTRACTS = {
         response: contractType<MessageResponse>(),
       }),
     },
-    scopes: {
-      list: defineEndpoint({
-        id: "admin.scopes.list",
-        method: "GET",
-        resolve: () => ENDPOINTS.admin.scopes.list,
-        response: contractType<AuthScope[]>(),
-      }),
-      store: defineEndpoint({
-        id: "admin.scopes.store",
-        method: "POST",
-        resolve: () => ENDPOINTS.admin.scopes.store,
-        request: contractType<CreateScopeRequest>(),
-        response: contractType<AuthScope>(),
-      }),
-      byId: defineEndpoint({
-        id: "admin.scopes.byId",
-        method: "GET",
-        resolve: (id: number) => ENDPOINTS.admin.scopes.byId(id),
-        response: contractType<AuthScope>(),
-      }),
-      update: defineEndpoint({
-        id: "admin.scopes.update",
-        method: "PATCH",
-        resolve: (id: number) => ENDPOINTS.admin.scopes.update(id),
-        request: contractType<UpdateScopeRequest>(),
-        response: contractType<AuthScope>(),
-      }),
-      destroy: defineEndpoint({
-        id: "admin.scopes.destroy",
-        method: "DELETE",
-        resolve: (id: number) => ENDPOINTS.admin.scopes.destroy(id),
-        response: contractType<MessageResponse>(),
-      }),
-    },
     webhooks: {
       index: defineEndpoint({
         id: "admin.webhooks.index",
@@ -1255,88 +943,6 @@ export const API_CONTRACTS = {
         resolve: (id: number) => ENDPOINTS.admin.webhooks.test(id),
         response: contractType<MessageResponse>(),
       }),
-    },
-    organizations: {
-      index: defineEndpoint({
-        id: "admin.organizations.index",
-        method: "GET",
-        resolve: () => ENDPOINTS.admin.organizations.index,
-        response: contractType<PaginatedResponse<Organization>>(),
-      }),
-      store: defineEndpoint({
-        id: "admin.organizations.store",
-        method: "POST",
-        resolve: () => ENDPOINTS.admin.organizations.store,
-        request: contractType<CreateOrganizationRequest>(),
-        response: contractType<Organization>(),
-      }),
-      byId: defineEndpoint({
-        id: "admin.organizations.byId",
-        method: "GET",
-        resolve: (id: number) => ENDPOINTS.admin.organizations.byId(id),
-        response: contractType<Organization>(),
-      }),
-      destroy: defineEndpoint({
-        id: "admin.organizations.destroy",
-        method: "DELETE",
-        resolve: (id: number) => ENDPOINTS.admin.organizations.destroy(id),
-        response: contractType<MessageResponse>(),
-      }),
-      addMember: defineEndpoint({
-        id: "admin.organizations.addMember",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.organizations.addMember(id),
-        request: contractType<{ user_id: number; role: string }>(),
-        response: contractType<OrganizationMember>(),
-      }),
-      removeMember: defineEndpoint({
-        id: "admin.organizations.removeMember",
-        method: "DELETE",
-        resolve: (id: number, userId: number) =>
-          ENDPOINTS.admin.organizations.removeMember(id, userId),
-        response: contractType<MessageResponse>(),
-      }),
-      logo: defineEndpoint({
-        id: "admin.organizations.logo",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.organizations.logo(id),
-        response: contractType<{ logo_url: string }>(),
-      }),
-      invite: defineEndpoint({
-        id: "admin.organizations.invite",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.organizations.invite(id),
-        request: contractType<InviteToOrganizationRequest>(),
-        response: contractType<OrganizationInvitation>(),
-      }),
-      invitations: defineEndpoint({
-        id: "admin.organizations.invitations",
-        method: "GET",
-        resolve: (id: number) => ENDPOINTS.admin.organizations.invitations(id),
-        response: contractType<OrganizationInvitation[]>(),
-      }),
-      revokeInvitation: defineEndpoint({
-        id: "admin.organizations.revokeInvitation",
-        method: "POST",
-        resolve: (orgId: number, invitationId: number | string) =>
-          ENDPOINTS.admin.organizations.revokeInvitation(orgId, invitationId),
-        response: contractType<unknown>(),
-      }),
-      policies: defineEndpoint({
-        id: "admin.organizations.policies",
-        method: "GET",
-        resolve: (id: number) => ENDPOINTS.admin.organizations.policies(id),
-        response: contractType<unknown>(),
-      }),
-      impersonate: defineEndpoint({
-        id: "admin.organizations.impersonate",
-        method: "POST",
-        resolve: (id: number) => ENDPOINTS.admin.organizations.impersonate(id),
-        response: contractType<ImpersonationToken>(),
-      }),
-      // `domains` / `domainsCheck` removed: they named organization-scoped
-      // routes the backend never served. Domain verification is tenant-level,
-      // under `admin.domains.verify` and `admin.domains.check`.
     },
     provisioning: {
       connectors: defineEndpoint({
@@ -1395,67 +1001,6 @@ export const API_CONTRACTS = {
         resolve: () => ENDPOINTS.admin.auditLogs.index,
         response: contractType<PaginatedResponse<AuditLogEntry>>(),
       }),
-      export: defineEndpoint({
-        id: "admin.auditLogs.export",
-        method: "GET",
-        resolve: () => ENDPOINTS.admin.auditLogs.export,
-        response: contractType<Blob>(),
-      }),
-    },
-    email: {
-      templates: defineEndpoint({
-        id: "admin.email.templates",
-        method: "GET",
-        resolve: () => ENDPOINTS.admin.email.templates,
-        response: contractType<EmailTemplate[]>(),
-      }),
-      templateById: defineEndpoint({
-        id: "admin.email.templateById",
-        method: "GET",
-        resolve: (id: string) => ENDPOINTS.admin.email.templateById(id),
-        response: contractType<EmailTemplate>(),
-      }),
-      preview: defineEndpoint({
-        id: "admin.email.preview",
-        method: "POST",
-        resolve: () => ENDPOINTS.admin.email.preview,
-        request: contractType<{
-          template_id: string;
-          variables?: Record<string, string>;
-        }>(),
-        response: contractType<{ html: string; text: string }>(),
-      }),
-      test: defineEndpoint({
-        id: "admin.email.test",
-        method: "POST",
-        resolve: () => ENDPOINTS.admin.email.test,
-        request: contractType<{
-          template_id: string;
-          recipient: string;
-          variables?: Record<string, string>;
-        }>(),
-        response: contractType<MessageResponse>(),
-      }),
-    },
-    statistics: {
-      summary: defineEndpoint({
-        id: "admin.statistics.summary",
-        method: "GET",
-        resolve: () => ENDPOINTS.admin.statistics.overview,
-        response: contractType<unknown>(),
-      }),
-      users: defineEndpoint({
-        id: "admin.statistics.users",
-        method: "GET",
-        resolve: () => ENDPOINTS.admin.statistics.users,
-        response: contractType<UserStats>(),
-      }),
-      mfa: defineEndpoint({
-        id: "admin.statistics.mfa",
-        method: "GET",
-        resolve: () => ENDPOINTS.admin.statistics.mfa,
-        response: contractType<MFAStats>(),
-      }),
     },
     security: {
       health: defineEndpoint({
@@ -1463,31 +1008,6 @@ export const API_CONTRACTS = {
         method: "GET",
         resolve: () => ENDPOINTS.admin.security.health,
         response: contractType<SecurityHealthResponse>(),
-      }),
-    },
-    domains: {
-      // The organization is named in the body, not the path — the backend
-      // resolves it from `organizationId`, falling back to a lookup on the
-      // domain itself.
-      verify: defineEndpoint({
-        id: "admin.domains.verify",
-        method: "POST",
-        resolve: () => ENDPOINTS.admin.domains.verify,
-        request: contractType<{
-          domain: string;
-          organizationId?: number;
-          method?: string;
-        }>(),
-        response: contractType<DomainVerification>(),
-      }),
-      // POST, and keyed by the domain name rather than a verification id: the
-      // backend looks the pending verification up by domain.
-      check: defineEndpoint({
-        id: "admin.domains.check",
-        method: "POST",
-        resolve: () => ENDPOINTS.admin.domains.check,
-        request: contractType<{ domain: string }>(),
-        response: contractType<DomainVerification>(),
       }),
     },
   },
@@ -1500,12 +1020,6 @@ export const API_CONTRACTS = {
         resolve: () => ENDPOINTS.rbac.roles.list,
         response: contractType<PaginatedResponse<Role>>(),
       }),
-      stats: defineEndpoint({
-        id: "rbac.roles.stats",
-        method: "GET",
-        resolve: () => ENDPOINTS.rbac.roles.stats,
-        response: contractType<RoleStats>(),
-      }),
       store: defineEndpoint({
         id: "rbac.roles.store",
         method: "POST",
@@ -1517,52 +1031,6 @@ export const API_CONTRACTS = {
         }>(),
         response: contractType<Role>(),
       }),
-      byId: defineEndpoint({
-        id: "rbac.roles.byId",
-        method: "GET",
-        resolve: (id: number) => ENDPOINTS.rbac.roles.byId(id),
-        response: contractType<Role>(),
-      }),
-      update: defineEndpoint({
-        id: "rbac.roles.update",
-        method: "PATCH",
-        resolve: (id: number) => ENDPOINTS.rbac.roles.update(id),
-        request: contractType<{ name?: string; description?: string }>(),
-        response: contractType<Role>(),
-      }),
-      destroy: defineEndpoint({
-        id: "rbac.roles.destroy",
-        method: "DELETE",
-        resolve: (id: number) => ENDPOINTS.rbac.roles.destroy(id),
-        response: contractType<MessageResponse>(),
-      }),
-      permissions: defineEndpoint({
-        id: "rbac.roles.permissions",
-        method: "GET",
-        resolve: (role: string) => ENDPOINTS.rbac.roles.permissions(role),
-        response: contractType<Permission[]>(),
-      }),
-      assignPermission: defineEndpoint({
-        id: "rbac.roles.assignPermission",
-        method: "POST",
-        resolve: () => ENDPOINTS.rbac.roles.assignPermission,
-        request: contractType<{ role_id: number; permission_id: number }>(),
-        response: contractType<MessageResponse>(),
-      }),
-      syncPermissions: defineEndpoint({
-        id: "rbac.roles.syncPermissions",
-        method: "PUT",
-        resolve: (id: number) => ENDPOINTS.rbac.roles.syncPermissions(id),
-        request: contractType<RolePermissionSyncRequest>(),
-        response: contractType<Role>(),
-      }),
-      syncParents: defineEndpoint({
-        id: "rbac.roles.syncParents",
-        method: "PUT",
-        resolve: (id: number) => ENDPOINTS.rbac.roles.syncParents(id),
-        request: contractType<{ parentIds: number[] }>(),
-        response: contractType<Role>(),
-      }),
     },
     permissions: {
       list: defineEndpoint({
@@ -1571,67 +1039,12 @@ export const API_CONTRACTS = {
         resolve: () => ENDPOINTS.rbac.permissions.list,
         response: contractType<Permission[]>(),
       }),
-      store: defineEndpoint({
-        id: "rbac.permissions.store",
-        method: "POST",
-        resolve: () => ENDPOINTS.rbac.permissions.store,
-        request: contractType<{
-          name: string;
-          resource?: string;
-          action?: string;
-          description?: string;
-        }>(),
-        response: contractType<Permission>(),
-      }),
-      byId: defineEndpoint({
-        id: "rbac.permissions.byId",
-        method: "GET",
-        resolve: (id: number) => ENDPOINTS.rbac.permissions.byId(id),
-        response: contractType<Permission>(),
-      }),
-      grant: defineEndpoint({
-        id: "rbac.permissions.grant",
-        method: "POST",
-        resolve: () => ENDPOINTS.rbac.permissions.grant,
-        request: contractType<{ user_id: number; permission_id: number }>(),
-        response: contractType<MessageResponse>(),
-      }),
-      revoke: defineEndpoint({
-        id: "rbac.permissions.revoke",
-        method: "POST",
-        resolve: () => ENDPOINTS.rbac.permissions.revoke,
-        request: contractType<{ user_id: number; permission_id: number }>(),
-        response: contractType<MessageResponse>(),
-      }),
     },
     accessPolicies: defineEndpoint({
       id: "rbac.accessPolicies",
       method: "GET",
       resolve: () => ENDPOINTS.rbac.accessPolicies,
       response: contractType<AccessPolicy[]>(),
-    }),
-  },
-
-  adminMembers: {
-    overrides: defineEndpoint({
-      id: "adminMembers.overrides",
-      method: "GET",
-      resolve: (id: number) => ENDPOINTS.adminMembers.overrides(id),
-      response: contractType<MemberOverride[]>(),
-    }),
-    addOverride: defineEndpoint({
-      id: "adminMembers.addOverride",
-      method: "POST",
-      resolve: (id: number) => ENDPOINTS.adminMembers.addOverride(id),
-      request: contractType<{ permissionId: number; grant: boolean }>(),
-      response: contractType<MessageResponse>(),
-    }),
-    removeOverride: defineEndpoint({
-      id: "adminMembers.removeOverride",
-      method: "DELETE",
-      resolve: (id: number, pid: number) =>
-        ENDPOINTS.adminMembers.removeOverride(id, pid),
-      response: contractType<MessageResponse>(),
     }),
   },
 

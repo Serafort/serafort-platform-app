@@ -23,8 +23,8 @@ import {
   PasswordStrengthMeter,
 } from '../../../components/shared/auth'
 import { SignUpFormSchemaType } from '../../../utils/schema'
-import { Path } from '@cap/module-auth/routes/path'
-import { AppPaths } from '@cap/shared-types'
+import { Path } from '@auth/routes/path'
+import { AppPaths } from '@serafort/shared-types'
 
 interface RegistrationStepProps {
   t: any
@@ -89,7 +89,7 @@ export const RegistrationStep: React.FC<RegistrationStepProps> = ({
           {/* First & Last Name Fields (2 Columns) */}
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
             <Box>
-              <AuthInputLabel>{t('signUp.firstNameLabel', 'First name')}</AuthInputLabel>
+              <AuthInputLabel htmlFor='signup-firstname'>{t('signUp.firstNameLabel', 'First name')}</AuthInputLabel>
               <Controller
                 name='firstname'
                 control={control}
@@ -108,7 +108,7 @@ export const RegistrationStep: React.FC<RegistrationStepProps> = ({
               />
             </Box>
             <Box>
-              <AuthInputLabel>{t('signUp.lastNameLabel', 'Last name')}</AuthInputLabel>
+              <AuthInputLabel htmlFor='signup-lastname'>{t('signUp.lastNameLabel', 'Last name')}</AuthInputLabel>
               <Controller
                 name='lastname'
                 control={control}
@@ -130,7 +130,7 @@ export const RegistrationStep: React.FC<RegistrationStepProps> = ({
 
           {/* Email Field */}
           <Box>
-            <AuthInputLabel>{t('signUp.emailLabel', 'Email address')}</AuthInputLabel>
+            <AuthInputLabel htmlFor='signup-email'>{t('signUp.emailLabel', 'Email address')}</AuthInputLabel>
             <Controller
               name='email'
               control={control}
@@ -152,7 +152,7 @@ export const RegistrationStep: React.FC<RegistrationStepProps> = ({
 
           {/* Password Field */}
           <Box>
-            <AuthInputLabel>{t('signUp.passwordLabel', 'Password')}</AuthInputLabel>
+            <AuthInputLabel htmlFor='signup-password'>{t('signUp.passwordLabel', 'Password')}</AuthInputLabel>
             <Controller
               name='password'
               control={control}
@@ -195,7 +195,7 @@ export const RegistrationStep: React.FC<RegistrationStepProps> = ({
 
           {/* Confirm Password Field */}
           <Box>
-            <AuthInputLabel>{t('signUp.confirmPasswordLabel', 'Confirm password')}</AuthInputLabel>
+            <AuthInputLabel htmlFor='signup-confirm-password'>{t('signUp.confirmPasswordLabel', 'Confirm password')}</AuthInputLabel>
             <Controller
               name='confirmPassword'
               control={control}

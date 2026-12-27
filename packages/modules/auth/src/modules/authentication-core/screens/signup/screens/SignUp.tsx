@@ -1,5 +1,5 @@
 import { Box, Snackbar } from '@mui/material'
-import { Alert as MAlert, themeConfig, useTenant } from '@cap/platform-core'
+import { Alert as MAlert, themeConfig, useTenant } from '@serafort/platform-core'
 import { AuthPageLayout, AuthCard, AuthStepProgress } from '../../../components/shared/auth'
 import { useSignUpFlow } from '../hooks/useSignUpFlow'
 import { RegistrationStep } from '../components/RegistrationStep'

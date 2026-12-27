@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Typography } from "@mui/material";
 import styled from "@emotion/styled";
-import type { EffectType } from "@cap/theme";
+import type { EffectType } from "@serafort/theme";
 
 interface PreviewButtonProps {
   variant?: "primary" | "secondary" | "outline";

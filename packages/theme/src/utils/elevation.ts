@@ -1,5 +1,5 @@
 import type { Theme } from "@mui/material/styles";
-import type { SystemMode } from "@cap/shared-types";
+import type { SystemMode } from "@serafort/shared-types";
 
 /**
  * Elevation engine

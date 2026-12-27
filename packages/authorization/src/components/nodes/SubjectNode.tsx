@@ -15,7 +15,7 @@ import VpnKeyIcon from "@mui/icons-material/VpnKey";
 import PublicIcon from "@mui/icons-material/Public";
 import BusinessIcon from "@mui/icons-material/Business";
 import type { SubjectNode } from "../../types/graphTypes";
-import { isPlatformRole } from "@cap/shared-types";
+import { isPlatformRole } from "@serafort/shared-types";
 
 export const SubjectNodeComponent = memo(
   ({ data, selected }: NodeProps<SubjectNode>) => {

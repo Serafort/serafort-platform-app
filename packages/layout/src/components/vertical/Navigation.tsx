@@ -1,13 +1,13 @@
 import React from 'react'
 import classnames from 'classnames'
 import { styled, useTheme, alpha } from '@mui/material/styles'
-import type { Mode, SystemMode } from '@cap/shared-types'
+import type { Mode, SystemMode } from '@serafort/shared-types'
 import VerticalNav, { NavHeader, NavCollapseIcons } from '../../menu/vertical-menu'
 import Logo from '../../assets/svg/Logo'
 import { useVerticalNav } from '../../menu/contexts/verticalNavContext'
-import { useSettings } from '@cap/platform-store'
+import { useSettings } from '@serafort/platform-store'
 import navigationCustomStyles from '../../styles/core/vertical/navigationCustomStyles'
-import { effectSurfaceVars, useComponentStyle, useComponentEffectConfig } from '@cap/theme'
+import { effectSurfaceVars, useComponentStyle, useComponentEffectConfig } from '@serafort/theme'
 import Close from '@mui/icons-material/Close'
 import RadioButtonChecked from '@mui/icons-material/RadioButtonChecked'
 import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked'
@@ -26,7 +26,7 @@ const StyledBoxForShadow = styled('div')(({ theme }) => ({
   transition: 'opacity .15s ease-in-out',
   background: `linear-gradient( ${
     theme.direction === 'rtl' ? '95%' : '5%'
-  }, ${alpha('#5B30E8', 0.85)} 30%, ${alpha('#5B30E8', 0.5)} 65%, ${alpha('#5B30E8', 0.3)} 75%, transparent)`,
+  }, ${alpha(theme.palette.primary.main, 0.85)} 30%, ${alpha(theme.palette.primary.main, 0.5)} 65%, ${alpha(theme.palette.primary.main, 0.3)} 75%, transparent)`,
   '&.scrolled': {
     opacity: 1,
   },

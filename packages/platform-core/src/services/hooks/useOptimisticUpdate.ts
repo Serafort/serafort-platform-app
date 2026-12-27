@@ -6,7 +6,7 @@
  */
 
 import { useState, useCallback, useEffect, useRef } from 'react'
-import { HttpMethodEnum, OptimisticUpdateTypeEnum } from '@cap/shared-types'
+import { HttpMethodEnum, OptimisticUpdateTypeEnum } from '@serafort/shared-types'
 import {
   HttpError,
   FetchResponse,
@@ -14,7 +14,7 @@ import {
   optimisticUpdateManager,
   OptimisticUpdate,
   OptimisticUpdateType,
-} from '@cap/platform-store'
+} from '@serafort/platform-store'
 
 export interface UseOptimisticMutationOptions<TData, TVariables> {
   /**

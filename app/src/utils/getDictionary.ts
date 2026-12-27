@@ -1,5 +1,5 @@
 import React from 'react'
-import { getMergedDictionary, type Locale } from '@cap/platform-core'
+import { getMergedDictionary, type Locale } from '@serafort/platform-core'
 
 const dictionaries = {
   en: () => import('../data/dictionaries/en.json').then((module) => module.default),

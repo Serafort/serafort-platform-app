@@ -1,7 +1,7 @@
 import React from 'react'
 import { Route, type RoutesProps } from 'react-router-dom'
-import type { ModuleRouteConfig } from '@cap/shared-types'
-import { LayoutRouteWrapper } from '@cap/layout'
+import type { ModuleRouteConfig } from '@serafort/shared-types'
+import { LayoutRouteWrapper } from '@serafort/layout'
 import { LandingPath } from './path'
 import i18next from 'i18next'
 

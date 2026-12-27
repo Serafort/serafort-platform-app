@@ -1,4 +1,4 @@
-import { useAppStore } from '@cap/platform-store'
+import { useAppStore } from '@serafort/platform-store'
 
 export const useHorizontalNav = () => {
   const horizontalNav = useAppStore((state) => state.horizontalNav)

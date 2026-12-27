@@ -24,7 +24,7 @@ const mockSetUser = vi.fn()
 // Partial mock: the shared auth layout this screen renders inside pulls
 // `useSettings` from the same package, so replacing the module wholesale breaks
 // the render before any assertion runs.
-vi.mock('@cap/platform-store', async (importOriginal) => {
+vi.mock('@serafort/platform-store', async (importOriginal) => {
   const actual: any = await importOriginal()
   return {
     ...actual,

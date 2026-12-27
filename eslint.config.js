@@ -10,10 +10,10 @@ import { TIERS, PACKAGE_DIRS } from "./scripts/check-tier-boundaries.mjs";
 // package's sources regardless of what that package's own config says.
 //
 // Why this exists ALONGSIDE scripts/check-tier-boundaries.mjs rather than
-// instead of it: that script only regex-matches bare `@cap/x` import
+// instead of it: that script only regex-matches bare `@serafort/x` import
 // specifiers, so it cannot see a relative-path escape across a package
 // boundary (e.g. a file in packages/layout/src importing
-// `../../../platform-core/src/foo` instead of `from '@cap/platform-core'`).
+// `../../../platform-core/src/foo` instead of `from '@serafort/platform-core'`).
 // eslint-plugin-boundaries resolves every import to its real file first, so
 // it catches that class of violation too. TIERS/PACKAGE_DIRS are imported
 // (not copied) from that script so the two gates can never disagree about
@@ -25,8 +25,8 @@ const elements = Object.entries(PACKAGE_DIRS).map(([type, dir]) => ({
 }));
 
 // One disallow policy per package: forbid importing any strictly-higher-tier
-// package. Same-tier and lower-tier @cap imports, and anything that isn't a
-// recognised @cap element at all (external packages, node builtins), fall
+// package. Same-tier and lower-tier @serafort imports, and anything that isn't a
+// recognised @serafort element at all (external packages, node builtins), fall
 // through to the rule's `default: "allow"` and are left alone - this rule's
 // only job is catching upward crossings.
 const policies = Object.entries(TIERS)
@@ -44,7 +44,7 @@ const policies = Object.entries(TIERS)
   .filter(Boolean);
 
 export default tseslint.config({
-  name: "cap/tier-boundaries",
+  name: "serafort/tier-boundaries",
   files: ["packages/**/src/**/*.{ts,tsx}", "app/src/**/*.{ts,tsx}"],
   plugins: { boundaries },
   // This config registers only the boundaries plugin, but source files carry
@@ -71,7 +71,7 @@ export default tseslint.config({
     // `boundaries/dependencies` resolves each import via eslint-module-utils,
     // the same shared resolver eslint-plugin-import uses - pointing it at the
     // path-mapped tsconfig (already proven correct: it's what gives madge
-    // cross-package resolution) is what lets `@cap/platform-core` resolve to
+    // cross-package resolution) is what lets `@serafort/platform-core` resolve to
     // its `src/`, matching the element pattern above, instead of resolving to
     // built `dist/` output the way plain Node resolution would.
     "import/resolver": {

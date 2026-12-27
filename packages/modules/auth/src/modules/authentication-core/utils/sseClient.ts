@@ -1,4 +1,4 @@
-import { secureTokenManager } from '@cap/platform-core'
+import { secureTokenManager } from '@serafort/platform-core'
 
 /**
  * Server-Sent Events over `fetch`, rather than the browser's `EventSource`.

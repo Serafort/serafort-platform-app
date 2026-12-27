@@ -41,15 +41,15 @@ import Refresh from '@mui/icons-material/Refresh'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ImpersonationRecord } from '@cap/shared-types'
+import { ImpersonationRecord } from '@serafort/shared-types'
 import { useImpersonationLogs } from '../../../../authorization-engine/hooks/useAdminQuery'
 import { format, formatDistanceToNow } from 'date-fns'
 import {
   AdminStatusBadge,
   AdminRowActionButton,
 } from '../../../../authentication-core/components/shared/admin'
-import { buildLayoutSurfaceEffect } from '@cap/layout'
-import { getTenantThemeEffects } from '@cap/theme'
+import { buildLayoutSurfaceEffect } from '@serafort/layout'
+import { getTenantThemeEffects } from '@serafort/theme'
 import Path from '../../path'
 
 export default function ImpersonationLogs() {

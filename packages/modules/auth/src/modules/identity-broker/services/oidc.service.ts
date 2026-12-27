@@ -1,4 +1,4 @@
-import { apiClient, ENDPOINTS, type FetchResponse } from '@cap/platform-core'
+import { apiClient, ENDPOINTS, type FetchResponse } from '@serafort/platform-core'
 import type {
   OIDCClient,
   RawOIDCClient,

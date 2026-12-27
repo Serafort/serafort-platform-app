@@ -1,6 +1,6 @@
-import { useAppStore } from '@cap/platform-store'
-import { hasAdminRole, normalizeRole, Roles } from '@cap/shared-types/auth'
-import { useAbility } from '@cap/authorization'
+import { useAppStore } from '@serafort/platform-store'
+import { hasAdminRole, normalizeRole, Roles } from '@serafort/shared-types'
+import { useAbility } from '@serafort/authorization'
 
 export const usePermissions = () => {
   const user = useAppStore((state) => state.user)

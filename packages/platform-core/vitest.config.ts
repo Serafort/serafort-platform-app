@@ -21,13 +21,13 @@ export default defineConfig({
   },
   resolve: {
     alias: [
-      { find: /^@cap\/platform-core(\/.*)?$/, replacement: resolve(__dirname, './src$1') },
+      { find: /^@serafort\/platform-core(\/.*)?$/, replacement: resolve(__dirname, './src$1') },
       {
-        find: /^@cap\/module-auth(\/.*)?$/,
+        find: /^@serafort\/module-auth(\/.*)?$/,
         replacement: resolve(__dirname, '../modules/auth/src$1'),
       },
       {
-        find: /^@cap\/module-landing(\/.*)?$/,
+        find: /^@serafort\/module-landing(\/.*)?$/,
         replacement: resolve(__dirname, '../modules/landing/src$1'),
       },
       {
@@ -36,11 +36,11 @@ export default defineConfig({
       },
       { find: /^@auth(\/.*)?$/, replacement: resolve(__dirname, '../modules/auth/src$1') },
       { find: /^@idaas(\/.*)?$/, replacement: resolve(__dirname, '../modules/auth/src/modules$1') },
-      { find: '@cap/authorization', replacement: resolve(__dirname, '../authorization/src') },
-      { find: '@cap/layout', replacement: resolve(__dirname, '../layout/src') },
-      { find: '@cap/theme', replacement: resolve(__dirname, '../theme/src') },
-      { find: '@cap/platform-store', replacement: resolve(__dirname, '../platform-store/src') },
-      { find: '@cap/shared-types', replacement: resolve(__dirname, '../shared-types/src') },
+      { find: '@serafort/authorization', replacement: resolve(__dirname, '../authorization/src') },
+      { find: '@serafort/layout', replacement: resolve(__dirname, '../layout/src') },
+      { find: '@serafort/theme', replacement: resolve(__dirname, '../theme/src') },
+      { find: '@serafort/platform-store', replacement: resolve(__dirname, '../platform-store/src') },
+      { find: '@serafort/shared-types', replacement: resolve(__dirname, '../shared-types/src') },
       {
         find: 'virtual:pwa-register/react',
         replacement: resolve(__dirname, './src/stubs/pwa-stub.ts'),

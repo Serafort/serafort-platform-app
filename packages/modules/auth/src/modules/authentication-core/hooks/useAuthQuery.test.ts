@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { FetchResponse } from '@cap/platform-core'
+import type { FetchResponse } from '@serafort/platform-core'
 
 const {
   mockSignin,
@@ -32,7 +32,7 @@ vi.mock('../services/auth.service', () => ({
   },
 }))
 
-vi.mock('@cap/platform-core', async (importOriginal) => {
+vi.mock('@serafort/platform-core', async (importOriginal) => {
   const actual: any = await importOriginal()
   return {
     ...actual,
@@ -81,8 +81,6 @@ const err = (message = 'Server error', status = 500) => {
 import {
   useSignin,
   useSignout,
-  useRevokeSession,
-  useRevokeAllSessions,
 } from './useAuthQuery'
 
 // ─── useSignin ────────────────────────────────────────────────────────────────
@@ -102,7 +100,26 @@ describe('useSignin', () => {
     })
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(mockSignin).toHaveBeenCalledWith({ email: 'a@b.com', password: 'secret' })
+    expect(mockSignin).toHaveBeenCalledWith(
+      { email: 'a@b.com', password: 'secret' },
+      { onVerifying: undefined },
+    )
+  })
+
+  it('forwards onVerifying so the sign-in screen can show the proof-of-work state', async () => {
+    mockSignin.mockResolvedValue(ok({ token: 'tok', user: { id: 1 }, expires_in: 3600 }))
+    const onVerifying = vi.fn()
+    const { result } = renderHook(() => useSignin(), { wrapper: makeWrapper() })
+
+    await act(async () => {
+      result.current.mutate({ data: { email: 'a@b.com', password: 'secret' }, onVerifying })
+    })
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(mockSignin).toHaveBeenCalledWith(
+      { email: 'a@b.com', password: 'secret' },
+      { onVerifying },
+    )
   })
 
   it('sets tokens in secureTokenManager on a successful login', async () => {
@@ -255,100 +272,5 @@ describe('useSignout', () => {
 
 // ─── useRevokeSession ─────────────────────────────────────────────────────────
 
-describe('useRevokeSession', () => {
-  beforeEach(() => vi.clearAllMocks())
-
-  it('calls authService.revokeSession with the given sessionId', async () => {
-    mockRevokeSession.mockResolvedValue(ok({ message: 'Session revoked' }))
-    const { result } = renderHook(() => useRevokeSession(), { wrapper: makeWrapper() })
-
-    await act(async () => {
-      result.current.mutate('sess_abc')
-    })
-    await waitFor(() => expect(result.current.isSuccess).toBe(true))
-
-    expect(mockRevokeSession).toHaveBeenCalledWith('sess_abc')
-  })
-
-  it('invalidates the sessions query on success', async () => {
-    // We verify the invalidation side-effect by confirming onSuccess fires.
-    // QueryClient.invalidateQueries is tested implicitly — a second query would
-    // re-fetch, but that requires a running server. Here we just assert the
-    // customOnSuccess downstream fires, confirming the onSuccess block executed.
-    const customOnSuccess = vi.fn()
-    mockRevokeSession.mockResolvedValue(ok({ message: 'ok' }))
-    const { result } = renderHook(() => useRevokeSession({ onSuccess: customOnSuccess }), {
-      wrapper: makeWrapper(),
-    })
-
-    await act(async () => {
-      result.current.mutate('sess_xyz')
-    })
-    await waitFor(() => expect(result.current.isSuccess).toBe(true))
-
-    expect(customOnSuccess).toHaveBeenCalledTimes(1)
-  })
-
-  it('calls customOnError when the API rejects', async () => {
-    const customOnError = vi.fn()
-    mockRevokeSession.mockRejectedValue(err('Not found', 404))
-    const { result } = renderHook(() => useRevokeSession({ onError: customOnError }), {
-      wrapper: makeWrapper(),
-    })
-
-    await act(async () => {
-      result.current.mutate('sess_bad')
-    })
-    await waitFor(() => expect(result.current.isError).toBe(true))
-
-    expect(customOnError).toHaveBeenCalledTimes(1)
-  })
-})
-
 // ─── useRevokeAllSessions ─────────────────────────────────────────────────────
 
-describe('useRevokeAllSessions', () => {
-  beforeEach(() => vi.clearAllMocks())
-
-  it('calls authService.revokeAllSessions', async () => {
-    mockRevokeAllSessions.mockResolvedValue(ok({ message: 'All sessions revoked' }))
-    const { result } = renderHook(() => useRevokeAllSessions(), { wrapper: makeWrapper() })
-
-    await act(async () => {
-      result.current.mutate()
-    })
-    await waitFor(() => expect(result.current.isSuccess).toBe(true))
-
-    expect(mockRevokeAllSessions).toHaveBeenCalledTimes(1)
-  })
-
-  it('calls customOnSuccess after the sessions query is invalidated', async () => {
-    const customOnSuccess = vi.fn()
-    mockRevokeAllSessions.mockResolvedValue(ok({ message: 'ok' }))
-    const { result } = renderHook(() => useRevokeAllSessions({ onSuccess: customOnSuccess }), {
-      wrapper: makeWrapper(),
-    })
-
-    await act(async () => {
-      result.current.mutate()
-    })
-    await waitFor(() => expect(result.current.isSuccess).toBe(true))
-
-    expect(customOnSuccess).toHaveBeenCalledTimes(1)
-  })
-
-  it('calls customOnError when the API rejects', async () => {
-    const customOnError = vi.fn()
-    mockRevokeAllSessions.mockRejectedValue(err('Forbidden', 403))
-    const { result } = renderHook(() => useRevokeAllSessions({ onError: customOnError }), {
-      wrapper: makeWrapper(),
-    })
-
-    await act(async () => {
-      result.current.mutate()
-    })
-    await waitFor(() => expect(result.current.isError).toBe(true))
-
-    expect(customOnError).toHaveBeenCalledTimes(1)
-  })
-})

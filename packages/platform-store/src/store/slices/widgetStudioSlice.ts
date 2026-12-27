@@ -9,7 +9,7 @@ import type {
   WidgetAuditEntry,
   WidgetLifecycle,
   ProviderType,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 
 /** Lineage and seed state for a draft created from an existing one. */
 export interface NewDraftOptions {

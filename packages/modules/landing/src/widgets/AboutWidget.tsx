@@ -3,7 +3,7 @@ import { Box, Paper, Typography, Button, Chip, alpha, useTheme } from '@mui/mate
 import Grid from '@mui/material/Grid'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AppPaths } from '@cap/shared-types'
+import { AppPaths } from '@serafort/shared-types'
 import SearchIcon from '@mui/icons-material/Search'
 import BarChartIcon from '@mui/icons-material/BarChart'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'

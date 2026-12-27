@@ -2,7 +2,7 @@ import type {
   CAPModule,
   NavItemConfig,
   SearchItemConfig,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 import { themeRouteConfig } from "./routes/routes";
 import { ThemePath } from "./routes";
 import { themeDictionaries, registerDictionary } from "./i18n/registry";

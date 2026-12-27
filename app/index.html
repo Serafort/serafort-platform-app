@@ -36,7 +36,7 @@
     <style>
       /* Prevent white flash on dark-mode users before MUI theme loads.
          #031433 is the Serafort brand ink -- keep in sync with
-         semanticSurfaces.dark.canvas in @cap/theme.
+         semanticSurfaces.dark.canvas in @serafort/theme.
 
          The literals are fallbacks only. --canvas-bg is set twice: by the
          script below from the theme the user saved (so a reload does not
@@ -69,7 +69,7 @@
     <script>
       ;(function () {
         try {
-          // Must match themeConfig.settingsCookieName in @cap/theme, which is
+          // Must match themeConfig.settingsCookieName in @serafort/theme, which is
           // what getSettingsFromCookie() reads after React boots.
           var cookieName = 'serafort-settings'
           var match = document.cookie.match(new RegExp('(?:^|; )' + cookieName + '=([^;]*)'))
@@ -81,7 +81,7 @@
           document.documentElement.classList.add(mode)
           document.body && (document.body.style.colorScheme = mode)
 
-          // The theme the user saved (savedThemeStore in @cap/theme). Applying
+          // The theme the user saved (savedThemeStore in @serafort/theme). Applying
           // its page colour here is what stops a saved theme from flashing the
           // Serafort default on every reload. Only the mode it was authored in
           // is honoured - a dark theme's canvas under a light shell would be

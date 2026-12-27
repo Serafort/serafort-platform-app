@@ -1,7 +1,7 @@
 import React from 'react'
 import { Box, Container, Typography, Card, CardContent, CardMedia, Stack } from '@mui/material'
 import Grid from '@mui/material/Grid'
-import { themeConfig } from '@cap/platform-core'
+import { themeConfig } from '@serafort/platform-core'
 
 // Team member interface
 interface TeamMember {

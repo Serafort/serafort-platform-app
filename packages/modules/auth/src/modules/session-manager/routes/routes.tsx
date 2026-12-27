@@ -1,41 +1,19 @@
 import React from 'react'
-import { AuthRouteConfig } from '@cap/platform-core'
+import { AuthRouteConfig } from '@serafort/platform-core'
 import Path from './../screens/path'
 import { createAuthRoute } from '../../../routes/routeHelpers'
 
 // ---------------------------------------------------------------------------
-// Session / account security screens
+// Account overview: where every sign-in lands (`AppPaths.session.overview`).
 // ---------------------------------------------------------------------------
 const AccountOverview = React.lazy(() =>
   import('../screens').then((m) => ({ default: m.AccountOverview })),
 )
-const ActiveSessionsManagement = React.lazy(() =>
-  import('../screens').then((m) => ({ default: m.ActiveSessionsManagement })),
-)
-const UserActivityTimeline = React.lazy(() =>
-  import('../screens').then((m) => ({ default: m.UserActivityTimeline })),
-)
-const ChangePassword = React.lazy(() =>
-  import('../screens').then((m) => ({ default: m.ChangePassword })),
-)
 
-// ---------------------------------------------------------------------------
-// Route config
-// ---------------------------------------------------------------------------
+// The session list, password change and activity timeline screens called routes the v1 API does not have.
+// They are parked under _retired/ until the backend grows them (see UNIMPLEMENTED_PATHS in shared-types).
 export const sessionManagerRouteConfig: AuthRouteConfig[] = [
   createAuthRoute(Path.overview, <AccountOverview />, {
-    requiresVerification: true,
-    layout: 'admin',
-  }),
-  createAuthRoute(Path.activeSessions, <ActiveSessionsManagement />, {
-    requiresVerification: true,
-    layout: 'admin',
-  }),
-  createAuthRoute(Path.activityTimeline, <UserActivityTimeline />, {
-    requiresVerification: true,
-    layout: 'admin',
-  }),
-  createAuthRoute(Path.changePassword, <ChangePassword />, {
     requiresVerification: true,
     layout: 'admin',
   }),

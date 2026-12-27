@@ -1,6 +1,6 @@
 import React from 'react'
-import type { ModuleRouteConfig, RouteLayout } from '@cap/shared-types'
-import { Roles } from '@cap/platform-core'
+import type { ModuleRouteConfig, RouteLayout } from '@serafort/shared-types'
+import { Roles } from '@serafort/platform-core'
 import AdminRoute from '../modules/authorization-engine/middlewares/AdminRoute'
 import AuthRoute from '../modules/authentication-core/middlewares/AuthRoute'
 import GuestRoute from '../modules/authentication-core/middlewares/GuestRoute'
@@ -82,4 +82,4 @@ export const createPublicRoute = (
 })
 
 // Re-export LayoutRouteWrapper from layout package
-export { LayoutRouteWrapper } from '@cap/layout'
+export { LayoutRouteWrapper } from '@serafort/layout'

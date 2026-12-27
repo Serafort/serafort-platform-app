@@ -9,7 +9,7 @@ import {
   getCompactFloatingMaxInlineSize,
   getHeaderFloatingMask,
   effectSurfaceBackground,
-} from '@cap/theme'
+} from '@serafort/theme'
 import type { Theme } from '@mui/material/styles'
 import type { CSSObject } from '@emotion/styled'
 import { verticalLayoutClasses } from '../../utils/layoutClasses'

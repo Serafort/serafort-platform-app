@@ -22,7 +22,7 @@ This rule governs Core Web Vitals, Rollup bundle chunking, DOM style synchroniza
    - The main entry bundle (`dist/assets/index-*.js`) must remain slim (< 60 kB gzip).
    - Core libraries and feature modules must be split into dedicated chunks via `manualChunks` in `app/vite.config.ts`:
      - Third-party vendors: `vendor-react`, `vendor-mui`, `vendor-charts`, `vendor-motion`, `vendor-tanstack`, `vendor-router`, `vendor-zustand`, `vendor-i18n`.
-     - Feature modules: `module-auth-core`, `module-auth-user-directory`, `module-auth-identity-broker`, `module-auth-mfa`, `module-dashboard`, `module-landing`, `module-widget-studio`, `module-theme`, `module-layout`.
+     - Feature modules: `module-auth` (keep `packages/modules/auth` in a single chunk — do not sub-split it into circular manual chunks), `module-dashboard`, `module-landing`, `module-widget-studio`, `module-theme`, `module-layout`.
 2. **Verify Production Bundle**:
    ```bash
    pnpm --filter @cap/app run build

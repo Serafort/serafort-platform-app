@@ -9,7 +9,7 @@ import { ThemeSettingsProvider } from "./ThemeSettingsContext";
 import GlobalStyles from "../styles/GlobalStyles";
 import type { TenantThemeConfig } from "../types";
 import { useDerivedMuiTheme } from "../hooks/useDerivedMuiTheme";
-import type { Settings } from "@cap/shared-types";
+import type { Settings } from "@serafort/shared-types";
 
 interface DesignSystemProviderProps {
   children: React.ReactNode;

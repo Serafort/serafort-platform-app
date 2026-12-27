@@ -1,8 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Box, TextField } from "@mui/material";
-import type { EffectConfig, EffectType } from "@cap/theme";
-import { EFFECT_TYPES, getEffectConfigKey } from "@cap/theme";
+import type { EffectConfig, EffectType } from "@serafort/theme";
+import { EFFECT_TYPES, getEffectConfigKey } from "@serafort/theme";
 import { FieldLabel, PanelHeader, SliderField } from "../studioUi";
 
 /**

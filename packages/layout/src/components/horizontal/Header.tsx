@@ -1,14 +1,14 @@
-import { useTheme, themeConfig } from '@cap/theme'
+import { useTheme, themeConfig } from '@serafort/theme'
 import type { CSSObject } from '@emotion/styled'
-import type { ChildrenType } from '@cap/shared-types'
-import { useSettings } from '@cap/platform-store'
+import type { ChildrenType } from '@serafort/shared-types'
+import { useSettings } from '@serafort/platform-store'
 import { horizontalLayoutClasses } from '../../utils/layoutClasses'
 import StyledHeader from '../../styles/horizontal/StyledHeader'
 import classnames from 'classnames'
 import { useLayoutTokens } from '../../hooks/useLayoutTokens'
 import Navbar from './Navbar'
 import { useHorizontalNav } from '../../menu/contexts/horizontalNavContext'
-import { useComponentStyle, useComponentEffectConfig } from '@cap/theme'
+import { useComponentStyle, useComponentEffectConfig } from '@serafort/theme'
 import { buildLayoutSurfaceEffect } from '../../utils/buildLayoutSurfaceEffect'
 
 type Props = ChildrenType & {

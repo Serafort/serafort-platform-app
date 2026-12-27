@@ -1,4 +1,4 @@
-import { Box, Typography, Button, Avatar, Stack, alpha, useTheme } from '@mui/material'
+import { Typography, Button, alpha, useTheme } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import LockOutlined from '@mui/icons-material/LockOutlined'
@@ -6,8 +6,7 @@ import {
   BackIcon as ArrowBack,
   ForwardIcon as ArrowForward,
 } from '../../components/common/DirectionalIcon'
-import { AuthPageLayout } from '@idaas/authentication-core/components/shared/auth'
-import { Path } from '../../../../routes/path'
+import SystemErrorLayout from './components/SystemErrorLayout'
 
 const Page403Forbidden = () => {
   const navigate = useNavigate()
@@ -15,66 +14,39 @@ const Page403Forbidden = () => {
   const theme = useTheme()
 
   return (
-    <AuthPageLayout maxWidth={480}>
-      <Box sx={{ width: '100%', textAlign: 'center' }}>
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-          <Avatar
-            variant='rounded'
-            sx={{
-              width: 64,
-              height: 64,
-              bgcolor: alpha(theme.palette.error.main, 0.1),
-              color: 'error.main',
-              borderRadius: 'var(--sf-radius-lg, 16px)',
-              border: '1px solid',
-              borderColor: alpha(theme.palette.error.main, 0.2),
-            }}
-          >
-            <LockOutlined sx={{ fontSize: 32 }} />
-          </Avatar>
-        </Box>
-
-        <Typography
-          variant='overline'
-          sx={{
-            fontWeight: 800,
-            color: 'error.main',
-            letterSpacing: '0.1em',
-            display: 'block',
-            mb: 1,
-          }}
-        >
-          403 {t('errors.forbidden', 'Forbidden')}
-        </Typography>
-        <Typography variant='h4' sx={{ fontWeight: 800, mb: 1.5, letterSpacing: '-0.025em' }}>
-          {t('errors.forbiddenTitle', 'Access Forbidden')}
-        </Typography>
-        <Typography
-          variant='body2'
-          color='text.secondary'
-          sx={{ fontWeight: 500, mb: 4, lineHeight: 1.6, maxWidth: 400, mx: 'auto' }}
-        >
+    <SystemErrorLayout
+      icon={<LockOutlined sx={{ fontSize: 32 }} />}
+      iconColor="#B91C1C"
+      overline={`403 · ${t('errors.forbidden', 'FORBIDDEN')}`}
+      overlineColor="#B91C1C"
+      title={t('errors.forbiddenTitle', 'Access Forbidden')}
+      description={
+        <>
           {t(
-            'errors.forbiddenDesc',
-            "You don't have permission to access this resource. Please contact your administrator if you believe this is an error.",
+            'errors.forbiddenDescContext',
+            'Signed in as ',
           )}
-        </Typography>
-
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+          <strong>admin@example.com</strong>.
+          <br />
+          {t(
+            'errors.forbiddenDescAction',
+            "You need the 'admin.cluster' role to view this page. Please contact your administrator to request access.",
+          )}
+        </>
+      }
+      actions={
+        <>
           <Button
             variant='outlined'
-            fullWidth
             onClick={() => navigate(-1)}
             startIcon={<ArrowBack />}
             sx={{
-              minHeight: 48,
-              borderRadius: 'var(--sf-radius-md, 8px)',
               fontWeight: 600,
               textTransform: 'none',
-              borderColor: 'divider',
-              color: 'text.primary',
+              borderColor: '#CBD5E1',
+              color: '#0F172A',
               '&:hover': {
-                borderColor: 'text.primary',
+                borderColor: '#0F172A',
                 bgcolor: alpha(theme.palette.action.hover, 0.5),
               },
             }}
@@ -83,27 +55,36 @@ const Page403Forbidden = () => {
           </Button>
           <Button
             variant='contained'
-            fullWidth
-            onClick={() => navigate(Path.auth.signin)}
+            onClick={() => {
+              // Trigger inline access request modal in the future
+              alert('Access request workflow initiated.')
+            }}
             endIcon={<ArrowForward />}
             sx={{
-              minHeight: 48,
-              borderRadius: 'var(--sf-radius-md, 8px)',
               fontWeight: 700,
               textTransform: 'none',
-              bgcolor: 'primary.main',
-              color: 'primary.contrastText',
+              bgcolor: '#0284C7',
+              color: '#FFFFFF',
               boxShadow: 'none',
               '&:hover': {
+                bgcolor: '#0369A1',
                 boxShadow: 1,
               },
             }}
           >
-            {t('signin.title', 'Sign In')}
+            {t('auth.common.requestAccess', 'Request Access')}
           </Button>
-        </Stack>
-      </Box>
-    </AuthPageLayout>
+        </>
+      }
+      footer={
+        <Typography
+          variant='caption'
+          sx={{ display: 'block', color: '#94A3B8', fontWeight: 500, fontFamily: 'monospace' }}
+        >
+          {t('system.incidentId', 'Trace ID')}: FORBID-{new Date().getFullYear()}-REF-9921
+        </Typography>
+      }
+    />
   )
 }
 

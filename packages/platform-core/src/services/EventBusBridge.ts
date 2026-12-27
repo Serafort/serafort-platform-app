@@ -1,11 +1,11 @@
-import { useAppStore, type AppStore } from '@cap/platform-store'
+import { useAppStore, type AppStore } from '@serafort/platform-store'
 import { EventBus } from './EventBus'
 
 /**
  * Wires Zustand store state changes to the platform EventBus.
  *
  * This bridge exists at the platform-core tier (Tier 3) so that
- * lower-tier packages (@cap/platform-store at Tier 1) don't need
+ * lower-tier packages (@serafort/platform-store at Tier 1) don't need
  * to know about the EventBus — the subscription runs here.
  *
  * Call this once during app bootstrap (e.g. in Providers.tsx or AppAssembly).

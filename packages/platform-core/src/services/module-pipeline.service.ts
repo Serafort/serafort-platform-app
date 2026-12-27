@@ -5,7 +5,7 @@ import type {
   PipelineStageProgress,
   ModuleContractValidationResult,
   CAPModule,
-} from '@cap/shared-types'
+} from '@serafort/shared-types'
 import { ModuleRegistry } from '../assembly/ModuleRegistry'
 import { readZipArchive, ZipFormatError, type ZipEntry } from '../utils/zip-reader'
 

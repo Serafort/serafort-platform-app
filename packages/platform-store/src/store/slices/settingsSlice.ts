@@ -7,7 +7,7 @@ import type {
   Layout,
   LayoutComponentWidth,
   UIEffect,
-} from "@cap/shared-types";
+} from "@serafort/shared-types";
 import { readSettingsCookie, writeSettingsCookie } from "./settingsCookie";
 
 export interface Settings {
@@ -22,7 +22,7 @@ export interface Settings {
   /**
    * Per-user override of the tenant theme's global surface effect.
    *
-   * This interface deliberately mirrors `Settings` in @cap/shared-types rather
+   * This interface deliberately mirrors `Settings` in @serafort/shared-types rather
    * than importing it (see the note on `defaultSettings` below), and it had
    * fallen a field behind: `composeMuiTheme` has always read `settings.effect`
    * and overridden the tenant config's `globalType` with it, but the store
@@ -54,8 +54,8 @@ export interface SettingsSlice {
   setMode: (mode: Mode) => void;
 }
 
-// Mirrors the defaults in @cap/theme's `themeConfig` (config/themeConfig.ts), inlined
-// here so this Tier-1 store slice does not import @cap/theme (another Tier-1 package) —
+// Mirrors the defaults in @serafort/theme's `themeConfig` (config/themeConfig.ts), inlined
+// here so this Tier-1 store slice does not import @serafort/theme (another Tier-1 package) —
 // that cross-import formed a real require cycle (theme -> platform-store -> theme).
 // Keep these in sync with themeConfig if its defaults change.
 const defaultSettings: Settings = {

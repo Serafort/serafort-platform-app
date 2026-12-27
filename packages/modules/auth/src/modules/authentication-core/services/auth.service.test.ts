@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import authService from './auth.service'
 import { eventBus } from '../../../domain-kernel/src/events/event-bus'
 import { rbacSubscriber } from '../../authorization-engine/src/services/rbac.subscriber'
-import { apiClient } from '@cap/platform-core'
+import { apiClient } from '@serafort/platform-core'
 
-vi.mock('@cap/platform-core', async (importOriginal) => {
+vi.mock('@serafort/platform-core', async (importOriginal) => {
   const actual: any = await importOriginal()
   return {
     ...actual,
@@ -112,26 +112,6 @@ describe('authService EventBus Integration', () => {
       sessionId: 'current-session',
       userId: 'current-user',
       reason: 'user_logout',
-    })
-  })
-
-  it('publishes SessionRevoked event when revokeSession is called', async () => {
-    const sessionRevoked: any[] = []
-    eventBus.subscribe('SessionRevoked', (evt) => {
-      sessionRevoked.push(evt)
-    })
-    vi.mocked(apiClient.delete).mockResolvedValueOnce({
-      status: 200,
-      data: { message: 'Success' },
-    } as any)
-
-    await authService.revokeSession('sess-999')
-
-    expect(sessionRevoked).toHaveLength(1)
-    expect(sessionRevoked[0].payload).toMatchObject({
-      sessionId: 'sess-999',
-      userId: 'current-user',
-      reason: 'admin_revoked',
     })
   })
 
