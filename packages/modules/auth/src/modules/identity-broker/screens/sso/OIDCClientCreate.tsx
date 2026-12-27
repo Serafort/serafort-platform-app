@@ -74,7 +74,7 @@ const CLIENT_TEMPLATES = [
   {
     label: 'Backend M2M',
     name: 'Internal Microservice',
-    redirectUris: 'https://api.example.com/oauth/token',
+    redirectUris: 'https://service.example.com/oauth/callback',
     grantTypes: ['client_credentials'],
     responseTypes: ['token'],
   },
