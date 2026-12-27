@@ -371,10 +371,19 @@ jobs:
         env:
           IMAGE_TAG: ${{ needs.package.outputs.version }}
         run: |
-          ssh opc@147.5.207.42 "
-            set -euo pipefail
-            sed -i 's/^AUTH_UI_TAG=.*/AUTH_UI_TAG=${IMAGE_TAG}/' /opt/serafort/release.env
-            docker compose --env-file /opt/serafort/release.env -f /opt/serafort/docker-compose.release.yml pull serafort-auth-ui
-            docker compose --env-file /opt/serafort/release.env -f /opt/serafort/docker-compose.release.yml up -d --no-deps serafort-auth-ui
-            curl -fsS --retry 15 --retry-delay 2 http://127.0.0.1:5173/health >/dev/null
-          "
+          ssh opc@147.5.207.42 bash -s -- "${IMAGE_TAG}" <<'EOF'
+          set -euo pipefail
+          IMAGE_TAG="$1"
+          sed -i "s/^AUTH_UI_TAG=.*/AUTH_UI_TAG=${IMAGE_TAG}/" /opt/serafort/release.env
+          docker compose --env-file /opt/serafort/release.env -f /opt/serafort/docker-compose.release.yml pull serafort-auth-ui
+          docker compose --env-file /opt/serafort/release.env -f /opt/serafort/docker-compose.release.yml up -d --no-deps serafort-auth-ui
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5173/health >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Health check failed for serafort-auth-ui; recent logs:" >&2
+          docker logs --tail 40 serafort-auth-ui >&2 || true
+          exit 1
+          EOF
