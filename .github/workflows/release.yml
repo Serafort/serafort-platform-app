@@ -4,14 +4,14 @@ name: Release
 #
 # ci.yml proves a *commit* is mergeable. This workflow proves an *artifact* is
 # shippable, builds it against the target environment, emits one checksummed
-# tarball (plus manifest and dependency inventory), publishes an immutable
-# nginx image to GHCR, and deploys to the target OCI host.
+# tarball (plus manifest and dependency inventory), and deploys the verified
+# static SPA bundle (`app/dist`) to Cloudflare Pages via Direct Upload.
 #
 #   Trigger                     Environment   Result
 #   -------------------------   -----------   -------------------------------------------
-#   push branch staging         staging       package + GHCR (staging-<sha>, staging-latest) + deploy staging
-#   push branch main            production    package + GHCR (prod-<sha>, prod-latest) + deploy production
-#   push tag v*                 production    package + GitHub Release + GHCR (<ver>, prod-latest) + deploy production
+#   push branch staging         staging       package + Cloudflare Pages (`serafort-auth-ui-staging` -> https://staging.serafort.com)
+#   push branch main            production    package + Cloudflare Pages (`serafort-auth-ui` -> https://auth.serafort.com)
+#   push tag v*                 production    package + GitHub Release + Cloudflare Pages (`serafort-auth-ui`)
 #   workflow_dispatch           choice        package artifact (opt-in deploy via input `deploy: true`)
 #   workflow_call               choice        package only (emits `package-name`, `sha256` outputs)
 #
@@ -30,15 +30,12 @@ name: Release
 #   Variable  VITE_TENANT_ID                optional, default default
 #   Variable  VITE_SENTRY_ENVIRONMENT       optional, defaults to the resolved environment
 #   Variable  VITE_SENTRY_TRACES_SAMPLE_RATE optional, default 0.1
-#   Variable  OCI_HOST                      required for staging (prod defaults to 147.5.207.42)
-#   Variable  OCI_USER                      optional, default opc
-#   Variable  DEPLOY_ENV_FILE               optional, default /opt/serafort/release.env (prod) or /opt/serafort-staging/release.env (staging)
-#   Variable  DEPLOY_COMPOSE_FILE           optional, default /opt/serafort/docker-compose.release.yml (prod) or /opt/serafort-staging/docker-compose.release.yml (staging)
-#   Variable  DEPLOY_SERVICE                optional, default serafort-auth-ui
-#   Variable  DEPLOY_HEALTH_URL             optional, default http://127.0.0.1:5173/health
+#   Variable  CLOUDFLARE_ACCOUNT_ID         required for deploy-pages
+#   Variable  CLOUDFLARE_PAGES_PROJECT      optional, default serafort-auth-ui (prod) / serafort-auth-ui-staging (staging)
+#   Variable  DEPLOY_HEALTH_URL             optional, default https://auth.serafort.com/health (prod) / https://staging.serafort.com/health (staging)
 #   Secret    VITE_SENTRY_DSN               required for production (build warns if unset)
 #   Secret    VITE_STORAGE_ENCRYPTION_KEY   required, 32-byte hex
-#   Secret    OCI_SSH_PRIVATE_KEY           required for deploy-oci
+#   Secret    CLOUDFLARE_API_TOKEN          required for deploy-pages (Account: Cloudflare Pages: Edit)
 #
 # Every VITE_* value is inlined verbatim into the public browser bundle — see
 # the warning at the top of .env.production.example. Never put a real secret in
@@ -68,7 +65,7 @@ on:
         type: boolean
         default: true
       deploy:
-        description: Also build Docker image and deploy to target environment
+        description: Also deploy verified dist/ to Cloudflare Pages
         type: boolean
         default: false
   workflow_call:
@@ -104,7 +101,7 @@ jobs:
     outputs:
       environment: ${{ steps.resolve.outputs.environment }}
       version: ${{ steps.resolve.outputs.version }}
-      moving_tag: ${{ steps.resolve.outputs.moving_tag }}
+      pages_branch: ${{ steps.resolve.outputs.pages_branch }}
       should_deploy: ${{ steps.resolve.outputs.should_deploy }}
       is_tag: ${{ steps.resolve.outputs.is_tag }}
       is_strict: ${{ steps.resolve.outputs.is_strict }}
@@ -139,14 +136,14 @@ jobs:
           esac
 
           if [ "${target_env}" = "staging" ]; then
-            moving_tag="staging-latest"
+            pages_branch="staging"
             prefix="staging"
           else
-            moving_tag="prod-latest"
+            pages_branch="main"
             prefix="prod"
           fi
 
-          # Version (always valid as both tarball label and Docker tag; no '+')
+          # Version label (safe for tarball names and release metadata; no '+')
           is_tag="false"
           if [ "${REF_TYPE}" = "tag" ]; then
             version="${REF_NAME#v}"
@@ -172,13 +169,13 @@ jobs:
           {
             echo "environment=${target_env}"
             echo "version=${version}"
-            echo "moving_tag=${moving_tag}"
+            echo "pages_branch=${pages_branch}"
             echo "should_deploy=${should_deploy}"
             echo "is_tag=${is_tag}"
             echo "is_strict=${is_strict}"
           } >> "$GITHUB_OUTPUT"
 
-          echo "Resolved: env=${target_env} version=${version} moving_tag=${moving_tag} deploy=${should_deploy} tag=${is_tag} strict=${is_strict}"
+          echo "Resolved: env=${target_env} version=${version} pages_branch=${pages_branch} deploy=${should_deploy} tag=${is_tag} strict=${is_strict}"
 
   # ── 1. Nothing is packaged from an unverified tree ─────────────────────────
   # A tag or direct push can point at any commit, so the blocking gates from
@@ -370,161 +367,167 @@ jobs:
             ${prerelease} \
             release/*.tar.gz release/*.SHA256SUMS release/*.manifest.json
 
-  # ── 4. Build and push immutable nginx image to GHCR ────────────────────────
-  docker-publish:
-    name: publish image (${{ needs.resolve.outputs.environment }} / ${{ needs.resolve.outputs.version }})
+  # ── 4. Deploy verified static SPA bundle to Cloudflare Pages ───────────────
+  deploy-pages:
+    name: deploy to cloudflare pages (${{ needs.resolve.outputs.environment }})
     needs: [resolve, package]
     if: needs.resolve.outputs.should_deploy == 'true'
     runs-on: ubuntu-latest
     environment: ${{ needs.resolve.outputs.environment }}
     permissions:
       contents: read
-      packages: write
+      deployments: write
     steps:
-      - name: Check out
-        uses: actions/checkout@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
+      - name: Download verified production package
+        uses: actions/download-artifact@v4
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          name: ${{ needs.package.outputs.package-name }}
+          path: release
 
-      - name: Extract metadata (tags, labels)
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ghcr.io/${{ github.repository }}
-          tags: |
-            type=raw,value=${{ needs.resolve.outputs.version }}
-            type=raw,value=${{ needs.resolve.outputs.moving_tag }}
+      - name: Verify tarball checksum and extract dist/
+        id: extract
+        env:
+          PACKAGE_NAME: ${{ needs.package.outputs.package-name }}
+        run: |
+          set -euo pipefail
+          (
+            cd release
+            sha256sum -c ./*.SHA256SUMS
+          )
+          rm -rf deploy_stage
+          mkdir -p deploy_stage
+          tar -xzf "release/${PACKAGE_NAME}.tar.gz" -C deploy_stage
+          dist_dir="deploy_stage/${PACKAGE_NAME}/dist"
+          for required in index.html _headers health; do
+            if [ ! -f "${dist_dir}/${required}" ]; then
+              echo "::error::Missing required SPA asset ${dist_dir}/${required}"
+              exit 1
+            fi
+          done
+          if [ -f "${dist_dir}/404.html" ]; then
+            echo "::error::Found ${dist_dir}/404.html — remove it so Cloudflare Pages serves SPA fallback (index.html, HTTP 200)."
+            exit 1
+          fi
+          echo "dist_dir=${dist_dir}" >> "$GITHUB_OUTPUT"
 
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            VITE_API_URL=${{ vars.VITE_API_URL }}
-            VITE_API_PREFIX=${{ vars.VITE_API_PREFIX || '/api' }}
-            VITE_API_VERSION=${{ vars.VITE_API_VERSION || 'v1' }}
-            VITE_API_TIMEOUT=${{ vars.VITE_API_TIMEOUT || '15000' }}
-            VITE_APP_NAME=${{ vars.VITE_APP_NAME || 'Serafort' }}
-            VITE_APP_DESCRIPTION=${{ vars.VITE_APP_DESCRIPTION || 'TrustKey Platform' }}
-            VITE_APP_VERSION=${{ needs.resolve.outputs.version }}
-            VITE_TENANT_ID=${{ vars.VITE_TENANT_ID || 'default' }}
-            VITE_STORAGE_ENCRYPTION_KEY=${{ secrets.VITE_STORAGE_ENCRYPTION_KEY }}
-            VITE_SENTRY_DSN=${{ secrets.VITE_SENTRY_DSN }}
-            VITE_SENTRY_ENVIRONMENT=${{ vars.VITE_SENTRY_ENVIRONMENT || needs.resolve.outputs.environment }}
-            VITE_SENTRY_TRACES_SAMPLE_RATE=${{ vars.VITE_SENTRY_TRACES_SAMPLE_RATE || '0.1' }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-  # ── 5. Deploy image to target OCI host over SSH ────────────────────────────
-  deploy-oci:
-    name: deploy to ${{ needs.resolve.outputs.environment }}
-    needs: [resolve, package, docker-publish]
-    if: needs.resolve.outputs.should_deploy == 'true'
-    runs-on: ubuntu-latest
-    environment: ${{ needs.resolve.outputs.environment }}
-    permissions:
-      contents: read
-    steps:
-      - name: Resolve deploy target & install SSH key
+      - name: Resolve Cloudflare Pages target
         id: target
         env:
           TARGET_ENV: ${{ needs.resolve.outputs.environment }}
-          RAW_HOST: ${{ vars.OCI_HOST }}
-          RAW_USER: ${{ vars.OCI_USER }}
-          RAW_ENV_FILE: ${{ vars.DEPLOY_ENV_FILE }}
-          RAW_COMPOSE_FILE: ${{ vars.DEPLOY_COMPOSE_FILE }}
-          RAW_SERVICE: ${{ vars.DEPLOY_SERVICE }}
+          RAW_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          RAW_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
           RAW_HEALTH_URL: ${{ vars.DEPLOY_HEALTH_URL }}
-          SSH_KEY: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
 
-          # Fail-safe: only production falls back to the known prod host.
-          # Staging MUST explicitly configure OCI_HOST so it can never overwrite prod.
-          if [ -n "${RAW_HOST}" ]; then
-            oci_host="${RAW_HOST}"
-          elif [ "${TARGET_ENV}" = "production" ]; then
-            oci_host="147.5.207.42"
-          else
-            echo "::error::OCI_HOST is not set on the '${TARGET_ENV}' environment. Configure it under Settings > Environments > ${TARGET_ENV}."
+          if [ -z "${CF_TOKEN}" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not set on the '${TARGET_ENV}' environment (or repo). Add a scoped token with Account > Cloudflare Pages > Edit."
+            exit 1
+          fi
+          if [ -z "${RAW_ACCOUNT_ID}" ]; then
+            echo "::error::CLOUDFLARE_ACCOUNT_ID is not set on the '${TARGET_ENV}' environment (or repo)."
             exit 1
           fi
 
-          if [ -z "${SSH_KEY}" ]; then
-            echo "::error::OCI_SSH_PRIVATE_KEY is not set on the '${TARGET_ENV}' environment."
-            exit 1
-          fi
-
-          oci_user="${RAW_USER:-opc}"
           if [ "${TARGET_ENV}" = "staging" ]; then
-            env_file="${RAW_ENV_FILE:-/opt/serafort-staging/release.env}"
-            compose_file="${RAW_COMPOSE_FILE:-/opt/serafort-staging/docker-compose.release.yml}"
+            project="${RAW_PROJECT:-serafort-auth-ui-staging}"
+            default_health="https://staging.serafort.com/health"
+            # Fail-safe: staging must never overwrite the production Pages project.
+            if [ "${project}" = "serafort-auth-ui" ]; then
+              echo "::error::Refusing to deploy staging to production Pages project '${project}'."
+              exit 1
+            fi
           else
-            env_file="${RAW_ENV_FILE:-/opt/serafort/release.env}"
-            compose_file="${RAW_COMPOSE_FILE:-/opt/serafort/docker-compose.release.yml}"
+            project="${RAW_PROJECT:-serafort-auth-ui}"
+            default_health="https://auth.serafort.com/health"
           fi
-          service="${RAW_SERVICE:-serafort-auth-ui}"
-          health_url="${RAW_HEALTH_URL:-http://127.0.0.1:5173/health}"
+
+          health_url="${RAW_HEALTH_URL:-$default_health}"
+          strict_custom_health="false"
+          if [ -n "${RAW_HEALTH_URL}" ]; then
+            strict_custom_health="true"
+          fi
 
           {
-            echo "host=${oci_host}"
-            echo "user=${oci_user}"
-            echo "env_file=${env_file}"
-            echo "compose_file=${compose_file}"
-            echo "service=${service}"
+            echo "project=${project}"
             echo "health_url=${health_url}"
+            echo "strict_custom_health=${strict_custom_health}"
           } >> "$GITHUB_OUTPUT"
 
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "${SSH_KEY}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "${oci_host}" >> ~/.ssh/known_hosts
+          echo "Target: env=${TARGET_ENV} project=${project} health_url=${health_url} strict_custom_health=${strict_custom_health}"
 
-      - name: Deploy image tag to target host
+      - name: Deploy verified dist/ to Cloudflare Pages
+        id: deploy
         env:
-          OCI_HOST: ${{ steps.target.outputs.host }}
-          OCI_USER: ${{ steps.target.outputs.user }}
-          DEPLOY_ENV_FILE: ${{ steps.target.outputs.env_file }}
-          DEPLOY_COMPOSE_FILE: ${{ steps.target.outputs.compose_file }}
-          DEPLOY_SERVICE: ${{ steps.target.outputs.service }}
-          DEPLOY_HEALTH_URL: ${{ steps.target.outputs.health_url }}
-          IMAGE_TAG: ${{ needs.resolve.outputs.version }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          DIST_DIR: ${{ steps.extract.outputs.dist_dir }}
+          PROJECT: ${{ steps.target.outputs.project }}
+          PAGES_BRANCH: ${{ needs.resolve.outputs.pages_branch }}
         run: |
-          ssh "${OCI_USER}@${OCI_HOST}" bash -s -- \
-            "${IMAGE_TAG}" \
-            "${DEPLOY_ENV_FILE}" \
-            "${DEPLOY_COMPOSE_FILE}" \
-            "${DEPLOY_SERVICE}" \
-            "${DEPLOY_HEALTH_URL}" <<'EOF'
           set -euo pipefail
-          IMAGE_TAG="$1"
-          ENV_FILE="$2"
-          COMPOSE_FILE="$3"
-          SERVICE="$4"
-          HEALTH_URL="$5"
-          sed -i "s/^AUTH_UI_TAG=.*/AUTH_UI_TAG=${IMAGE_TAG}/" "${ENV_FILE}"
-          docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" pull "${SERVICE}"
-          docker compose --env-file "${ENV_FILE}" -f "${COMPOSE_FILE}" up -d --no-deps "${SERVICE}"
-          for i in $(seq 1 30); do
-            if curl -fsS "${HEALTH_URL}" >/dev/null; then
-              exit 0
+          out_file="$(mktemp)"
+          trap 'rm -f "$out_file"' EXIT
+          npx --yes wrangler@4 pages deploy "${DIST_DIR}" \
+            --project-name="${PROJECT}" \
+            --branch="${PAGES_BRANCH}" \
+            --commit-hash="${GITHUB_SHA}" \
+            --commit-dirty=false \
+            2>&1 | tee "$out_file"
+
+          deployment_url="$(grep -Eo 'https://[a-zA-Z0-9.-]+\.pages\.dev' "$out_file" | head -n 1 || true)"
+          if [ -z "${deployment_url}" ]; then
+            echo "::error::Could not extract deployment *.pages.dev URL from Wrangler output."
+            exit 1
+          fi
+          echo "deployment_url=${deployment_url}" >> "$GITHUB_OUTPUT"
+          echo "Deployed URL: ${deployment_url}"
+
+      - name: Smoke-test deployed SPA
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment_url }}
+          HEALTH_URL: ${{ steps.target.outputs.health_url }}
+          STRICT_CUSTOM_HEALTH: ${{ steps.target.outputs.strict_custom_health }}
+        run: |
+          set -euo pipefail
+
+          # Check /health, SPA fallback (/auth/sign-in), and security headers on *.pages.dev
+          for i in $(seq 1 12); do
+            health_code="$(curl -sS -o /dev/null -w '%{http_code}' "${DEPLOYMENT_URL}/health" || true)"
+            if [ "${health_code}" = "200" ]; then
+              break
             fi
-            sleep 2
+            sleep 3
           done
-          echo "Health check failed for ${SERVICE} (${HEALTH_URL}); recent logs:" >&2
-          docker logs --tail 40 "${SERVICE}" >&2 || true
-          exit 1
-          EOF
+          if [ "${health_code}" != "200" ]; then
+            echo "::error::${DEPLOYMENT_URL}/health returned HTTP ${health_code} (expected 200)"
+            exit 1
+          fi
+
+          hdr_file="$(mktemp)"
+          trap 'rm -f "$hdr_file"' EXIT
+          spa_code="$(curl -sS -o /dev/null -D "$hdr_file" -w '%{http_code}' "${DEPLOYMENT_URL}/auth/sign-in")"
+          if [ "${spa_code}" != "200" ]; then
+            echo "::error::SPA fallback ${DEPLOYMENT_URL}/auth/sign-in returned HTTP ${spa_code} (expected 200)"
+            exit 1
+          fi
+          for header in content-security-policy strict-transport-security; do
+            if ! grep -iq "^${header}:" "$hdr_file"; then
+              echo "::error::Missing expected response header '${header}' from ${DEPLOYMENT_URL} (check dist/_headers)."
+              exit 1
+            fi
+          done
+          echo "Verified ${DEPLOYMENT_URL}: /health=200, /auth/sign-in=200, CSP & HSTS present."
+
+          if [ -n "${HEALTH_URL}" ]; then
+            custom_code="$(curl -sS -o /dev/null -w '%{http_code}' "${HEALTH_URL}" || true)"
+            if [ "${custom_code}" = "200" ]; then
+              echo "Verified custom domain health: ${HEALTH_URL} -> 200"
+            elif [ "${STRICT_CUSTOM_HEALTH}" = "true" ]; then
+              echo "::error::Configured DEPLOY_HEALTH_URL ${HEALTH_URL} returned HTTP ${custom_code}"
+              exit 1
+            else
+              echo "::warning::Custom domain ${HEALTH_URL} returned HTTP ${custom_code} (bind the custom domain in Cloudflare Pages before cutting over DNS)."
+            fi
+          fi
