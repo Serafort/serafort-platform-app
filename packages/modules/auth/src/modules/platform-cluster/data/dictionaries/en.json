@@ -528,6 +528,9 @@
       "oidcConfig": "OIDC Configuration",
       "quickReference": "Quick Reference",
       "redirectUris": "Redirect URIs",
+      "refreshRedirectUri": "Refresh redirect URI {{uri}}",
+      "copyClientId": "Copy Client ID",
+      "copyClientSecret": "Copy Client Secret",
       "requestedScopes": "Requested Scopes",
       "rotateSecret": "Rotate Secret",
       "rotateSecretTip": "Rotate the secret if it may have been exposed. Roll it out to the application before revoking the old one to avoid downtime.",
@@ -734,7 +737,8 @@
           "secret": {
             "title": "Client secret",
             "desc": "Copy this secret now — it is shown only once and cannot be retrieved later.",
-            "submit": "I've saved it"
+            "submit": "I've saved it",
+            "copy_aria": "Copy client secret to clipboard"
           }
         },
         "audit_unavailable": "Audit logs are not enabled for this application.",
@@ -743,7 +747,8 @@
         "grant_password": "Resource Owner Password",
         "grant_client_credentials": "Client Credentials",
         "grant_refresh_token": "Refresh Token",
-        "back": "Back to applications"
+        "back": "Back to applications",
+        "actions_for": "Actions for {{name}}"
       },
       "webhooks": {
         "messages": {
@@ -779,9 +784,12 @@
           "success": "Success",
           "actions": "Actions",
           "copy_url": "Copy URL",
+          "copy_url_for": "Copy URL for {{url}}",
           "never": "Never",
           "test_connection": "Test Connection",
-          "delete_webhook": "Delete Webhook"
+          "test_connection_for": "Test connection for {{url}}",
+          "delete_webhook": "Delete Webhook",
+          "delete_webhook_for": "Delete webhook {{url}}"
         },
         "dialogs": {
           "create": {
@@ -798,6 +806,9 @@
             "title": "Webhook Created",
             "alert": "Copy this signing secret now — it will not be shown again.",
             "copy_label": "Signing Secret",
+            "show_secret": "Show signing secret",
+            "hide_secret": "Hide signing secret",
+            "copy_secret": "Copy signing secret",
             "submit": "Done"
           },
           "delete": {

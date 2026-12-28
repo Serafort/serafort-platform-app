@@ -80,6 +80,64 @@ describe("Sanitizer Layer", () => {
     expect(sanitized.props!.title).toBe("Sales Dashboard");
     expect((sanitized.props!.nested as any).safeProp).toBe("hello");
   });
+
+  it("mints widget IDs using crypto.randomUUID when omitted", () => {
+    const uuid = "12345678-1234-4123-8123-123456789abc";
+    const randomUuidSpy = vi
+      .spyOn(globalThis.crypto, "randomUUID")
+      .mockReturnValue(uuid);
+    try {
+      const sanitized = sanitizeWidgetDsl({});
+      expect(randomUuidSpy).toHaveBeenCalledTimes(1);
+      expect(sanitized.id).toBe(`widget-${uuid}`);
+    } finally {
+      randomUuidSpy.mockRestore();
+    }
+  });
+
+  it("falls back to crypto.getRandomValues when randomUUID throws", () => {
+    const randomUuidSpy = vi
+      .spyOn(globalThis.crypto, "randomUUID")
+      .mockImplementation(() => {
+        throw new Error("Insecure context");
+      });
+    const getRandomValuesSpy = vi
+      .spyOn(globalThis.crypto, "getRandomValues")
+      .mockImplementation((arr) => {
+        if (arr instanceof Uint8Array) {
+          arr.fill(0xab);
+        }
+        return arr;
+      });
+    try {
+      const sanitized = sanitizeWidgetDsl({});
+      expect(getRandomValuesSpy).toHaveBeenCalledTimes(1);
+      expect(sanitized.id).toBe(`widget-${"ab".repeat(16)}`);
+    } finally {
+      randomUuidSpy.mockRestore();
+      getRandomValuesSpy.mockRestore();
+    }
+  });
+
+  it("fails closed when crypto is unavailable", () => {
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      globalThis,
+      "crypto",
+    );
+    Object.defineProperty(globalThis, "crypto", {
+      value: undefined,
+      configurable: true,
+    });
+    try {
+      expect(() => sanitizeWidgetDsl({})).toThrow(
+        "Secure random source unavailable",
+      );
+    } finally {
+      if (originalDescriptor) {
+        Object.defineProperty(globalThis, "crypto", originalDescriptor);
+      }
+    }
+  });
 });
 
 describe("Validation Agent", () => {

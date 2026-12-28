@@ -98,18 +98,26 @@ export const CustomModeFab: React.FC<CustomModeFabProps> = ({
         ariaLabel="Dashboard Customization FAB Panel"
         sx={{
           position: "fixed",
-          bottom: 24,
-          insetInlineEnd: 24,
+          bottom: { xs: 16, sm: 24 },
+          insetInlineEnd: { xs: 16, sm: 24 },
           zIndex: (theme) => theme.zIndex.speedDial,
           "& .MuiFab-primary": {
-            minWidth: 56,
-            minHeight: 56,
+            width: { xs: 48, sm: 56 },
+            height: { xs: 48, sm: 56 },
+            minWidth: { xs: 48, sm: 56 },
+            minHeight: { xs: 48, sm: 56 },
             bgcolor: customMode ? "primary.main" : "background.paper",
             color: customMode ? "primary.contrastText" : "text.primary",
             boxShadow: 4,
             "&:hover": {
               bgcolor: customMode ? "primary.dark" : "action.hover",
             },
+          },
+          "& .MuiSpeedDialAction-staticTooltipLabel": {
+            whiteSpace: "nowrap",
+            maxWidth: "calc(100vw - 96px)",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
           },
         }}
         icon={<SpeedDialIcon icon={<Edit />} openIcon={<Check />} />}

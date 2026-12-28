@@ -23,29 +23,29 @@ circular deps, audit, CodeQL, gitleaks, on every PR.
 
 `release.yml` answers *"is this artifact shippable?"*. It re-runs the blocking
 gates (a tag can point at any commit, including one that never went through a
-PR), then does the three things CI does not: build with production secrets and
-variables, verify the produced bundle, and package it.
-
-The pipeline stops at *prepared for production*. It never publishes to a host —
-deployment stays a human step until the target platform and its credentials are
-provisioned (`analysis/production-readiness-runbook.md`).
+PR), builds and strictly verifies the bundle against the target environment,
+packages it, and deploys the verified `dist/` directly to Cloudflare Pages
+(`serafort-auth-ui` for `production`, `serafort-auth-ui-staging` for `staging`).
 
 ## Triggers
 
 | Trigger | Environment | Strict | Result |
 | --- | --- | --- | --- |
-| `git push origin v1.4.0` (tag `v*`) | `production` | always | Package attached to a GitHub Release, `v1.4.0` |
-| Actions → Release → *Run workflow* | your choice | your choice | Package kept as a 90-day workflow artifact |
-| `workflow_call` from another workflow | caller's choice | on tags | Package + `package-name` / `sha256` outputs |
+| Merge/push to `staging` | `staging` | always | Package + Cloudflare Pages (`serafort-auth-ui-staging` → `https://staging.serafort.com`) |
+| Merge/push to `main` | `production` | always | Package + Cloudflare Pages (`serafort-auth-ui` → `https://auth.serafort.com`) |
+| `git push origin v1.4.0` (tag `v*`) | `production` | always | Package + GitHub Release `v1.4.0` + Cloudflare Pages (`serafort-auth-ui`) |
+| Actions → Release → *Run workflow* | your choice | your choice | Package kept as a 90-day artifact (set `deploy: true` to also deploy to Cloudflare Pages) |
+| `workflow_call` from another workflow | caller's choice | always | Package only + `package-name` / `sha256` outputs |
 
 A version with a pre-release suffix (`v1.4.0-rc.1`) is published as a GitHub
 pre-release, so it never becomes "Latest".
 
 ## Required configuration
 
-Set these under **Settings → Secrets and variables → Actions**, either
-repository-wide or on the `production` / `staging` environment (environment
-values win, which is how staging gets a different API origin).
+Set these under **Settings → Environments** (`production` and `staging`), or
+repository-wide under **Settings → Secrets and variables → Actions** (environment
+values win, which is how staging gets a different API origin and Cloudflare
+Pages project).
 
 **Variables**
 
@@ -56,10 +56,13 @@ values win, which is how staging gets a different API origin).
 | `VITE_API_VERSION` | no | `v1` |
 | `VITE_API_TIMEOUT` | no | `15000` |
 | `VITE_APP_NAME` | no | `Serafort` |
-| `VITE_APP_DESCRIPTION` | no | `Serafort Platform` |
+| `VITE_APP_DESCRIPTION` | no | `TrustKey Platform` |
 | `VITE_TENANT_ID` | no | `default` |
-| `VITE_SENTRY_ENVIRONMENT` | no | the job's environment name |
+| `VITE_SENTRY_ENVIRONMENT` | no | the resolved environment name |
 | `VITE_SENTRY_TRACES_SAMPLE_RATE` | no | `0.1` |
+| `CLOUDFLARE_ACCOUNT_ID` | yes for deploy | — |
+| `CLOUDFLARE_PAGES_PROJECT` | no | `serafort-auth-ui` (`production`) / `serafort-auth-ui-staging` (`staging`) |
+| `DEPLOY_HEALTH_URL` | no | `https://auth.serafort.com/health` (`production`) / `https://staging.serafort.com/health` (`staging`) |
 
 **Secrets**
 
@@ -67,6 +70,7 @@ values win, which is how staging gets a different API origin).
 | --- | --- | --- |
 | `VITE_SENTRY_DSN` | yes for production | Empty ships a build with no error monitoring; the run logs a warning |
 | `VITE_STORAGE_ENCRYPTION_KEY` | yes | 32-byte hex: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+| `CLOUDFLARE_API_TOKEN` | yes for deploy | Scoped token with `Account: Cloudflare Pages: Edit` |
 
 `VITE_APP_VERSION` is not configured — the pipeline sets it from the release
 version so the running app reports the version it was packaged as.
@@ -148,8 +152,15 @@ tag, else `0.0.0-dev+<sha>`.
    `/api/*`. Cache `/assets/*` immutably; serve `index.html`, `sw.js` and
    `manifest.webmanifest` with `no-cache`.
 
-**Rollback** is re-publishing the previous tarball: each package is a complete,
-self-contained site with no build step and no shared state.
+**Rollback** on Cloudflare Pages is instant (no rebuild):
+
+- **Dashboard:** Cloudflare Dashboard → **Workers & Pages** → select `serafort-auth-ui` (or `serafort-auth-ui-staging`) → **Deployments** → **⋯ → Rollback to this deployment**.
+- **CLI:**
+  ```bash
+  npx wrangler pages deployment list --project-name=serafort-auth-ui
+  npx wrangler pages deploy ./dist --project-name=serafort-auth-ui --branch=main
+  ```
+- **Manual tarball re-publish:** download the previous release tarball, verify with `sha256sum -c`, unpack `dist/`, and re-upload via `wrangler pages deploy`.
 
 ## Extending it
 

@@ -20,6 +20,31 @@ export interface WidgetCatalogItem {
  * Local Template Widget Generator — Generates preview/sample widget specifications
  * locally for instant prototyping and demo purposes.
  */
+function generateSecureIdSuffix(): string {
+  try {
+    if (
+      typeof crypto !== "undefined" &&
+      typeof crypto.randomUUID === "function"
+    ) {
+      return crypto.randomUUID();
+    }
+  } catch {
+    // crypto.randomUUID() can throw outside a secure context (e.g. LAN HTTP dev server)
+  }
+
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.getRandomValues === "function"
+  ) {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  throw new Error(
+    "Secure random source unavailable; cannot generate a widget id",
+  );
+}
+
 class TemplateWidgetGeneratorService {
   private generatedCount = 0;
 
@@ -28,7 +53,7 @@ class TemplateWidgetGeneratorService {
     catalogItem: WidgetCatalogItem;
   } {
     this.generatedCount++;
-    const id = `template-widget-${Date.now()}-${this.generatedCount}`;
+    const id = `template-widget-${generateSecureIdSuffix()}-${this.generatedCount}`;
     const cleanPrompt = prompt.trim();
     const lower = cleanPrompt.toLowerCase();
 

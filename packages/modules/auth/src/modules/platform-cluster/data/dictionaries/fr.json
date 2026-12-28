@@ -528,6 +528,9 @@
       "oidcConfig": "Configuration OIDC",
       "quickReference": "Référence rapide",
       "redirectUris": "URI de redirection",
+      "refreshRedirectUri": "Actualiser l’URI de redirection {{uri}}",
+      "copyClientId": "Copier l’ID client",
+      "copyClientSecret": "Copier le secret client",
       "requestedScopes": "Portées demandées",
       "rotateSecret": "Renouveler le secret",
       "rotateSecretTip": "Renouvelez le secret s’il a pu être exposé. Déployez-le sur l’application avant de révoquer l’ancien pour éviter toute interruption.",
@@ -734,7 +737,8 @@
           "secret": {
             "title": "Secret client",
             "desc": "Copiez ce secret maintenant — il n’est affiché qu’une seule fois et ne pourra pas être récupéré ensuite.",
-            "submit": "Je l’ai enregistré"
+            "submit": "Je l’ai enregistré",
+            "copy_aria": "Copier le secret client dans le presse-papiers"
           }
         },
         "audit_unavailable": "Les journaux d'audit ne sont pas activés pour cette application.",
@@ -743,7 +747,8 @@
         "grant_password": "Mot de passe du propriétaire de la ressource",
         "grant_client_credentials": "Identifiants du client",
         "grant_refresh_token": "Jeton d'actualisation",
-        "back": "Retour aux applications"
+        "back": "Retour aux applications",
+        "actions_for": "Actions pour {{name}}"
       },
       "webhooks": {
         "messages": {
@@ -779,9 +784,12 @@
           "success": "Succès",
           "actions": "Actions",
           "copy_url": "Copier l'URL",
+          "copy_url_for": "Copier l'URL pour {{url}}",
           "never": "Jamais",
           "test_connection": "Tester la connexion",
-          "delete_webhook": "Supprimer le webhook"
+          "test_connection_for": "Tester la connexion pour {{url}}",
+          "delete_webhook": "Supprimer le webhook",
+          "delete_webhook_for": "Supprimer le webhook {{url}}"
         },
         "dialogs": {
           "create": {
@@ -798,6 +806,9 @@
             "title": "Webhook créé",
             "alert": "Copiez ce secret de signature maintenant — il ne sera plus jamais affiché.",
             "copy_label": "Secret de signature",
+            "show_secret": "Afficher le secret de signature",
+            "hide_secret": "Masquer le secret de signature",
+            "copy_secret": "Copier le secret de signature",
             "submit": "Terminé"
           },
           "delete": {

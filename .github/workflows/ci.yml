@@ -3,8 +3,8 @@ name: CI
 # Merge gates for the cap monorepo (plan item P0-2 in
 # boilerplate/analysis/production-launch-readiness.md).
 #
-# Every PR and every push to a release branch (main / develop) runs the full
-# matrix below.
+# Every PR and every push to a release branch (main / staging / develop) runs the
+# full matrix below.
 #
 #   Job          Status (2026-08-31)                        Notes
 #   ----------   --------------------------------------    ------------------------
@@ -24,7 +24,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, develop]
+    branches: [main, staging, develop]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

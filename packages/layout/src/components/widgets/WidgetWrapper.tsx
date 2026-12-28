@@ -276,6 +276,8 @@ const WidgetWrapperInner: React.FC<WidgetWrapperProps> = ({
       {...containerDragProps}
       sx={{
         position: "relative",
+        width: "100%",
+        minWidth: 0,
         height: "100%",
         display: "flex",
         flexDirection: "column",
@@ -504,6 +506,23 @@ const WidgetWrapperInner: React.FC<WidgetWrapperProps> = ({
               </ListItemIcon>
               <ListItemText>{t("dashboard.heightTall")}</ListItemText>
             </MenuItem>
+            <MenuItem
+              selected={slotSize.height === "auto"}
+              onClick={() => handleResizeHeight("auto")}
+            >
+              <ListItemIcon>
+                {slotSize.height === "auto" ? (
+                  <Check fontSize="small" />
+                ) : (
+                  <Crop fontSize="small" />
+                )}
+              </ListItemIcon>
+              <ListItemText>
+                {t("dashboard.heightAuto", {
+                  defaultValue: "Auto (Fit Content)",
+                })}
+              </ListItemText>
+            </MenuItem>
 
             {(defaultLayout || onReset) && <Divider key="reset-divider" />}
             {(defaultLayout || onReset) && (
@@ -571,7 +590,7 @@ const WidgetWrapperInner: React.FC<WidgetWrapperProps> = ({
             />
           }
         >
-          <Box sx={{ flex: 1, minHeight: 0 }}>
+          <Box sx={{ flex: 1, minHeight: 0, minWidth: 0, width: "100%" }}>
             <ErrorBoundary
               fallback={
                 <Box

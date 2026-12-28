@@ -540,6 +540,10 @@ const WebhookManagement: React.FC = () => {
                           >
                             <IconButton
                               size='small'
+                              aria-label={t('admin.developer.webhooks.table.copy_url_for', {
+                                url: hook.url,
+                                defaultValue: 'Copy URL for {{url}}',
+                              })}
                               onClick={() =>
                                 handleCopy(
                                   hook.url,
@@ -612,6 +616,13 @@ const WebhookManagement: React.FC = () => {
                               size='small'
                               disabled={testWebhook.isPending}
                               onClick={() => handleTest(hook.id)}
+                              aria-label={t(
+                                'admin.developer.webhooks.table.test_connection_for',
+                                {
+                                  url: hook.url,
+                                  defaultValue: 'Test connection for {{url}}',
+                                },
+                              )}
                               sx={{
                                 width: 36,
                                 height: 36,
@@ -637,6 +648,10 @@ const WebhookManagement: React.FC = () => {
                                 setSelectedWebhookId(hook.id)
                                 setIsDeleteDialogOpen(true)
                               }}
+                              aria-label={t('admin.developer.webhooks.table.delete_webhook_for', {
+                                url: hook.url,
+                                defaultValue: 'Delete webhook {{url}}',
+                              })}
                               sx={{
                                 width: 36,
                                 height: 36,
@@ -840,7 +855,15 @@ const WebhookManagement: React.FC = () => {
               {secretVisible ? newWebhookSecret : '•'.repeat(32)}
             </Typography>
             <Box sx={{ display: 'flex', flexShrink: 0, ml: 1 }}>
-              <IconButton size='small' onClick={() => setSecretVisible(!secretVisible)}>
+              <IconButton
+                size='small'
+                onClick={() => setSecretVisible(!secretVisible)}
+                aria-label={
+                  secretVisible
+                    ? t('admin.developer.webhooks.dialogs.secret.hide_secret', 'Hide signing secret')
+                    : t('admin.developer.webhooks.dialogs.secret.show_secret', 'Show signing secret')
+                }
+              >
                 {secretVisible ? (
                   <VisibilityOff fontSize='small' />
                 ) : (
@@ -855,6 +878,10 @@ const WebhookManagement: React.FC = () => {
                     t('admin.developer.webhooks.dialogs.secret.copy_label'),
                   )
                 }
+                aria-label={t(
+                  'admin.developer.webhooks.dialogs.secret.copy_secret',
+                  'Copy signing secret',
+                )}
               >
                 <ContentCopy fontSize='small' />
               </IconButton>
