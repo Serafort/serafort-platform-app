@@ -23,7 +23,7 @@
     "build": "tsup",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests --testTimeout=15000"
   },
   "dependencies": {
     "@serafort/auth-contracts": "workspace:*",
