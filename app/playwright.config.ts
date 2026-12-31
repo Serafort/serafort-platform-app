@@ -1,4 +1,14 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig, devices } from '@playwright/test'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const authBackendDir = process.env.AUTH_BACKEND_DIR
+  ? path.resolve(process.env.AUTH_BACKEND_DIR)
+  : fs.existsSync(path.resolve(__dirname, '../serafort-auth-service/packages/core-auth'))
+    ? path.resolve(__dirname, '../serafort-auth-service/packages/core-auth')
+    : path.resolve(__dirname, '../../serafort-auth-service/packages/core-auth')
 
 /**
  * Playwright configuration for E2E authentication tests
@@ -41,7 +51,7 @@ export default defineConfig({
     // New project for Authentication Package E2E
     {
       name: 'auth-package',
-      testDir: '../../Authentication/tests/e2e',
+      testDir: path.join(authBackendDir, 'tests/e2e'),
       use: {
         ...devices['Desktop Chrome'],
         // Enable virtual authenticator for passkey tests
@@ -67,7 +77,8 @@ export default defineConfig({
       timeout: 300 * 1000,
     },
     {
-      command: 'cd ../../Authentication && npm run dev',
+      command: 'npm run dev',
+      cwd: authBackendDir,
       url: 'http://127.0.0.1:3333/health',
       reuseExistingServer: !process.env.CI,
       timeout: 300 * 1000,

@@ -1,4 +1,3 @@
-export * from './screens'
 export * from './hooks'
 export * from './routes/routes'
 export { default as PasswordlessPath } from './screens/path'

@@ -24,7 +24,8 @@
     "clean": "rimraf dist",
     "dev": "tsup --watch",
     "type-check": "tsc --noEmit",
-    "test": "vitest",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage"
   },

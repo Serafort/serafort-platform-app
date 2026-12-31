@@ -30,9 +30,7 @@ const userService = {
   },
 
   resendVerification: (data?: { email?: string }): Promise<FetchResponse> => {
-    return apiClient
-      .post('/api/user/resend-verification', data || {})
-      .catch(() => apiClient.post(ENDPOINTS.auth.resendVerification, data || {}))
+    return apiClient.post(ENDPOINTS.auth.resendVerification, data || {})
   },
 
   mfa: {

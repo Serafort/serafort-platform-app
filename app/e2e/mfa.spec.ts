@@ -3,23 +3,28 @@ import { API_V1, apiHeaders, bearer, loginAsStandardUser } from './test-config'
 
 test.describe('OTP Verification Page', () => {
   test('should display OTP verification page', async ({ page }) => {
-    await page.goto('/auth/verification/otp')
-    await expect(page).toHaveURL(/verification\/otp/)
+    await page.goto('/auth/mfa/verify')
+    await expect(page).toHaveURL(/\/auth\/mfa\/verify/)
+    await expect(page.getByRole('heading', { name: /two-factor authentication/i })).toBeVisible()
+    await expect(page.getByText(/page not found/i)).toHaveCount(0)
   })
 
   test('should have OTP input fields', async ({ page }) => {
-    await page.goto('/auth/verification/otp')
+    await page.goto('/auth/mfa/verify')
 
     // Look for OTP input (could be multiple single-digit inputs or one field)
-    const otpInput = page.locator('input[type="text"], input[type="number"]').first()
+    const otpInput = page
+      .locator('input[inputmode="numeric"], input[type="text"], input[type="number"]')
+      .first()
     await expect(otpInput).toBeVisible()
   })
 })
 
 test.describe('Account Verification Page', () => {
   test('should display account verification page', async ({ page }) => {
-    await page.goto('/auth/verification/account')
-    await expect(page).toHaveURL(/verification\/account/)
+    await page.goto('/auth/verification/email-sent')
+    await expect(page).toHaveURL(/verification\/email-sent/)
+    await expect(page.getByText(/page not found/i)).toHaveCount(0)
   })
 })
 
