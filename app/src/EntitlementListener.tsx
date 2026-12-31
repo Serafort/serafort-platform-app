@@ -48,7 +48,7 @@ const EntitlementListener: React.FC = () => {
         ),
         {
           toastId: `entitlement-${payload.feature}`,
-          position: 'top-center',
+          position: 'bottom-right',
           autoClose: 10000,
           closeOnClick: false,
         },

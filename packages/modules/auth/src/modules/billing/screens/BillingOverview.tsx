@@ -178,6 +178,15 @@ export const BillingOverview: React.FC = () => {
 
                 <PlanNotices entitlements={entitlements} locale={i18n.language} />
 
+                {entitlements.is_platform_owner && (
+                  <Alert severity='success' icon={<ShieldOutlined fontSize='small' />} data-testid='platform-owner-banner'>
+                    {t(
+                      'billing.notice.platform_owner',
+                      'Platform Owner — Unrestricted access to all features and tenants regardless of plan.',
+                    )}
+                  </Alert>
+                )}
+
                 {/* Positive Capability Framing */}
                 <Box sx={{ mt: 1 }}>
                   <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 1 }}>
@@ -187,15 +196,15 @@ export const BillingOverview: React.FC = () => {
                     <Stack component='li' direction='row' alignItems='center' gap={1}>
                       <CheckCircleOutline fontSize='small' color='success' />
                       <Typography variant='body2'>
-                        {t(
-                          'billing.overview.users_included',
-                          'Up to {{maxUsers}} Monthly Active Users',
-                          {
-                            maxUsers: entitlements.limits.max_mau
-                              ? entitlements.limits.max_mau.toLocaleString()
-                              : '1,000',
-                          },
-                        )}
+                        {entitlements.limits.max_mau === null
+                          ? t('billing.overview.users_unlimited', 'Unlimited Monthly Active Users')
+                          : t(
+                              'billing.overview.users_included',
+                              'Up to {{maxUsers}} Monthly Active Users',
+                              {
+                                maxUsers: entitlements.limits.max_mau.toLocaleString(),
+                              },
+                            )}
                       </Typography>
                     </Stack>
                     <Stack component='li' direction='row' alignItems='center' gap={1}>
