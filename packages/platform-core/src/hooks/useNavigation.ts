@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useContext, useMemo } from 'react'
+import { QueryClient, QueryClientContext, useQuery } from '@tanstack/react-query'
 import { apiClient, useAppStore } from '@serafort/platform-store'
 import { usePermissions } from './usePermissions'
 import { NavVariant, NavItemConfig } from '@serafort/shared-types'
@@ -10,6 +10,10 @@ interface NavEntitlementsResponse {
     Record<'allow_scim' | 'allow_saml_sso' | 'allow_jit' | 'allow_audit_anchoring', boolean>
   >
 }
+
+const fallbackQueryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+})
 
 /**
  * Hook to get filtered navigation items based on current user state, role,
@@ -33,16 +37,24 @@ export const useNavigationMenu = (variant: NavVariant) => {
     (user as any)?.user?.tenantId ||
     null
 
-  const entitlementsQuery = useQuery<NavEntitlementsResponse>({
-    queryKey: ['billing', 'entitlements', activeOrgId ?? 'current'],
-    queryFn: async () => {
-      const res = await apiClient.get<NavEntitlementsResponse>('/api/v1/billing/entitlements')
-      return res.data
+  const contextQueryClient = useContext(QueryClientContext)
+  const hasQueryClient = Boolean(contextQueryClient)
+
+  const entitlementsQuery = useQuery<NavEntitlementsResponse>(
+    {
+      queryKey: ['billing', 'entitlements', activeOrgId ?? 'current'],
+      queryFn: async () => {
+        const res = await apiClient.get<NavEntitlementsResponse>('/api/v1/billing/entitlements')
+        return res.data
+      },
+      enabled: Boolean(
+        hasQueryClient && isAuthenticated && !isPlatformOwner && variant !== 'public',
+      ),
+      staleTime: 60_000,
+      retry: false,
     },
-    enabled: Boolean(isAuthenticated && !isPlatformOwner && variant !== 'public'),
-    staleTime: 60_000,
-    retry: false,
-  })
+    contextQueryClient ?? fallbackQueryClient,
+  )
 
   const entitlements = entitlementsQuery.data
   const hasUnrestrictedAccess = isPlatformOwner || Boolean(entitlements?.is_platform_owner)
