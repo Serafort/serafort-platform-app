@@ -38,6 +38,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'react-toastify'
 import { useSAMLConfig, useUpdateSAMLConfig } from '../../hooks/useSAMLQuery'
 import { useJWKSKeys } from '../../hooks/useJWKSQuery'
+import { usePermissions } from '@serafort/platform-core'
 import { Path } from '../../../../routes/path'
 import { errorMessage } from '../../utils/errorMessage'
 import { FeatureLockedState } from '../../components/FeatureLockedState'
@@ -77,7 +78,10 @@ export default function SAMLConfigDashboard() {
     retry: (failureCount, err) => !isUnentitled(err) && failureCount < 2,
   })
   const isFeatureDisabled = isUnentitled(error)
-  const { data: jwksResponse, isLoading: isKeysLoading } = useJWKSKeys()
+  const { isPlatformOwner } = usePermissions()
+  const { data: jwksResponse, isLoading: isKeysLoading } = useJWKSKeys({
+    enabled: isPlatformOwner,
+  })
   const updateConfig = useUpdateSAMLConfig({
     onSuccess: () => {
       toast.info(t('auth.sso.config_saved', 'Configuration saved successfully'))
@@ -166,9 +170,36 @@ export default function SAMLConfigDashboard() {
   }
 
   if (isError) {
+    const errObj = error as { data?: { error?: string }; response?: { data?: { error?: string } } } | null
+    const errCode = errObj?.data?.error ?? errObj?.response?.data?.error
+    const needsTenant = errCode === 'tenant_required'
     return (
-      <Container maxWidth='lg' sx={{ py: 4 }}>
-        <FeatureLockedState />
+      <Container maxWidth='md' sx={{ py: 6 }}>
+        <Alert
+          severity={needsTenant ? 'warning' : 'error'}
+          sx={{ borderRadius: 'var(--sf-radius-md, 10px)' }}
+          action={
+            needsTenant ? (
+              <Button color='inherit' size='small' onClick={() => navigate('/organizations')}>
+                {t('auth.common.organizations', 'Organizations')}
+              </Button>
+            ) : (
+              <Button color='inherit' size='small' onClick={() => void refetch()}>
+                {t('auth.common.retry', 'Retry')}
+              </Button>
+            )
+          }
+        >
+          {needsTenant
+            ? t(
+                'auth.sso.tenant_required',
+                'An active organization is required to configure SAML 2.0 SSO. Create or select an organization first.',
+              )
+            : t(
+                'auth.sso.load_failed',
+                'Failed to load SAML configuration. Please try again.',
+              )}
+        </Alert>
       </Container>
     )
   }
@@ -742,7 +773,41 @@ export default function SAMLConfigDashboard() {
               </Box>
 
               <Stack spacing={2}>
-                {isKeysLoading ? (
+                {!isPlatformOwner ? (
+                  <Box
+                    sx={{
+                      p: 2,
+                      borderRadius: 'var(--sf-radius-md, 12px)',
+                      border: '1px solid',
+                      borderColor: alpha(theme.palette.success.main, 0.25),
+                      bgcolor: alpha(theme.palette.success.main, 0.06),
+                    }}
+                  >
+                    <Stack direction='row' spacing={1} alignItems='center' sx={{ mb: 0.75 }}>
+                      <Chip
+                        label={t('auth.sso.managed_badge', 'MANAGED')}
+                        size='small'
+                        color='success'
+                        sx={{
+                          borderRadius: 'var(--sf-radius-xs, 4px)',
+                          fontWeight: 800,
+                          height: 18,
+                          fontSize: '0.6rem',
+                          letterSpacing: '0.05em',
+                        }}
+                      />
+                      <Typography variant='subtitle2' sx={{ fontWeight: 700 }}>
+                        {t('auth.sso.platform_managed_keys_title', 'RS256 Signing Keys')}
+                      </Typography>
+                    </Stack>
+                    <Typography variant='caption' color='text.secondary' sx={{ display: 'block' }}>
+                      {t(
+                        'auth.sso.platform_managed_keys_desc',
+                        'Platform-managed RS256 signing keys are automatically rotated by Serafort.',
+                      )}
+                    </Typography>
+                  </Box>
+                ) : isKeysLoading ? (
                   <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
                     <CircularProgress size={20} />
                   </Box>
@@ -804,26 +869,28 @@ export default function SAMLConfigDashboard() {
                 )}
               </Stack>
 
-              <Button
-                fullWidth
-                variant='outlined'
-                onClick={() => navigate(Path.identity.jwksManagement)}
-                sx={{
-                  mt: 3,
-                  borderRadius: 'var(--sf-radius-md, 8px)',
-                  textTransform: 'none',
-                  fontWeight: 700,
-                  minHeight: 44,
-                  borderColor: alpha(theme.palette.primary.main, 0.3),
-                  color: 'primary.main',
-                  '&:hover': {
-                    borderColor: 'primary.main',
-                    bgcolor: alpha(theme.palette.primary.main, 0.05),
-                  },
-                }}
-              >
-                {t('auth.sso.manage_keys', 'Manage Key Pairs')}
-              </Button>
+              {isPlatformOwner && (
+                <Button
+                  fullWidth
+                  variant='outlined'
+                  onClick={() => navigate(Path.identity.jwksManagement)}
+                  sx={{
+                    mt: 3,
+                    borderRadius: 'var(--sf-radius-md, 8px)',
+                    textTransform: 'none',
+                    fontWeight: 700,
+                    minHeight: 44,
+                    borderColor: alpha(theme.palette.primary.main, 0.3),
+                    color: 'primary.main',
+                    '&:hover': {
+                      borderColor: 'primary.main',
+                      bgcolor: alpha(theme.palette.primary.main, 0.05),
+                    },
+                  }}
+                >
+                  {t('auth.sso.manage_keys', 'Manage Key Pairs')}
+                </Button>
+              )}
             </Card>
           </Stack>
         </Grid>

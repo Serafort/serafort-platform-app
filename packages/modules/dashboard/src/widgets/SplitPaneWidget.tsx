@@ -31,14 +31,14 @@ const LEFT_DEFAULT_LAYOUT: GridLayout = {
 };
 
 const RIGHT_DEFAULT_LAYOUT: GridLayout = {
-  slots: ["split-right-slot-1", "split-right-slot-2", "split-right-slot-3"],
+  slots: ["split-right-slot-1", "split-right-slot-2"],
   slotWidgets: {
     "split-right-slot-1": DASHBOARD_WIDGET_IDS.revenueChart,
+    "split-right-slot-2": DASHBOARD_WIDGET_IDS.statCard,
   },
   slotSizes: {
-    "split-right-slot-1": { span: 12, height: 200 },
+    "split-right-slot-1": { span: 12, height: 280 },
     "split-right-slot-2": { span: 12, height: 200 },
-    "split-right-slot-3": { span: 12, height: 200 },
   },
 };
 

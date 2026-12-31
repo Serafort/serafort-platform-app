@@ -3,7 +3,7 @@ import { Alert, Box, Container, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { WidgetCanvas, CustomModeFab } from "@serafort/layout";
 import { useLayoutEngineContext } from "@serafort/platform-core";
-import { useAppStore, type AppStore } from "@serafort/platform-store";
+import { useAppStore, useAuthStore, type AppStore } from "@serafort/platform-store";
 import { useShallow } from "zustand/shallow";
 import { DEFAULT_DASHBOARD_GRID_LAYOUT } from "../widgets";
 import {
@@ -28,6 +28,12 @@ const DashboardScreen: React.FC = () => {
         moveWidget: state.moveWidget,
       })),
     );
+  const { user } = useAuthStore();
+  const activeOrgId =
+    (user as { organizationId?: string; tenantId?: string } | null)
+      ?.organizationId ||
+    (user as { organizationId?: string; tenantId?: string } | null)?.tenantId ||
+    undefined;
   const PAGE_ID = "dashboard";
 
   const [activeWidgetInfo, setActiveWidgetInfo] = useState<{
@@ -40,19 +46,25 @@ const DashboardScreen: React.FC = () => {
     let isMounted = true;
     async function loadSavedLayout() {
       try {
-        const response = await dashboardService.getLayout(PAGE_ID);
-        if (isMounted && response?.data?.layoutConfig) {
+        const response = await dashboardService.getLayout(PAGE_ID, activeOrgId);
+        const savedLayout = response?.data?.layoutConfig;
+        if (
+          isMounted &&
+          savedLayout &&
+          Array.isArray(savedLayout.slots) &&
+          savedLayout.slots.length > 0
+        ) {
           // WidgetCanvas seeds the empty default layout on mount, which would
           // make initializeLayout (a no-op when a layout exists) drop the
           // saved one; resetLayout overwrites it.
-          resetLayout(PAGE_ID, response.data.layoutConfig);
+          resetLayout(PAGE_ID, savedLayout);
           return;
         }
       } catch {
         // Use default layout on load error
       }
       if (isMounted) {
-        initializeLayout(PAGE_ID, DEFAULT_DASHBOARD_GRID_LAYOUT);
+        resetLayout(PAGE_ID, DEFAULT_DASHBOARD_GRID_LAYOUT);
       }
     }
 
@@ -60,7 +72,7 @@ const DashboardScreen: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [initializeLayout, resetLayout]);
+  }, [activeOrgId, initializeLayout, resetLayout]);
 
   const handleDragStart = useCallback((event: DragStartEvent) => {
     const data = event.active.data.current;
@@ -101,9 +113,13 @@ const DashboardScreen: React.FC = () => {
           const store = useAppStore.getState();
           const currentLayout = store.layouts?.[PAGE_ID];
           if (currentLayout) {
-            await dashboardService.saveLayout(PAGE_ID, {
-              layoutConfig: currentLayout,
-            });
+            await dashboardService.saveLayout(
+              PAGE_ID,
+              {
+                layoutConfig: currentLayout,
+              },
+              activeOrgId,
+            );
             setSaveError(null);
           }
         } catch (err: unknown) {
@@ -115,7 +131,7 @@ const DashboardScreen: React.FC = () => {
         }
       }
     },
-    [moveWidget, transferWidget],
+    [activeOrgId, moveWidget, transferWidget],
   );
 
   return (
