@@ -2,6 +2,7 @@ import { Typography, Button, alpha, useTheme } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import LockOutlined from '@mui/icons-material/LockOutlined'
+import { useAuthStore } from '@serafort/platform-store'
 import {
   BackIcon as ArrowBack,
   ForwardIcon as ArrowForward,
@@ -12,6 +13,8 @@ const Page403Forbidden = () => {
   const navigate = useNavigate()
   const { t } = useTranslation('auth')
   const theme = useTheme()
+  const { user } = useAuthStore()
+  const userEmail = user?.email ?? 'your account'
 
   return (
     <SystemErrorLayout
@@ -26,7 +29,7 @@ const Page403Forbidden = () => {
             'errors.forbiddenDescContext',
             'Signed in as ',
           )}
-          <strong>admin@example.com</strong>.
+          <strong>{userEmail}</strong>.
           <br />
           {t(
             'errors.forbiddenDescAction',

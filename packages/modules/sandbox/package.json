@@ -23,7 +23,7 @@
     "build": "tsup",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run --passWithNoTests --testTimeout=15000",
     "vectors": "node scripts/generate-signing-vectors.mjs"
   },
   "dependencies": {

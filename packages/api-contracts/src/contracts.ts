@@ -470,6 +470,19 @@ export const API_CONTRACTS = {
           request: contractType<{ code: string }>(),
           response: contractType<ApiResponse<{ verified: boolean }>>(),
         }),
+        passkeyOptions: defineEndpoint({
+          id: "auth.mfa.stepUp.passkeyOptions",
+          method: "POST",
+          resolve: () => ENDPOINTS.auth.mfa.stepUp.passkeyOptions,
+          response: contractType<Record<string, unknown>>(),
+        }),
+        passkeyVerify: defineEndpoint({
+          id: "auth.mfa.stepUp.passkeyVerify",
+          method: "POST",
+          resolve: () => ENDPOINTS.auth.mfa.stepUp.passkeyVerify,
+          request: contractType<Record<string, unknown>>(),
+          response: contractType<{ verified: boolean; user?: Record<string, unknown> }>(),
+        }),
       },
     },
     appealBan: defineEndpoint({

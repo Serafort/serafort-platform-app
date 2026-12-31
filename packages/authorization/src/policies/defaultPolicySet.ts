@@ -186,6 +186,8 @@ export const DEFAULT_POLICY_SET: PolicySet = {
             Roles.SUPERADMINEMPLOYEE,
           ],
           resources: [
+            "admin_route",
+            "security_route",
             "member",
             "invitation",
             "domain_auto_join",

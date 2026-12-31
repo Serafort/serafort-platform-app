@@ -93,10 +93,19 @@ const PlanCard: React.FC<PlanCardProps> = ({
             <Typography variant='h6' sx={{ fontWeight: 700 }}>{plan.name}</Typography>
             <Typography variant='caption' color='text.secondary'>
               {isFree
-                ? t('billing.upgrade.free_subtitle', 'Core identity capabilities')
+                ? t(
+                    'billing.upgrade.free_subtitle',
+                    'Start fast — up to 1,000 MAUs, MFA, Passkeys & OIDC',
+                  )
                 : isPro
-                  ? t('billing.upgrade.pro_subtitle', 'Enterprise security & scale')
-                  : t('billing.upgrade.enterprise_subtitle', 'High assurance & compliance')}
+                  ? t(
+                      'billing.upgrade.pro_subtitle',
+                      'Unlock SAML 2.0 SSO & Just-in-Time provisioning for growing teams',
+                    )
+                  : t(
+                      'billing.upgrade.enterprise_subtitle',
+                      'Unlock SCIM auto-provisioning, tamper-evident Audit Anchoring & unlimited scale',
+                    )}
             </Typography>
           </Box>
           <Stack direction='row' gap={0.5} alignItems='center' flexWrap='wrap'>

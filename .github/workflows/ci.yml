@@ -103,20 +103,19 @@ jobs:
   e2e:
     name: e2e (Playwright + live backend)
     runs-on: ubuntu-latest
-    # SCAFFOLD: this wires the service containers and the backend checkout, but
-    # the run is not green yet. B2 owns aligning the backend env with
-    # Authentication/.env.test and fixing the playwright webServer paths
-    # (app/playwright.config.ts hard-codes `../../../Authentication`).
+    # SCAFFOLD: this wires PostgreSQL 16 + Redis + serafort-auth-service checkout.
+    # Requires secrets.AUTH_SERVICE_REPO_TOKEN to check out the private backend repo.
     services:
-      mysql:
-        image: mysql:9.5
+      postgres:
+        image: postgres:16
         env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: auth_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: auth_test
         ports:
-          - 3306:3306
+          - 5432:5432
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-cmd="pg_isready -U postgres -d auth_test"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=15
@@ -131,15 +130,20 @@ jobs:
           --health-retries=15
     env:
       NODE_ENV: test
-      DB_CONNECTION: mysql
-      DB_HOST: 127.0.0.1
-      DB_PORT: "3306"
-      DB_USER: root
-      DB_PASSWORD: root
-      DB_DATABASE: auth_test
+      DB_CONNECTION: pg
+      PG_HOST: 127.0.0.1
+      PG_PORT: "5432"
+      PG_USER: postgres
+      PG_PASSWORD: password
+      PG_DATABASE: auth_test
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: "6379"
+      REDIS_DB: "15"
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      PASSKEY_RP_ID: localhost
+      PASSKEY_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
       VITE_API_URL: http://localhost:3333/api
+      AUTH_BACKEND_DIR: ${{ github.workspace }}/serafort-auth-service/packages/core-auth
     steps:
       - name: Check out frontend
         uses: actions/checkout@v4
@@ -150,24 +154,24 @@ jobs:
         with:
           repository: Serafort/serafort-auth-service
           token: ${{ secrets.AUTH_SERVICE_REPO_TOKEN }}
-          path: Authentication
+          path: serafort-auth-service
 
       - uses: ./.github/actions/setup-node-pnpm
 
       - name: Install backend dependencies
         continue-on-error: true
-        if: hashFiles('Authentication/package.json') != ''
-        working-directory: Authentication
+        if: hashFiles('serafort-auth-service/package.json') != ''
+        working-directory: serafort-auth-service
         run: npm ci
 
       - name: Backend migrate + seed
         continue-on-error: true
-        if: hashFiles('Authentication/package.json') != ''
-        working-directory: Authentication
+        if: hashFiles('serafort-auth-service/packages/core-auth/package.json') != ''
+        working-directory: serafort-auth-service/packages/core-auth
         run: |
-          cp .env.test .env
+          if [ -f .env.test ]; then cp .env.test .env; fi
           node ace migration:run --force
-          node ace db:seed
+          node ace db:seed --files="database/seeders/01_core_starter_seeder.ts" --files="database/seeders/02_core_roles_permissions_seeder.ts"
 
       - name: Install Playwright browsers
         continue-on-error: true
@@ -175,7 +179,7 @@ jobs:
 
       - name: Run E2E suite
         continue-on-error: true # PROMOTE: plan B2
-        run: pnpm --filter @serafort/app run test:e2e
+        run: pnpm --filter @serafort/app exec playwright test --project=setup --project=chromium --workers=1
 
       - name: Upload Playwright report
         if: always()

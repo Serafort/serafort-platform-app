@@ -2,7 +2,7 @@ import React from 'react'
 import { Navigate } from 'react-router-dom'
 import { AuthRouteConfig } from '@serafort/platform-core'
 import { AppPaths } from '@serafort/shared-types'
-import { createAuthRoute } from '../../../routes/routeHelpers'
+import { createAdminRoute, createAuthRoute } from '../../../routes/routeHelpers'
 import Path from './../screens/path'
 
 // ---------------------------------------------------------------------------
@@ -52,22 +52,13 @@ export const userDirectoryRouteConfig: Array<AuthRouteConfig> = [
       layout: 'noLayout',
     },
   ),
-  createAuthRoute(Path.admin.users.list, <UserList />, {
-    requiresVerification: true,
-    layout: 'admin',
-  }),
+  createAdminRoute(Path.admin.users.list, <UserList />),
   createAuthRoute(Path.admin.organizations.list, <OrganizationListDashboard />, {
     requiresVerification: true,
     layout: 'admin',
   }),
-  createAuthRoute(Path.admin.users.data_export, <UserDataExport />, {
-    requiresVerification: true,
-    layout: 'admin',
-  }),
-  createAuthRoute(Path.admin.users.impersonation_logs, <UserImpersonationLogs />, {
-    requiresVerification: true,
-    layout: 'admin',
-  }),
+  createAdminRoute(Path.admin.users.data_export, <UserDataExport />),
+  createAdminRoute(Path.admin.users.impersonation_logs, <UserImpersonationLogs />),
   createAuthRoute(Path.settings.data_export, <UserDataExport />, {
     requiresVerification: true,
     layout: 'admin',

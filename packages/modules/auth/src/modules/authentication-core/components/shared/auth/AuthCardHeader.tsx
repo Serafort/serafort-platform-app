@@ -70,6 +70,7 @@ const AuthCardHeader: React.FC<AuthCardHeaderProps> = ({
     </Typography>
     {subtitle && (
       <Typography
+        component='div'
         variant='body1'
         color='text.secondary'
         sx={{ fontSize: 'var(--sf-text-md, 0.9375rem)', lineHeight: 1.6 }}

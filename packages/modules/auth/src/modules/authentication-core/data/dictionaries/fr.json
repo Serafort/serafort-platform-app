@@ -1,5 +1,22 @@
 {
   "auth": {
+    "validation": {
+      "emailRequired": "L'adresse e-mail est requise",
+      "emailInvalid": "Veuillez saisir une adresse e-mail valide",
+      "firstNameRequired": "Le prénom est requis",
+      "lastNameRequired": "Le nom est requis",
+      "passwordMinLength": "Le mot de passe doit contenir au moins 8 caractères",
+      "passwordMaxLength": "Le mot de passe ne doit pas dépasser 100 caractères",
+      "passwordUppercase": "Le mot de passe doit contenir au moins une lettre majuscule",
+      "passwordLowercase": "Le mot de passe doit contenir au moins une lettre minuscule",
+      "passwordNumber": "Le mot de passe doit contenir au moins un chiffre",
+      "passwordSpecial": "Le mot de passe doit contenir au moins un caractère spécial",
+      "confirmPasswordRequired": "Veuillez confirmer votre mot de passe",
+      "passwordsMustMatch": "Les mots de passe ne correspondent pas",
+      "acceptTerms": "Vous devez accepter les conditions d'utilisation et la politique de confidentialité",
+      "mfaInvalidLength": "Le code de vérification doit comporter 6 chiffres",
+      "mfaNumericOnly": "Le code de vérification ne doit contenir que des chiffres"
+    },
     "account": {
       "about_you": "À propos de vous",
       "about_you_description": "Mettez à jour vos informations partagées publiquement",

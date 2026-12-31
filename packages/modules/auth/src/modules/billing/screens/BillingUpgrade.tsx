@@ -88,7 +88,7 @@ export const BillingUpgrade: React.FC = () => {
           {recommendedName
             ? t(
                 'billing.upgrade.feature_required',
-                '{{feature}} is not part of your plan. It is available on the {{plan}} plan.',
+                'Unlock {{feature}} on the {{plan}} plan — upgrade in one click with zero downtime.',
                 {
                   feature: t(`billing.features.${feature}`, FEATURE_DEFAULTS[feature]),
                   plan: recommendedName,
@@ -96,7 +96,7 @@ export const BillingUpgrade: React.FC = () => {
               )
             : t(
                 'billing.upgrade.feature_required_generic',
-                'That feature is not part of your plan.',
+                'Unlock this capability by upgrading to a higher plan with zero downtime.',
               )}
         </Alert>
       )}

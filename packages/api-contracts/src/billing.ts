@@ -49,6 +49,8 @@ export interface BillingEntitlements {
   status: BillingSubscriptionStatus;
   /** A paid plan the tenant lost (canceled, or dunning grace elapsed). */
   downgraded: boolean;
+  /** True when caller is a Platform Owner with unrestricted access across all plans. */
+  is_platform_owner?: boolean;
   features: BillingFeatures;
   limits: BillingLimits;
   grace_ends_at: string | null;

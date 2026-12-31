@@ -1,5 +1,22 @@
 {
   "auth": {
+    "validation": {
+      "emailRequired": "Email is required",
+      "emailInvalid": "Please enter a valid email address",
+      "firstNameRequired": "First name is required",
+      "lastNameRequired": "Last name is required",
+      "passwordMinLength": "Password must be at least 8 characters",
+      "passwordMaxLength": "Password must be at most 100 characters",
+      "passwordUppercase": "Password must contain at least one uppercase letter",
+      "passwordLowercase": "Password must contain at least one lowercase letter",
+      "passwordNumber": "Password must contain at least one number",
+      "passwordSpecial": "Password must contain at least one special character",
+      "confirmPasswordRequired": "Please confirm your password",
+      "passwordsMustMatch": "Passwords do not match",
+      "acceptTerms": "You must accept the Terms of Service and Privacy Policy",
+      "mfaInvalidLength": "Verification code must be 6 digits",
+      "mfaNumericOnly": "Verification code must contain digits only"
+    },
     "account": {
       "social_authentication": "Social Authentication",
       "social_authentication_description": "Manage your ability to sign in with a social provider"

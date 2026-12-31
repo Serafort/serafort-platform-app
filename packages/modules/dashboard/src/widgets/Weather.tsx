@@ -49,10 +49,10 @@ const Weather: React.FC = () => {
       >
         <WbSunny color="warning" sx={{ fontSize: 56 }} />
         <Typography variant="h3" sx={{ fontWeight: 600 }}>
-          24°C
+          18°C
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          Sunny · Casablanca
+          Clear · Basel HQ
         </Typography>
         <Stack direction="row" spacing={3} sx={{ mt: 1 }}>
           {currentConditions.map(({ key, value, icon: Icon }) => (

@@ -1,11 +1,30 @@
 import { useAppStore } from '@serafort/platform-store'
-import { hasAdminRole, normalizeRole, Roles } from '@serafort/shared-types'
+import { hasAdminRole, isPlatformRole, normalizeRole, Roles } from '@serafort/shared-types'
 import { useAbility } from '@serafort/authorization'
 
 export const usePermissions = () => {
   const user = useAppStore((state) => state.user)
   const isAuthenticated = useAppStore((state) => state.isAuthenticated)
   const { can } = useAbility()
+
+  const userData = user ? (user as any).user || user : null
+  const normalizedUserRole = userData
+    ? normalizeRole(userData.role) ||
+      normalizeRole(userData.roleId) ||
+      normalizeRole(userData.role_id) ||
+      normalizeRole(userData.roleObject) ||
+      normalizeRole(userData.roleName) ||
+      normalizeRole(userData.role_name)
+    : null
+  const isPlatformOwner = Boolean(
+    isAuthenticated &&
+      userData &&
+      (userData.isSuperAdmin ||
+        (user as any)?.isSuperAdmin ||
+        (normalizedUserRole &&
+          isPlatformRole(normalizedUserRole) &&
+          (normalizedUserRole === 'platform_owner' || normalizedUserRole === 'super_admin'))),
+  )
 
   /**
    * Check if the currently authenticated user has ALL of the specified roles
@@ -101,5 +120,5 @@ export const usePermissions = () => {
     return permsArray.every((perm) => userPermissions.includes(perm))
   }
 
-  return { hasRole, hasPermission, can }
+  return { hasRole, hasPermission, can, isPlatformOwner }
 }

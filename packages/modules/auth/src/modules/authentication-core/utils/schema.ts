@@ -12,6 +12,16 @@ export const LoginSchema = z.object({
   rememberMe: z.boolean().default(false).optional(),
 })
 
+/**
+ * Sign-in schema intentionally omits registration password complexity rules so
+ * existing or legacy accounts can always submit credentials to the backend.
+ */
+export const SignInCredentialsSchema = z.object({
+  email: z.string().min(1, 'Email is required').email('Invalid email address'),
+  password: z.string().min(1, 'Password is required'),
+  rememberMe: z.boolean().default(false).optional(),
+})
+
 export const loginSchema = z.object({
   email: z
     .string()

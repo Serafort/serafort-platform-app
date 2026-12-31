@@ -30,7 +30,8 @@ const DEFAULTS: Record<BillingErrorMessage['code'], string> = {
   no_stripe_customer: 'There is no billing account yet. Upgrade to a paid plan to create one.',
   plan_not_purchasable:
     'That plan cannot be purchased online. Choose another plan or contact sales.',
-  tenant_required: 'Something went wrong while contacting billing. Please try again.',
+  tenant_required:
+    'Select or create an organization to view billing and plan details.',
   unsafe_redirect:
     'The billing page returned an unexpected address, so we did not open it. Please try again.',
   unknown: 'Something went wrong while contacting billing. Please try again.',
@@ -47,12 +48,11 @@ export function describeBillingError(error: unknown): BillingErrorMessage {
     return toMessage('unsafe_redirect')
   }
   const code = getBillingErrorCode(error)
-  if (code && code !== 'tenant_required') return toMessage(code)
+  if (code) return toMessage(code)
   if (getBillingErrorStatus(error) === 403) return toMessage('forbidden')
   return toMessage('unknown')
 }
 
 function toMessage(code: BillingErrorMessage['code']): BillingErrorMessage {
-  const suffix = code === 'tenant_required' ? 'unknown' : code
-  return { key: `billing.errors.${suffix}`, defaultValue: DEFAULTS[code], code }
+  return { key: `billing.errors.${code}`, defaultValue: DEFAULTS[code], code }
 }

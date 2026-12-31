@@ -67,29 +67,6 @@ export function useSAMLMetadata(
 }
 
 /**
- * Upload SAML metadata
- */
-export function useUploadSAMLMetadata(
-  options?: UseMutationOptions<FetchResponse<MessageResponse>, HttpError, File, unknown>,
-) {
-  const queryClient = useQueryClient()
-  const { onSuccess: customOnSuccess, onError: customOnError, ...restOptions } = options || {}
-  return useMutation({
-    mutationFn: (file) => adminService.uploadSAMLMetadata(file),
-    ...options,
-    onSuccess: (...args) => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.saml.config() })
-      queryClient.invalidateQueries({ queryKey: adminKeys.saml.metadata() })
-      customOnSuccess?.(...args)
-    },
-    onError: (...args) => {
-      customOnError?.(...args)
-    },
-    ...restOptions,
-  })
-}
-
-/**
  * Fetch remote SAML metadata from a URL
  */
 export function useFetchRemoteMetadata(
@@ -120,20 +97,6 @@ export function useRemoteMetadata(
     queryKey: ['admin', 'saml', 'remote', url],
     queryFn: () => adminService.fetchRemoteMetadata(url),
     enabled: !!url,
-    ...options,
-  })
-}
-
-/**
- * List recently explored SAML entities
- */
-export function useRecentSAMLEntities(
-  options?: Omit<UseQueryOptions<FetchResponse<JsonObject[]>, HttpError>, 'queryKey' | 'queryFn'>,
-) {
-  return useQuery({
-    queryKey: ['admin', 'saml', 'recent'],
-    queryFn: () => adminService.listRecentSAMLEntities(),
-    staleTime: 1000 * 60 * 5,
     ...options,
   })
 }

@@ -96,6 +96,9 @@ function toStepUpResult(
       success,
       elevationToken: serverToken || synthesizeElevationToken(method),
       expiresAt,
+      ...(res.data?.user?.id || res.data?.userId
+        ? { userId: res.data?.user?.id || res.data?.userId }
+        : {}),
     },
   }
 }
@@ -261,11 +264,11 @@ export const mfaService = {
   },
 
   verifyMfaCode: async (
-    userId: number | string,
+    mfaToken: string,
     code: string,
   ): Promise<FetchResponse<MfaLoginCompletionResponse>> => {
     return apiClient.post<MfaLoginCompletionResponse>(ENDPOINTS.auth.mfa.verifyLogin, {
-      userId,
+      mfa_token: mfaToken,
       code,
     })
   },
@@ -273,7 +276,10 @@ export const mfaService = {
   // --- Step-Up Authentication ---
   stepUp: {
     getChallenge: async (action?: string): Promise<FetchResponse<StepUpChallengeResponse>> => {
-      const res = await apiClient.post<StepUpChallengeResponse>(ENDPOINTS.auth.passkey.loginStart, {})
+      const res = await apiClient.post<StepUpChallengeResponse>(
+        ENDPOINTS.auth.mfa.stepUp.passkeyOptions,
+        {},
+      )
       return {
         ...res,
         data: {
@@ -284,42 +290,19 @@ export const mfaService = {
     },
 
     /**
-     * KNOWN GAP (not fixed here — see report): this hits the same
-     * `passkeys_controller.verifyAuthentication` used for a fresh,
-     * unauthenticated passkey *login*. That handler always calls
-     * `auth.use('web').login(user)` and returns a new access token, but
-     * never writes `session.put('mfa_verified', true)` /
-     * `sessionService.setAuthState(...)` — the state `middleware.mfa()`
-     * actually checks. `stepUp.verifyTotp` avoids this by hitting a
-     * distinct, purpose-built route (`/api/mfa/totp/verify`); no such
-     * distinct route exists for passkey step-up. Concretely: an
-     * already-signed-in user who steps up via passkey gets `success: true`
-     * here (a synthesized `elevationToken` if the server doesn't have one),
-     * but the *server-side* step-up gate is never actually satisfied, so a
-     * subsequent `middleware.mfa()`-protected request still 403s. Fixing
-     * this needs a new, auth-required backend route/controller branch
-     * mirroring `TotpController.verify`'s session promotion — a real
-     * feature addition, not a wiring fix, so it is reported rather than
-     * patched here.
+     * Step up with a user-verified passkey assertion on an already-signed-in
+     * session (`api_v1_mfa_controller.passkeyStepUpVerify`). Promotes the
+     * existing session (`mfaMethod: 'passkey'`) without minting a new token,
+     * session, or cookie.
      */
     verifyBiometric: async (
       assertionResponse: AuthenticationResponseJSON,
     ): Promise<FetchResponse<StepUpVerificationResult>> => {
-      const res = await apiClient.post<RawStepUpBody>(ENDPOINTS.auth.passkey.loginFinish, assertionResponse)
-      const serverToken: string | undefined = res.data?.token
-      const success = Boolean(res.data?.verified || serverToken)
-      const token = serverToken || synthesizeElevationToken('passkey')
-      const expiresAt =
-        typeof res.data?.expiresAt === 'number' ? res.data.expiresAt : Date.now() + ELEVATION_TTL_MS
-      return {
-        ...res,
-        data: {
-          success,
-          elevationToken: token,
-          expiresAt,
-          userId: res.data?.user?.id || res.data?.userId,
-        },
-      }
+      const res = await apiClient.post<RawStepUpBody>(
+        ENDPOINTS.auth.mfa.stepUp.passkeyVerify,
+        assertionResponse,
+      )
+      return toStepUpResult(res, 'passkey')
     },
 
     verifyTotp: async (code: string): Promise<FetchResponse<StepUpVerificationResult>> => {

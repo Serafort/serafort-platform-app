@@ -1,8 +1,20 @@
-import React from 'react'
-import { Box, Typography } from '@mui/material'
+import React, { useState } from 'react'
+import {
+  Alert,
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material'
+import AddOutlined from '@mui/icons-material/AddOutlined'
 import BusinessOutlined from '@mui/icons-material/BusinessOutlined'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient, ENDPOINTS } from '@serafort/platform-core'
 import {
   AdminCollectionTable,
@@ -37,6 +49,11 @@ const STATUS_TONE: Record<string, 'success' | 'warning' | 'error' | 'neutral'> =
 
 export const OrganizationListDashboard: React.FC = () => {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const [createOpen, setCreateOpen] = useState(false)
+  const [name, setName] = useState('')
+  const [slug, setSlug] = useState('')
+  const [createError, setCreateError] = useState<string | null>(null)
 
   const organizations = useQuery({
     queryKey: ORGANIZATIONS_KEY,
@@ -48,6 +65,39 @@ export const OrganizationListDashboard: React.FC = () => {
     },
     staleTime: 30000,
   })
+
+  const createOrg = useMutation({
+    mutationFn: async (payload: { name: string; slug?: string }) => {
+      return apiClient.post(ENDPOINTS.b2b.organizations, payload)
+    },
+    onSuccess: () => {
+      setCreateOpen(false)
+      setName('')
+      setSlug('')
+      setCreateError(null)
+      void queryClient.invalidateQueries({ queryKey: ORGANIZATIONS_KEY })
+    },
+    onError: (err: unknown) => {
+      setCreateError(
+        err instanceof Error
+          ? err.message
+          : t('admin.organizations.createFailed', 'Failed to create organization.'),
+      )
+    },
+  })
+
+  const handleCreate = (event: React.FormEvent) => {
+    event.preventDefault()
+    setCreateError(null)
+    if (!name.trim()) {
+      setCreateError(t('admin.organizations.nameRequired', 'Organization name is required.'))
+      return
+    }
+    createOrg.mutate({
+      name: name.trim(),
+      slug: slug.trim() || undefined,
+    })
+  }
 
   const columns: AdminColumn<OrganizationRow>[] = [
     {
@@ -86,6 +136,19 @@ export const OrganizationListDashboard: React.FC = () => {
           'admin.organizations.subtitle',
           'The organizations you belong to or administer.',
         )}
+        actions={
+          <Button
+            variant='contained'
+            startIcon={<AddOutlined />}
+            onClick={() => {
+              setCreateError(null)
+              setCreateOpen(true)
+            }}
+            sx={{ minHeight: 40, textTransform: 'none', fontWeight: 700 }}
+          >
+            {t('admin.organizations.create', 'Create organization')}
+          </Button>
+        }
       />
       <AdminCollectionTable
         ariaLabel={t('admin.organizations.title', 'Organizations')}
@@ -102,6 +165,48 @@ export const OrganizationListDashboard: React.FC = () => {
           'You are not a member of any organization yet.',
         )}
       />
+
+      <Dialog
+        open={createOpen}
+        onClose={() => !createOrg.isPending && setCreateOpen(false)}
+        fullWidth
+        maxWidth='xs'
+      >
+        <form onSubmit={handleCreate} noValidate>
+          <DialogTitle>{t('admin.organizations.createTitle', 'Create organization')}</DialogTitle>
+          <DialogContent>
+            <Stack spacing={2} sx={{ pt: 1 }}>
+              {createError && <Alert severity='error'>{createError}</Alert>}
+              <TextField
+                label={t('admin.organizations.name', 'Organization name')}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                fullWidth
+                size='small'
+              />
+              <TextField
+                label={t('admin.organizations.slug', 'Slug (optional)')}
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                placeholder='acme-corp'
+                fullWidth
+                size='small'
+              />
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2 }}>
+            <Button onClick={() => setCreateOpen(false)} disabled={createOrg.isPending}>
+              {t('common.cancel', 'Cancel')}
+            </Button>
+            <Button type='submit' variant='contained' disabled={createOrg.isPending}>
+              {createOrg.isPending
+                ? t('admin.organizations.creating', 'Creating...')
+                : t('admin.organizations.create', 'Create organization')}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
     </Box>
   )
 }

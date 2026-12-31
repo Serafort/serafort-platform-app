@@ -383,6 +383,7 @@ export default defineConfig({
             if (normalizedId.includes('recharts') || normalizedId.includes('d3-'))
               return 'vendor-charts'
             if (normalizedId.includes('framer-motion')) return 'vendor-motion'
+            if (normalizedId.includes('@mui/icons-material')) return 'vendor-mui-icons'
             if (
               normalizedId.includes('@mui/material') ||
               normalizedId.includes('@mui/system') ||
@@ -405,10 +406,29 @@ export default defineConfig({
             return undefined
           }
 
-          // Preserve React.lazy() code-splitting for dynamically-only-imported modules.
-          const info = getModuleInfo(id)
-          if (info && info.importers.length === 0 && info.dynamicImporters.length > 0) {
+          // Preserve React.lazy() code-splitting for dynamically-only-reachable modules
+          // (including private sub-components imported only by lazy-loaded screens).
+          const isDynamicallyReachableOnly = (
+            modId: string,
+            visited = new Set<string>(),
+          ): boolean => {
+            if (visited.has(modId)) return false
+            visited.add(modId)
+            const modInfo = getModuleInfo(modId)
+            if (!modInfo) return false
+            if (modInfo.importers.length === 0) return modInfo.dynamicImporters.length > 0
+            return modInfo.importers.every((imp) => isDynamicallyReachableOnly(imp, visited))
+          }
+          if (isDynamicallyReachableOnly(id)) {
             return undefined
+          }
+
+          // Isolate shared contract services so feature chunks never pull them from each other.
+          if (
+            normalizedId.includes('packages/auth-contracts') ||
+            normalizedId.includes('@serafort/auth-contracts')
+          ) {
+            return 'platform-contracts'
           }
 
           // ── Feature Module splits ────────────────────────────────────────────────
