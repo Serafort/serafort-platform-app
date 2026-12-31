@@ -131,10 +131,10 @@ const SystemHealthDashboard: React.FC<SystemHealthDashboardProps> = ({
 
   const lastCheck = healthData?.lastCheck || 'N/A'
   const healthScore = healthData?.healthScore || 0
-  const appVersion = healthData?.appVersion || 'v2026.9.1'
-  const environment = healthData?.environment || 'Production (us-east-1)'
-  const uptime = healthData?.uptime || '45d 12h 30m'
-  const server = healthData?.server || 'prod-k8s-node-04'
+  const appVersion = healthData?.appVersion || '—'
+  const environment = healthData?.environment || '—'
+  const uptime = healthData?.uptime || '—'
+  const server = healthData?.server || '—'
 
   const getStatusConfig = (status: Dependency['status']) => {
     switch (status) {

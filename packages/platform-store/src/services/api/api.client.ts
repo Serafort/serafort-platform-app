@@ -991,11 +991,16 @@ export class FetchClient {
         }
 
         // A 403 that asks for a second factor is a challenge the caller can answer, not a refusal: the screen
-        // that sent the request prompts for the code. Telling the user "Access Denied" first would be wrong.
+        // that sent the request prompts for the code. Similarly, `tenant_required` means no organization
+        // context is active yet — screens handle that directly instead of flashing "Access Denied".
         const stepUpChallenge =
           response.status === 403 && isStepUpChallenge(responseData);
+        const tenantRequired =
+          response.status === 403 &&
+          (responseData as { error?: string } | null)?.error ===
+            "tenant_required";
 
-        if (response.status === 403 && !stepUpChallenge) {
+        if (response.status === 403 && !stepUpChallenge && !tenantRequired) {
           notifyForbiddenError();
         }
 

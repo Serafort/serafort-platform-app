@@ -26,7 +26,6 @@ import {
   VerticalMenu,
   AdminMenu,
   HorizontalMenu,
-  SkipToContent,
 } from '@serafort/layout'
 import {
   useAppStore,
@@ -115,7 +114,6 @@ const Layout: React.FC<ChildrenType> = ({ children }) => {
 
   return (
     <React.Fragment>
-      <SkipToContent />
       <LayoutWrapper
         systemMode={systemMode}
         publicLayout={publicLayoutElement}

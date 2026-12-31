@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 // Dev-only: lazily loaded so the devtools bundle is fully tree-shaken from
 // production builds (import.meta.env.DEV is statically replaced with `false`).
-type DevtoolsProps = { initialIsOpen?: boolean }
+type DevtoolsProps = { initialIsOpen?: boolean; buttonPosition?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' }
 const ReactQueryDevtools: React.ComponentType<DevtoolsProps> = import.meta.env.DEV
   ? React.lazy(() =>
     import('@tanstack/react-query-devtools')
@@ -21,7 +21,7 @@ const ReactQueryDevtools: React.ComponentType<DevtoolsProps> = import.meta.env.D
 import { I18nextProvider } from 'react-i18next'
 import i18next from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, useLocation } from 'react-router-dom'
 import {
   TenantProvider,
   themeConfig,
@@ -32,6 +32,7 @@ import {
   useTenant,
   LayoutEngineProvider,
   useSerafortPlatformShellAdapter,
+  useAppStore,
 } from '@serafort/platform-core'
 import type { ChildrenType } from '@serafort/platform-core'
 import { TourProvider } from '@reactour/tour'
@@ -146,7 +147,7 @@ const ForbiddenListener = () => {
     const unregister = onForbiddenError(() => {
       toast.error('Access Denied: You do not have permission to perform this action.', {
         toastId: 'forbidden-error',
-        position: 'top-center',
+        position: 'bottom-right',
         autoClose: 5000,
         hideProgressBar: false,
         closeOnClick: true,
@@ -206,8 +207,22 @@ const ThemedTourProvider: React.FC<ChildrenType> = ({ children }) => {
 
 const GlobalThemeEditor = () => {
   const { saveTheme } = useTenant()
+  const location = useLocation()
   const handleSave = React.useCallback((theme: any) => saveTheme(theme), [saveTheme])
+  // Avoid mounting a duplicate drawer over the full-page /theme studio route.
+  if (location.pathname.startsWith('/theme')) return null
   return <ThemeEditor asDrawer onSave={handleSave} />
+}
+
+const AuthenticatedDrawers = () => {
+  const isAuthenticated = useAppStore((state) => state.isAuthenticated)
+  if (!isAuthenticated) return null
+  return (
+    <>
+      <WidgetMarketplaceDrawer />
+      <WidgetInspectorDrawer />
+    </>
+  )
 }
 
 const SerafortPlatformShellBridge: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -231,12 +246,11 @@ const Providers: React.FC<ChildrenType> = ({ children }) => {
                   <LayoutEngineProvider>{children}</LayoutEngineProvider>
                 </ThemedTourProvider>
                 <GlobalThemeEditor />
-                <WidgetMarketplaceDrawer />
-                <WidgetInspectorDrawer />
+                <AuthenticatedDrawers />
                 <AppReactToastify position={themeConfig.toastPosition} hideProgressBar />
                 {import.meta.env.DEV && (
                   <React.Suspense fallback={null}>
-                    <ReactQueryDevtools initialIsOpen={false} />
+                    <ReactQueryDevtools initialIsOpen={false} buttonPosition='bottom-left' />
                   </React.Suspense>
                 )}
               </ThemeBridge>

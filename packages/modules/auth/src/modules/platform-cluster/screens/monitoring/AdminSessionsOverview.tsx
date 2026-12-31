@@ -124,7 +124,7 @@ export const AdminSessionsOverview: React.FC = () => {
       key: 'device',
       header: t('monitoring.sessions.device', 'Device'),
       render: (row) => (
-        <Box sx={{ maxWidth: 320 }}>
+        <Box sx={{ maxWidth: 200 }}>
           <Typography variant='body2' noWrap title={row.userAgent ?? ''}>
             {row.userAgent ?? '—'}
           </Typography>
@@ -137,12 +137,28 @@ export const AdminSessionsOverview: React.FC = () => {
     {
       key: 'login',
       header: t('monitoring.sessions.signedIn', 'Signed in'),
-      render: (row) => new Date(row.loginAt).toLocaleString(),
+      render: (row) => (
+        <Typography variant='body2' sx={{ whiteSpace: 'nowrap' }}>
+          {new Date(row.loginAt).toLocaleString(undefined, {
+            dateStyle: 'short',
+            timeStyle: 'short',
+          })}
+        </Typography>
+      ),
     },
     {
       key: 'last',
       header: t('monitoring.sessions.lastActive', 'Last active'),
-      render: (row) => (row.lastTouchedAt ? new Date(row.lastTouchedAt).toLocaleString() : '—'),
+      render: (row) => (
+        <Typography variant='body2' sx={{ whiteSpace: 'nowrap' }}>
+          {row.lastTouchedAt
+            ? new Date(row.lastTouchedAt).toLocaleString(undefined, {
+                dateStyle: 'short',
+                timeStyle: 'short',
+              })
+            : '—'}
+        </Typography>
+      ),
     },
     {
       key: 'state',
@@ -168,6 +184,7 @@ export const AdminSessionsOverview: React.FC = () => {
             variant='outlined'
             disabled={revoke.isPending}
             onClick={() => requestRevoke(row)}
+            sx={{ whiteSpace: 'nowrap' }}
             aria-label={t('monitoring.sessions.revokeFor', {
               defaultValue: 'Revoke session of {{who}}',
               who: row.user?.email ?? row.userId,

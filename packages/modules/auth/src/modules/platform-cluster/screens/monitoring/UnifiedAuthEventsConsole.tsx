@@ -1,4 +1,4 @@
-import React, { useState, Suspense } from 'react'
+import React, { useState, useEffect, Suspense } from 'react'
 import { Box, Tabs, Tab, CircularProgress, Container } from '@mui/material'
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
@@ -9,9 +9,13 @@ import Security from '@mui/icons-material/Security'
 const AuthEventsMonitor = React.lazy(() => import('./AuthEventsMonitor'))
 const RealTimeAuthEventsMonitor = React.lazy(() => import('./RealTimeAuthEventsMonitor'))
 
-export default function UnifiedAuthEventsConsole() {
+export default function UnifiedAuthEventsConsole({ initialTab = 0 }: { initialTab?: 0 | 1 }) {
   const { t } = useTranslation('common')
-  const [activeTab, setActiveTab] = useState(0)
+  const [activeTab, setActiveTab] = useState<number>(initialTab)
+
+  useEffect(() => {
+    setActiveTab(initialTab)
+  }, [initialTab])
 
   return (
     <Container
@@ -34,7 +38,7 @@ export default function UnifiedAuthEventsConsole() {
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
         <Tabs
           value={activeTab}
-          onChange={(e, newValue) => setActiveTab(newValue)}
+          onChange={(_e, newValue) => setActiveTab(newValue)}
           aria-label='auth events tabs'
         >
           <Tab label={t('monitoring.events.historical', 'Historical Events')} />
@@ -50,12 +54,7 @@ export default function UnifiedAuthEventsConsole() {
             </Box>
           }
         >
-          <Box sx={{ display: activeTab === 0 ? 'block' : 'none' }}>
-            <AuthEventsMonitor />
-          </Box>
-          <Box sx={{ display: activeTab === 1 ? 'block' : 'none' }}>
-            <RealTimeAuthEventsMonitor />
-          </Box>
+          {activeTab === 0 ? <AuthEventsMonitor /> : <RealTimeAuthEventsMonitor />}
         </Suspense>
       </Box>
     </Container>

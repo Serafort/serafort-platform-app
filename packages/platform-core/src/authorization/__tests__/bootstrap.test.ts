@@ -70,12 +70,26 @@ describe('installAuthorization bootstrap', () => {
     expect(error).not.toBeInstanceOf(AuthorizationBlockedError)
   })
 
-  it('defaultResourceMapper scopes to the RBAC admin surface', () => {
+  it('blocks denied /api/v1/admin API requests through the shared apiClient', async () => {
+    installAuthorization()
+
+    await expect(
+      apiClient.request('/api/v1/admin/rbac/roles', { method: 'POST' }),
+    ).rejects.toBeInstanceOf(AuthorizationBlockedError)
+  })
+
+  it('defaultResourceMapper scopes to the RBAC admin surface (legacy and v1)', () => {
     expect(defaultResourceMapper('/api/admin/rbac/roles')?.type).toBe('role')
     expect(defaultResourceMapper('/api/admin/rbac/permissions')?.type).toBe('permission')
     expect(defaultResourceMapper('/api/admin/users')?.type).toBe('user')
     expect(defaultResourceMapper('/api/admin/clients')?.type).toBe('oidc-client')
+    expect(defaultResourceMapper('/api/v1/admin/rbac/roles')?.type).toBe('role')
+    expect(defaultResourceMapper('/api/v1/admin/rbac/permissions')?.type).toBe('permission')
+    expect(defaultResourceMapper('/api/v1/admin/rbac/members')?.type).toBe('membership')
+    expect(defaultResourceMapper('/api/v1/admin/users')?.type).toBe('user')
+    expect(defaultResourceMapper('/api/v1/admin/clients')?.type).toBe('oidc-client')
     expect(defaultResourceMapper('/api/admin/organizations/1/styles')).toBeUndefined()
+    expect(defaultResourceMapper('/api/v1/admin/organizations/1/styles')).toBeUndefined()
     expect(defaultResourceMapper('/api/auth/signin')).toBeUndefined()
   })
 

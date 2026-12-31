@@ -92,7 +92,8 @@ export const PolicyLiveSimulator: React.FC<PolicyLiveSimulatorProps> = ({
     <Paper
       elevation={8}
       sx={{
-        width: 380,
+        width: 440,
+        maxWidth: '92vw',
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
@@ -130,7 +131,7 @@ export const PolicyLiveSimulator: React.FC<PolicyLiveSimulatorProps> = ({
       </Box>
 
       {/* Input controls */}
-      <Box sx={{ p: 2, overflowY: 'auto', flex: 1 }}>
+      <Box sx={{ p: 2.5, overflowY: 'auto', flex: 1 }}>
         <Typography
           variant='caption'
           sx={{
@@ -143,7 +144,7 @@ export const PolicyLiveSimulator: React.FC<PolicyLiveSimulatorProps> = ({
           {t('auth.admin.policy.step_context', '1. Test scenario')}
         </Typography>
 
-        <Stack spacing={2} sx={{ mt: 1.5 }}>
+        <Stack spacing={2.5} sx={{ mt: 2 }}>
           {/* Subject info */}
           <TextField
             label={t('auth.admin.policy.subject_roles', 'Subject roles (comma separated)')}

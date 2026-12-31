@@ -10,6 +10,7 @@ import {
   CircularProgress,
   Divider,
   Fade,
+  IconButton,
   MenuItem,
   MenuList,
   Paper,
@@ -99,25 +100,31 @@ const UserDropdown = () => {
 
   return (
     <React.Fragment>
-      <Badge
-        overlap='circular'
-        badgeContent={<BadgeContentSpan onClick={handleDropdownOpen} />}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      <IconButton
+        onClick={handleDropdownOpen}
+        aria-haspopup='true'
+        aria-expanded={open}
+        aria-label='User menu'
         sx={{
+          p: 0.5,
           marginInlineStart: dropdownTokens.userDropdown.badgeMarginInlineStart,
         }}
       >
-        <Avatar
-          alt={user?.firstName || ''}
-          src={user?.avatar || ''}
-          onClick={handleDropdownOpen}
-          sx={{
-            cursor: 'pointer',
-            blockSize: dropdownTokens.userDropdown.avatarSize,
-            inlineSize: dropdownTokens.userDropdown.avatarSize,
-          }}
-        />
-      </Badge>
+        <Badge
+          overlap='circular'
+          badgeContent={<BadgeContentSpan />}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        >
+          <Avatar
+            alt={user?.firstName || ''}
+            src={user?.avatar || ''}
+            sx={{
+              blockSize: dropdownTokens.userDropdown.avatarSize,
+              inlineSize: dropdownTokens.userDropdown.avatarSize,
+            }}
+          />
+        </Badge>
+      </IconButton>
       <Popper
         open={open}
         transition

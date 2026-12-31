@@ -13,7 +13,7 @@ import Refresh from '@mui/icons-material/Refresh'
 import ArrowForward from '@mui/icons-material/ArrowForward'
 import { useTranslation } from 'react-i18next'
 import { Path } from '../../../../../routes/path'
-import { useResendVerification } from '../../../hooks/useAuthQuery'
+import { useForgotPassword, useResendVerification } from '../../../hooks/useAuthQuery'
 import {
   AuthPageLayout,
   AuthCard,
@@ -63,6 +63,7 @@ export default function CheckEmailConfirmation() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const email = searchParams.get('email') || ''
+  const isRecovery = searchParams.get('type') === 'recovery'
 
   const [resendSuccess, setResendSuccess] = useState(false)
   const [resendError, setResendError] = useState<string | null>(null)
@@ -79,14 +80,30 @@ export default function CheckEmailConfirmation() {
     },
   })
 
+  const recoveryResendMutation = useForgotPassword({
+    onSuccess: () => setResendSuccess(true),
+    onError: (error: any) => {
+      setResendError(
+        error.response?.data?.message ||
+          t('email.resendError', 'Failed to resend email. Please try again.'),
+      )
+    },
+  })
+
+  const isResending = isRecovery ? recoveryResendMutation.isPending : resendMutation.isPending
+
   const handleResendEmail = useCallback(() => {
     setResendError(null)
     if (!email) {
       setResendError(t('email.resendError', 'Failed to resend email. Please try again.'))
       return
     }
-    resendMutation.mutate({ email })
-  }, [email, resendMutation, t])
+    if (isRecovery) {
+      recoveryResendMutation.mutate({ data: { email } })
+    } else {
+      resendMutation.mutate({ email })
+    }
+  }, [email, isRecovery, recoveryResendMutation, resendMutation, t])
 
   const handleOpenProvider = useCallback(() => {
     if (provider.url.startsWith('mailto:')) {
@@ -101,12 +118,21 @@ export default function CheckEmailConfirmation() {
       <AuthCard padding='comfortable'>
         <AuthCardHeader
           icon={<Mail sx={{ fontSize: 32 }} />}
-          title={t('email.checkHeading', 'Check your email')}
+          title={
+            isRecovery
+              ? t('email.checkRecoveryHeading', 'Check your email')
+              : t('email.checkHeading', 'Check your email')
+          }
           subtitle={
             <>
-              {t('email.checkDescription', "We've sent a verification link to")}{' '}
+              {isRecovery
+                ? t('email.checkRecoveryDescription', "We've sent a password reset link to")
+                : t('email.checkDescription', "We've sent a verification link to")}{' '}
               {email ? (
-                <Box component='span' sx={{ fontWeight: 700, color: 'text.primary', wordBreak: 'break-all' }}>
+                <Box
+                  component='span'
+                  sx={{ fontWeight: 700, color: 'text.primary', overflowWrap: 'anywhere' }}
+                >
                   {email}
                 </Box>
               ) : (
@@ -114,29 +140,36 @@ export default function CheckEmailConfirmation() {
                   {t('email.yourEmail', 'your email address')}
                 </Box>
               )}
-              . {t('email.clickLink', 'Please click the link to verify your account.')}
-              {email && (
-                <Box sx={{ mt: 1 }}>
-                  <MuiLink
-                    component='button'
-                    type='button'
-                    variant='caption'
-                    onClick={() => navigate(Path.auth.signup)}
-                    sx={{
-                      color: 'primary.main',
-                      fontWeight: 600,
-                      textDecoration: 'none',
-                      cursor: 'pointer',
-                      '&:hover': { textDecoration: 'underline' },
-                    }}
-                  >
-                    {t('email.wrongEmail', 'Wrong email? Change it')}
-                  </MuiLink>
-                </Box>
-              )}
+              .{' '}
+              {isRecovery
+                ? t(
+                    'email.clickResetLink',
+                    'Please click the link to reset your password.',
+                  )
+                : t('email.clickLink', 'Please click the link to verify your account.')}
             </>
           }
-        />
+        >
+          {email && (
+            <Box sx={{ mt: 1 }}>
+              <MuiLink
+                component='button'
+                type='button'
+                variant='caption'
+                onClick={() => navigate(isRecovery ? Path.auth.forgotPassword : Path.auth.signup)}
+                sx={{
+                  color: 'primary.main',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                  cursor: 'pointer',
+                  '&:hover': { textDecoration: 'underline' },
+                }}
+              >
+                {t('email.wrongEmail', 'Wrong email? Change it')}
+              </MuiLink>
+            </Box>
+          )}
+        </AuthCardHeader>
 
         {resendSuccess && (
           <Alert
@@ -148,7 +181,9 @@ export default function CheckEmailConfirmation() {
               '& .MuiAlert-message': { fontWeight: 600 },
             }}
           >
-            {t('email.resendSuccess', 'Verification email resent successfully!')}
+            {isRecovery
+              ? t('email.resendRecoverySuccess', 'Password reset email resent successfully!')
+              : t('email.resendSuccess', 'Verification email resent successfully!')}
           </Alert>
         )}
         {resendError && (
@@ -177,9 +212,9 @@ export default function CheckEmailConfirmation() {
             variant='outlined'
             size='large'
             fullWidth
-            disabled={resendMutation.isPending}
+            disabled={isResending}
             onClick={handleResendEmail}
-            startIcon={resendMutation.isPending ? <CircularProgress size={18} /> : <Refresh />}
+            startIcon={isResending ? <CircularProgress size={18} /> : <Refresh />}
             sx={{
               minHeight: 48,
               borderRadius: 'var(--sf-radius-lg, 12px)',
@@ -193,7 +228,7 @@ export default function CheckEmailConfirmation() {
               },
             }}
           >
-            {resendMutation.isPending
+            {isResending
               ? t('email.resending', 'Resending...')
               : t('email.resendButton', 'Resend email')}
           </Button>

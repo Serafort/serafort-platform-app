@@ -422,7 +422,7 @@ function AddConnectorDialog({
 export default function DirectorySyncDashboard() {
   const navigate = useNavigate()
   const { t } = useTranslation('auth')
-  const { data: connectorsData, isLoading, refetch } = useProvisioningConnectors()
+  const { data: connectorsData, isLoading, isError, error, refetch } = useProvisioningConnectors()
   const [syncingId, setSyncingId] = useState<number | null>(null)
   const [addOpen, setAddOpen] = useState(false)
   const [logsOpen, setLogsOpen] = useState(false)
@@ -679,6 +679,32 @@ export default function DirectorySyncDashboard() {
               <ConnectorSkeleton />
             </Grid>
           </>
+        ) : isError ? (
+          <Grid size={{ xs: 12 }}>
+            <Alert
+              severity='warning'
+              sx={{ borderRadius: 'var(--sf-radius-md, 10px)', p: 2, fontWeight: 600 }}
+              action={
+                <Button color='inherit' size='small' onClick={() => void refetch()}>
+                  {t('auth.common.retry', 'Retry')}
+                </Button>
+              }
+            >
+              {(() => {
+                const errObj = error as { data?: { error?: string }; response?: { data?: { error?: string } } } | null
+                const code = errObj?.data?.error ?? errObj?.response?.data?.error
+                return code === 'tenant_required'
+                  ? t(
+                      'auth.admin.provisioning.tenant_required',
+                      'An active organization is required to manage directory connectors.',
+                    )
+                  : t(
+                      'auth.admin.provisioning.load_error',
+                      'Could not load directory connectors. Please try again.',
+                    )
+              })()}
+            </Alert>
+          </Grid>
         ) : connectors.length === 0 ? (
           <Grid size={{ xs: 12 }}>
             <Alert severity='info' sx={{ borderRadius: 'var(--sf-radius-md, 10px)', p: 2, fontWeight: 600 }}>

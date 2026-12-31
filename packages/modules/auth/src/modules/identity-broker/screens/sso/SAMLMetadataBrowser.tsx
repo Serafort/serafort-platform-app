@@ -35,7 +35,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { toast } from 'react-toastify'
-import { useFetchRemoteMetadata, useRecentSAMLEntities } from '../../hooks/useSAMLQuery'
+import { useFetchRemoteMetadata } from '../../hooks/useSAMLQuery'
 import { Path } from '../../../../routes/path'
 import type { RecentSAMLEntity } from '../../types/saml.types'
 
@@ -45,8 +45,6 @@ export default function SAMLMetadataBrowser() {
   const navigate = useNavigate()
   const [searchUrl, setSearchUrl] = useState('')
   const [filterQuery, setFilterQuery] = useState('')
-
-  const { data: recentResponse, isLoading: isRecentLoading } = useRecentSAMLEntities()
 
   const fetchRemote = useFetchRemoteMetadata({
     onSuccess: (response) => {
@@ -93,15 +91,13 @@ export default function SAMLMetadataBrowser() {
   }
 
   const entities = useMemo(() => {
-    const backendEntities = (recentResponse?.data || []) as unknown as RecentSAMLEntity[]
     const localEntities: RecentSAMLEntity[] = JSON.parse(
       localStorage.getItem('recent_saml_entities') || '[]',
     )
 
-    // Merge and deduplicate
-    // ⚡ Bolt Performance Optimization: Replaced O(N^2) reduce/find with O(N) Map lookup for entity deduplication
+    // Deduplicate locally cached entities (backend has no recent-entities endpoint)
     const entityMap = new Map<string, RecentSAMLEntity>()
-    for (const entity of [...localEntities, ...backendEntities]) {
+    for (const entity of localEntities) {
       if (!entityMap.has(entity.entityId)) {
         entityMap.set(entity.entityId, entity)
       }
@@ -114,7 +110,7 @@ export default function SAMLMetadataBrowser() {
     return allEntities.filter(
       (e) => e.name.toLowerCase().includes(query) || e.entityId.toLowerCase().includes(query),
     )
-  }, [recentResponse?.data, filterQuery])
+  }, [filterQuery])
 
   return (
     <Container
@@ -371,11 +367,7 @@ export default function SAMLMetadataBrowser() {
         />
       </Box>
 
-      {isRecentLoading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-          <CircularProgress />
-        </Box>
-      ) : entities.length === 0 ? (
+      {entities.length === 0 ? (
         <Paper
           sx={{
             p: 8,

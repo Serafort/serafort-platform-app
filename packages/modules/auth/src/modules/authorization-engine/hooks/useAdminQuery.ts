@@ -346,20 +346,6 @@ export function useUsers(
   })
 }
 /**
- * Get a specific user by ID
- */
-export function useUser(
-  id: string | number | null | undefined,
-  _options?: Omit<UseQueryOptions<FetchResponse<AdminUser>, HttpError>, 'queryKey' | 'queryFn'>,
-) {
-  return useQuery({
-    queryKey: adminKeys.users.detail(id!),
-    queryFn: () => adminService.getUser(id!),
-    enabled: !!id,
-    staleTime: 1000 * 60 * 5,
-  })
-}
-/**
  * Create a new user
  */
 export function useCreateUser(
@@ -377,106 +363,6 @@ export function useCreateUser(
       customOnError?.(...args)
     },
     ...restOptions,
-  })
-}
-/**
- * Update an existing user
- */
-export function useUpdateUser(
-  options?: UseMutationOptions<
-    FetchResponse<AdminUser>,
-    HttpError,
-    { id: string | number; data: UpdateUserRequest },
-    unknown
-  >,
-) {
-  const queryClient = useQueryClient()
-  const { onSuccess: customOnSuccess, onError: customOnError, ...restOptions } = options || {}
-  return useMutation({
-    mutationFn: ({ id, data }) => adminService.updateUser(id, data),
-    onSuccess: (...args) => {
-      const [, variables] = args
-      queryClient.invalidateQueries({ queryKey: adminKeys.users.all })
-      queryClient.invalidateQueries({ queryKey: adminKeys.users.detail(variables.id) })
-      customOnSuccess?.(...args)
-    },
-    onError: (...args) => {
-      customOnError?.(...args)
-    },
-    ...restOptions,
-  })
-}
-export function useDeleteUser(
-  options?: UseMutationOptions<FetchResponse<MessageResponse>, HttpError, string | number, unknown>,
-) {
-  const queryClient = useQueryClient()
-  const { onSuccess: customOnSuccess, onError: customOnError, ...restOptions } = options || {}
-  return useMutation({
-    mutationFn: (id) => adminService.deleteUser(id),
-    onSuccess: (...args) => {
-      queryClient.invalidateQueries({ queryKey: adminKeys.users.all })
-      customOnSuccess?.(...args)
-    },
-    onError: (...args) => {
-      customOnError?.(...args)
-    },
-    ...restOptions,
-  })
-}
-/**
- * Impersonate a user
- */
-export function useImpersonateUser(
-  options?: UseMutationOptions<
-    FetchResponse<{ token: string }>,
-    HttpError,
-    string | number,
-    unknown
-  >,
-) {
-  const { onSuccess: customOnSuccess, onError: customOnError, ...restOptions } = options || {}
-  return useMutation({
-    mutationFn: (id) => adminService.impersonateUser(id),
-    ...options,
-    onSuccess: (...args) => {
-      customOnSuccess?.(...args)
-    },
-    onError: (...args) => {
-      customOnError?.(...args)
-    },
-    ...restOptions,
-  })
-}
-// ============================================================================
-// Dashboard Hooks
-// ============================================================================
-/**
- * Get admin dashboard stats
- */
-export function useAdminDashboard(
-  _options?: Omit<
-    UseQueryOptions<
-      FetchResponse<{
-        totalUsers: number
-        activeUsers: number
-        newSignups: number
-        failedLogins: number
-        activeSessions: number
-        mfaAdoption: string
-        totalBanned: number
-        newBans: number
-        pendingAppeals: number
-        systemHealth: string
-      }>,
-      HttpError
-    >,
-    'queryKey' | 'queryFn'
-  >,
-) {
-  return useQuery({
-    queryKey: adminKeys.dashboard(),
-    queryFn: () => adminService.getDashboard(),
-    staleTime: 1000 * 60 * 2,
   })
 }
 // ============================================================================
@@ -852,19 +738,6 @@ export function useRevokeDeveloperApiKey(
       queryClient.invalidateQueries({ queryKey: adminKeys.developerApiKeys.all })
       options?.onSuccess?.(...args)
     },
-  })
-}
-export function useImpersonateOrganization(
-  options?: UseMutationOptions<
-    FetchResponse<{ token: string; user: JsonObject }>,
-    HttpError,
-    number | string,
-    unknown
-  >,
-) {
-  return useMutation({
-    mutationFn: (id) => adminService.impersonateOrganization(id),
-    ...options,
   })
 }
 /**

@@ -55,7 +55,7 @@ export function AdminCollectionTable<T>({
 }: AdminCollectionTableProps<T>) {
   return (
     <AdminTableCard>
-      <TableContainer>
+      <TableContainer sx={{ overflowX: 'auto' }}>
         <Table size='small' aria-label={ariaLabel}>
           <AdminTableHead>
             <AdminTableRow>
