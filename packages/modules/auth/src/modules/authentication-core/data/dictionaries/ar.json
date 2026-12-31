@@ -1,5 +1,22 @@
 {
   "auth": {
+    "validation": {
+      "emailRequired": "البريد الإلكتروني مطلوب",
+      "emailInvalid": "يرجى إدخال عنوان بريد إلكتروني صالح",
+      "firstNameRequired": "الاسم الأول مطلوب",
+      "lastNameRequired": "اسم العائلة مطلوب",
+      "passwordMinLength": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل",
+      "passwordMaxLength": "يجب ألا تتجاوز كلمة المرور 100 حرف",
+      "passwordUppercase": "يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل",
+      "passwordLowercase": "يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل",
+      "passwordNumber": "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل",
+      "passwordSpecial": "يجب أن تحتوي كلمة المرور على رمز خاص واحد على الأقل",
+      "confirmPasswordRequired": "يرجى تأكيد كلمة المرور",
+      "passwordsMustMatch": "كلمتا المرور غير متطابقتين",
+      "acceptTerms": "يجب قبول شروط الخدمة وسياسة الخصوصية",
+      "mfaInvalidLength": "يجب أن يتكون رمز التحقق من 6 أرقام",
+      "mfaNumericOnly": "يجب أن يحتوي رمز التحقق على أرقام فقط"
+    },
     "account": {
       "about_you": "عنك",
       "about_you_description": "قم بتحديث معلوماتك المشتركة علنًا",

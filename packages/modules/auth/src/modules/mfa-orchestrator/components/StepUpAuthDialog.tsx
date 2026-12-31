@@ -33,9 +33,9 @@ export interface StepUpAuthDialogProps {
   open: boolean
   onClose: () => void
   /**
-   * Omit it to offer the authenticator code only. A caller that needs the server's step-up gate satisfied must
-   * omit it: a passkey assertion does not promote the session on the server (see `mfaService.stepUp.verifyBiometric`),
-   * so offering it there would accept the user's touch and then be refused again.
+   * Optional handler for passkey step-up (`mfaService.stepUp.verifyBiometric`),
+   * which verifies a user-verified assertion via `/api/v1/auth/mfa/passkey/step-up/verify`
+   * and promotes the current session. Omit it to offer the authenticator code only.
    */
   onVerifyBiometric?: () => Promise<unknown>
   onVerifyTotp: (code: string) => Promise<unknown>

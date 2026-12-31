@@ -151,19 +151,6 @@ export { AuthRoute, GuestRoute } from './modules/authentication-core'
 
 // Platform Cluster Exports
 export {
-  UnifiedAuthEventsConsole,
-  SystemHealthDashboard,
-  SecurityHealthCheck,
-  ApplicationDashboard,
-  ApplicationDetailView,
-  WebhookManagement,
-  ModuleManagementDashboard,
-  CsrfErrorScreen,
-  MaintenanceScreen,
-  Page401Unauthorized,
-  Page403Forbidden,
-  Page429TooManyRequests,
-  BrowserNotSupported,
   adminMonitoringService,
   developerService,
   useAdminAuditLogsQuery,
@@ -171,7 +158,6 @@ export {
   useAuthEventsStream,
 } from './modules/platform-cluster'
 export * from './modules/mfa-orchestrator'
-export * from './modules/identity-broker/screens'
 export {
   useSSFConfig,
   useUpdateSSFConfig,
@@ -181,10 +167,8 @@ export {
   useSAMLConfig,
   useUpdateSAMLConfig,
   useSAMLMetadata,
-  useUploadSAMLMetadata,
   useFetchRemoteMetadata,
   useRemoteMetadata,
-  useRecentSAMLEntities,
   useJWKSKeys,
   useRotateJWKSKeys,
   useDeleteJWKSKey,
@@ -370,6 +354,7 @@ export const AuthModule: CAPModule = {
       icon: React.createElement(HubOutlinedIcon),
       path: Path.identity.samlConfigDashboard,
       roles: ['admin'],
+      requiredFeature: 'allow_saml_sso',
       variant: ['vertical', 'horizontal'],
       order: 37,
     },
@@ -397,6 +382,7 @@ export const AuthModule: CAPModule = {
       icon: React.createElement(ExtensionOutlinedIcon),
       path: Path.identity.provisioning,
       roles: ['admin'],
+      requiredFeature: 'allow_scim',
       variant: ['vertical', 'horizontal'],
       order: 40,
     },
@@ -506,6 +492,7 @@ export const AuthModule: CAPModule = {
       icon: React.createElement(ExtensionOutlinedIcon),
       path: Path.platformCluster.developer.module_management,
       roles: ['admin'],
+      platformOnly: true,
       variant: ['vertical', 'horizontal'],
       order: 55,
     },
@@ -704,6 +691,4 @@ export const AuthModule: CAPModule = {
 export const initAuthPlugins = (plugins: any[]) => {
   plugins.forEach((plugin) => authRegistry.register(plugin))
 }
-
-// Auto-initialize plugins for this module
-initAuthPlugins([MFATOTPPlugin])
+// `mfa-totp` is already statically registered in AuthRegistry.ts; avoid re-registering it on boot.

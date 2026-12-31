@@ -14,7 +14,7 @@ import {
 } from '../../../../mfa-orchestrator/hooks'
 import { useInterval } from '../../../hooks/useInterval'
 import { LoginRequest } from '../../../types/api.types'
-import { LoginSchema } from '../../../utils/schema'
+import { SignInCredentialsSchema } from '../../../utils/schema'
 import { useActionLock } from '../../../hooks/useActionLock'
 import { resolveRedirectPathForUser } from '../../../utils/resolveRedirect'
 import { normalizeAuthUser } from '../../../utils/normalizeAuthUser'
@@ -35,7 +35,8 @@ const DEFAULT_FORM_VALUES: LoginRequest = {
 }
 
 export interface PendingMfaUser {
-  userId?: number
+  userId?: number | string
+  mfaToken?: string
   email?: string
 }
 
@@ -51,7 +52,7 @@ export function useSignInFlow() {
     formState: { errors, isSubmitting, isValidating },
   } = useForm<LoginRequest>({
     defaultValues: DEFAULT_FORM_VALUES,
-    resolver: zodResolver(LoginSchema),
+    resolver: zodResolver(SignInCredentialsSchema),
     mode: 'onTouched',
   })
 
@@ -127,6 +128,7 @@ export function useSignInFlow() {
       if (body?.mfaRequired ?? body?.mfa_required) {
         setPendingMfaUser({
           userId: body.userId ?? body.user?.id,
+          mfaToken: body.mfaChallengeToken ?? body.mfaTicket ?? body.mfa_token ?? body.mfaToken,
           email: getValues('email'),
         })
         setMode('mfa')
@@ -292,7 +294,7 @@ export function useSignInFlow() {
   }, [getValues, passkeyLoginMutation, passkeyGetOptionsMutation, t])
 
   const handleMfaSubmit = useCallback(() => {
-    if (!pendingMfaUser?.userId) {
+    if (!pendingMfaUser?.mfaToken) {
       setStatus({
         open: true,
         type: 'error',
@@ -302,7 +304,7 @@ export function useSignInFlow() {
       setMode('login')
       return
     }
-    mfaVerifyMutation.mutate({ userId: pendingMfaUser.userId, code: mfaCode })
+    mfaVerifyMutation.mutate({ mfaToken: pendingMfaUser.mfaToken, code: mfaCode })
   }, [mfaCode, mfaVerifyMutation, pendingMfaUser, t])
 
   const handleResendCode = useCallback(() => {

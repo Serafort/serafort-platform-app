@@ -40,19 +40,33 @@ const SSOProviderSelection = React.lazy(() => import('../screens/sso/SSOProvider
 
 export const identityBrokerRouteConfig: ModuleRouteConfig[] = [
   // --- Admin Provisioning & Directory Sync ---
-  createAdminRoute(Path.connectorDetail, <ConnectorDetailView />, 'Connector Detail'),
-  createAdminRoute(Path.syncLogs, <SyncLogsView />, 'Sync Logs'),
-  createAdminRoute(Path.scim, <SCIMConfiguration />, 'SCIM Provisioning'),
-  createAdminRoute(Path.provisioning, <DirectorySyncDashboard />, 'Directory Provisioning'),
+  createAdminRoute(Path.connectorDetail, <ConnectorDetailView />, 'Connector Detail', {
+    requiredFeature: 'allow_scim',
+  }),
+  createAdminRoute(Path.syncLogs, <SyncLogsView />, 'Sync Logs', {
+    requiredFeature: 'allow_scim',
+  }),
+  createAdminRoute(Path.scim, <SCIMConfiguration />, 'SCIM Provisioning', {
+    requiredFeature: 'allow_scim',
+  }),
+  createAdminRoute(Path.provisioning, <DirectorySyncDashboard />, 'Directory Provisioning', {
+    requiredFeature: 'allow_scim',
+  }),
 
   // --- Admin OIDC & SAML Configuration ---
   createAdminRoute(Path.jwksManagement, <JWKSManagement />, 'JWKS Key Management'),
   createAdminRoute(Path.oidcClientCreate, <OIDCClientCreate />, 'Create OIDC Client'),
   createAdminRoute(Path.oidcClientEdit, <OIDCClientEdit />, 'Edit OIDC Client'),
   createAdminRoute(Path.oidcConfigBrowser, <OIDCConfigBrowser />, 'OIDC Clients'),
-  createAdminRoute(Path.samlConfigDashboard, <SAMLConfigDashboard />, 'SAML Configuration'),
-  createAdminRoute(Path.samlMetadataBrowser, <SAMLMetadataBrowser />, 'SAML Metadata Browser'),
-  createAdminRoute(Path.samlMetadataDisplay, <SAMLMetadataDisplay />, 'SAML Metadata Display'),
+  createAdminRoute(Path.samlConfigDashboard, <SAMLConfigDashboard />, 'SAML Configuration', {
+    requiredFeature: 'allow_saml_sso',
+  }),
+  createAdminRoute(Path.samlMetadataBrowser, <SAMLMetadataBrowser />, 'SAML Metadata Browser', {
+    requiredFeature: 'allow_saml_sso',
+  }),
+  createAdminRoute(Path.samlMetadataDisplay, <SAMLMetadataDisplay />, 'SAML Metadata Display', {
+    requiredFeature: 'allow_saml_sso',
+  }),
   createAdminRoute(Path.ssfConfiguration, <SSFConfiguration />, 'Shared Signals (SSF)'),
   // The configuration screen sets the stream up; this one operates it.
   createAdminRoute(Path.caepEventConsole, <CaepEventConsole />, 'Shared Signals console'),

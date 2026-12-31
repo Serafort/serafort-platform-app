@@ -70,6 +70,9 @@ export const CredentialsStep: React.FC<CredentialsStepProps> = ({
 }) => {
   const isBusy =
     isLoginPending || isDiscovering || isPasskeyPending || isSubmitting || isValidating || isLocked
+  // Never disable credential inputs while SSO discovery debounces in the background;
+  // doing so drops programmatic or rapid typing into the password field.
+  const isInputDisabled = isLoginPending || isPasskeyPending || isSubmitting || isLocked
 
   return (
     <>
@@ -118,7 +121,7 @@ export const CredentialsStep: React.FC<CredentialsStepProps> = ({
                   fullWidth
                   autoComplete='username webauthn'
                   placeholder='name@example.com'
-                  disabled={isBusy}
+                  disabled={isInputDisabled}
                   InputProps={{
                     endAdornment: isPasskeyAutofillAvailable && (
                       <InputAdornment position='end'>
@@ -153,7 +156,7 @@ export const CredentialsStep: React.FC<CredentialsStepProps> = ({
                     fullWidth
                     autoComplete='current-password'
                     placeholder={t('auth.common.passwordPlaceholder', '••••••••')}
-                    disabled={isBusy}
+                    disabled={isInputDisabled}
                     error={!!fieldState.error}
                     helperText={fieldState.error?.message}
                     InputProps={{
@@ -164,7 +167,7 @@ export const CredentialsStep: React.FC<CredentialsStepProps> = ({
                             edge='end'
                             size='small'
                             sx={{ minInlineSize: 44, minBlockSize: 44 }}
-                            disabled={isBusy}
+                            disabled={isInputDisabled}
                             aria-label={t(
                               'auth.login.toggle_password',
                               'toggle password visibility',

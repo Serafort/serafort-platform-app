@@ -479,9 +479,11 @@ export const WebhooksScreen: React.FC = () => {
           <TableBody>
             {isLoading
               ? renderTableSkeleton()
-              : webhooks.length === 0
-                ? renderEmptyState()
-                : webhooks.map((wh: WebhookItem) => {
+              : isError
+                ? null
+                : webhooks.length === 0
+                  ? renderEmptyState()
+                  : webhooks.map((wh: WebhookItem) => {
                     const events = Array.isArray(wh.eventTypes) ? wh.eventTypes : []
                     const isActiveStatus = wh.isActive ?? true
                     const failureCount = wh.failureCount ?? 0

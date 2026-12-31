@@ -297,15 +297,7 @@ export class UserRoleService implements IUserRoleManager {
   }
 
   async getUserRoles(userId: number): Promise<RoleDto[]> {
-    const response = await adminService.getUser(userId)
-    const user = response.data as unknown as { role?: Role }
-    if (user.role) {
-      // `getUser` doesn't route through adminService's role normalizer (it
-      // returns a User, not a Role), so the nested `role` still needs the
-      // same camelCase-to-snake_case backfill applied here.
-      return [mapRoleToDto(normalizeRole(user.role))]
-    }
-    return []
+    return unavailableOnV1(`Reading roles for user ${userId}`)
   }
 }
 

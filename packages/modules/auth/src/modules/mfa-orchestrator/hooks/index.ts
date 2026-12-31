@@ -52,12 +52,12 @@ export const useMfaLoginVerify = (
   options?: UseMutationOptions<
     FetchResponse<MfaLoginCompletionResponse>,
     Error,
-    { userId: number | string; code: string }
+    { mfaToken: string; code: string }
   >,
 ) => {
   return useMutation({
-    mutationFn: (data: { userId: number | string; code: string }) =>
-      mfaService.verifyMfaCode(data.userId, data.code),
+    mutationFn: (data: { mfaToken: string; code: string }) =>
+      mfaService.verifyMfaCode(data.mfaToken, data.code),
     ...options,
   })
 }

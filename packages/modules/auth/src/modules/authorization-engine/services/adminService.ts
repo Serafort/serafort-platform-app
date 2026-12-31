@@ -507,21 +507,21 @@ export class AdminService {
    * Get all OIDC clients
    */
   async listOIDCClients(): Promise<FetchResponse<OIDCClient[]>> {
-    return apiClient.get<OIDCClient[]>('/api/admin/clients')
+    return apiClient.get<OIDCClient[]>(ENDPOINTS.admin.clients.index)
   }
 
   /**
    * Get a specific OIDC client by ID
    */
   async getOIDCClient(id: string | number): Promise<FetchResponse<OIDCClient>> {
-    return apiClient.get<OIDCClient>(`/api/admin/clients/${id}`)
+    return apiClient.get<OIDCClient>(ENDPOINTS.admin.clients.byId(String(id)))
   }
 
   /**
    * Create a new OIDC client
    */
   async createOIDCClient(data: CreateOIDCClientRequest): Promise<FetchResponse<OIDCClient>> {
-    return apiClient.post<OIDCClient>('/api/admin/clients', data)
+    return apiClient.post<OIDCClient>(ENDPOINTS.admin.clients.store, data)
   }
 
   /**
@@ -531,35 +531,37 @@ export class AdminService {
     id: string | number,
     data: UpdateOIDCClientRequest,
   ): Promise<FetchResponse<OIDCClient>> {
-    return apiClient.patch<OIDCClient>(`/api/admin/clients/${id}`, data)
+    return apiClient.put<OIDCClient>(ENDPOINTS.admin.clients.update(String(id)), data)
   }
 
   /**
    * Delete an OIDC client
    */
   async deleteOIDCClient(id: string | number): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.delete<MessageResponse>(`/api/admin/clients/${id}`)
+    return apiClient.delete<MessageResponse>(ENDPOINTS.admin.clients.destroy(String(id)))
   }
 
   /**
    * Rotate client secret
    */
   async rotateClientSecret(id: string | number): Promise<FetchResponse<{ client_secret: string }>> {
-    return apiClient.post<{ client_secret: string }>(`/api/admin/clients/${id}/rotate-secret`)
+    return apiClient.post<{ client_secret: string }>(
+      ENDPOINTS.admin.clients.rotateSecret(String(id)),
+    )
   }
 
   /**
    * Get client branding
    */
   async getClientBranding(id: string | number): Promise<FetchResponse<JsonObject>> {
-    return apiClient.get(`/api/admin/clients/${id}/branding`)
+    return apiClient.get(ENDPOINTS.admin.clients.branding(String(id)))
   }
 
   /**
    * Update client branding
    */
   async updateClientBranding(id: string | number, data: JsonObject): Promise<FetchResponse<JsonObject>> {
-    return apiClient.patch(`/api/admin/clients/${id}/branding`, data)
+    return apiClient.patch(ENDPOINTS.admin.clients.branding(String(id)), data)
   }
 
   // ==========================================================================
@@ -576,45 +578,14 @@ export class AdminService {
     role?: string
     status?: string
   }): Promise<FetchResponse<PaginatedResponse<AdminUser>>> {
-    return apiClient.get('/api/admin/users', { params })
-  }
-
-  /**
-   * Get a specific user by ID
-   */
-  async getUser(id: string | number): Promise<FetchResponse<AdminUser>> {
-    return apiClient.get<AdminUser>(`/api/admin/users/${id}`)
+    return apiClient.get(ENDPOINTS.admin.users.index, { params })
   }
 
   /**
    * Create a new user
    */
   async createUser(data: CreateUserRequest): Promise<FetchResponse<AdminUser>> {
-    return apiClient.post<AdminUser>('/api/admin/users', data)
-  }
-
-  /**
-   * Update an existing user
-   */
-  async updateUser(
-    id: string | number,
-    data: UpdateUserRequest,
-  ): Promise<FetchResponse<AdminUser>> {
-    return apiClient.put<AdminUser>(`/api/admin/users/${id}`, data)
-  }
-
-  /**
-   * Delete a user
-   */
-  async deleteUser(id: string | number): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.delete<MessageResponse>(`/api/admin/users/${id}`)
-  }
-
-  /**
-   * Impersonate a user
-   */
-  async impersonateUser(id: string | number): Promise<FetchResponse<{ token: string }>> {
-    return apiClient.post<{ token: string }>(`/api/admin/users/${id}/impersonate`)
+    return apiClient.post<AdminUser>(ENDPOINTS.admin.users.store, data)
   }
 
   /**
@@ -632,30 +603,21 @@ export class AdminService {
    * Get SAML configuration
    */
   async getSAMLConfig(): Promise<FetchResponse<SAMLConfig>> {
-    return apiClient.get<SAMLConfig>('/api/admin/saml/config')
+    return apiClient.get<SAMLConfig>(ENDPOINTS.admin.saml.config)
   }
 
   /**
    * Update SAML configuration
    */
   async updateSAMLConfig(data: Partial<SAMLConfig>): Promise<FetchResponse<SAMLConfig>> {
-    return apiClient.put<SAMLConfig>('/api/admin/saml/config', data)
+    return apiClient.put<SAMLConfig>(ENDPOINTS.admin.saml.config, data)
   }
 
   /**
    * Get SAML metadata
    */
   async getSAMLMetadata(): Promise<FetchResponse<string>> {
-    return apiClient.get<string>('/api/admin/saml/metadata')
-  }
-
-  /**
-   * Upload IdP metadata
-   */
-  async uploadSAMLMetadata(file: File): Promise<FetchResponse<MessageResponse>> {
-    const formData = new FormData()
-    formData.append('metadata', file)
-    return apiClient.post<MessageResponse>('/api/admin/saml/metadata/upload', formData)
+    return apiClient.get<string>(ENDPOINTS.admin.saml.metadata)
   }
 
   /**
@@ -664,14 +626,7 @@ export class AdminService {
   async fetchRemoteMetadata(
     url: string,
   ): Promise<FetchResponse<{ xml: string; entityId: string; name: string }>> {
-    return apiClient.post('/api/admin/saml/metadata/fetch-remote', { url })
-  }
-
-  /**
-   * List recently explored SAML entities
-   */
-  async listRecentSAMLEntities(): Promise<FetchResponse<JsonObject[]>> {
-    return apiClient.get('/api/admin/saml/entities/recent')
+    return apiClient.post(ENDPOINTS.admin.saml.fetchRemoteMetadata, { url })
   }
 
   // Consolidated into Domain Verification section below
@@ -679,26 +634,6 @@ export class AdminService {
   // ==========================================================================
   // Audit Logs
   // ==========================================================================
-
-  /**
-   * Get admin dashboard stats
-   */
-  async getDashboard(): Promise<
-    FetchResponse<{
-      totalUsers: number
-      activeUsers: number
-      newSignups: number
-      failedLogins: number
-      activeSessions: number
-      mfaAdoption: string
-      totalBanned: number
-      newBans: number
-      pendingAppeals: number
-      systemHealth: string
-    }>
-  > {
-    return apiClient.get('/api/admin/dashboard')
-  }
 
   /**
    * Get audit logs
@@ -711,7 +646,7 @@ export class AdminService {
     start_date?: string
     end_date?: string
   }): Promise<FetchResponse<AuditLogsPage>> {
-    return apiClient.get<AuditLogsPage>('/api/admin/audit-logs', { params })
+    return apiClient.get<AuditLogsPage>(ENDPOINTS.admin.auditLogs.index, { params })
   }
 
   /**
@@ -721,7 +656,7 @@ export class AdminService {
     page?: number
     limit?: number
   }): Promise<FetchResponse<AuditLogsPage>> {
-    return apiClient.get<AuditLogsPage>('/api/admin/audit-logs', {
+    return apiClient.get<AuditLogsPage>(ENDPOINTS.admin.auditLogs.index, {
       params: { ...params, action: 'USER_IMPERSONATION_START' },
     })
   }
@@ -729,13 +664,6 @@ export class AdminService {
   /**
    * Export audit logs
    */
-
-  /**
-   * Get system statistics summary
-   */
-  async getStatisticsSummary(): Promise<FetchResponse<JsonObject>> {
-    return apiClient.get('/api/admin/statistics/summary')
-  }
 
   // ==========================================================================
   // Webhooks
@@ -745,14 +673,14 @@ export class AdminService {
    * List all webhooks
    */
   async listWebhooks(): Promise<FetchResponse<JsonObject[]>> {
-    return apiClient.get('/api/admin/webhooks')
+    return apiClient.get(ENDPOINTS.admin.webhooks.index)
   }
 
   /**
    * Get webhook details
    */
   async getWebhook(id: string | number): Promise<FetchResponse<JsonObject>> {
-    return apiClient.get(`/api/admin/webhooks/${id}`)
+    return apiClient.get(ENDPOINTS.admin.webhooks.byId(id as number))
   }
 
   /**
@@ -763,28 +691,28 @@ export class AdminService {
     events: string[]
     secret?: string
   }): Promise<FetchResponse<JsonObject>> {
-    return apiClient.post('/api/admin/webhooks', data)
+    return apiClient.post(ENDPOINTS.admin.webhooks.store, data)
   }
 
   /**
    * Update a webhook
    */
   async updateWebhook(id: string | number, data: JsonObject): Promise<FetchResponse<JsonObject>> {
-    return apiClient.patch(`/api/admin/webhooks/${id}`, data)
+    return apiClient.patch(ENDPOINTS.admin.webhooks.update(id as number), data)
   }
 
   /**
    * Delete a webhook
    */
   async deleteWebhook(id: string | number): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.delete<MessageResponse>(`/api/admin/webhooks/${id}`)
+    return apiClient.delete<MessageResponse>(ENDPOINTS.admin.webhooks.destroy(id as number))
   }
 
   /**
    * Test a webhook
    */
   async testWebhook(id: string | number): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post<MessageResponse>(`/api/admin/webhooks/${id}/test`)
+    return apiClient.post<MessageResponse>(ENDPOINTS.admin.webhooks.test(id as number))
   }
 
   // ==========================================================================
@@ -966,12 +894,6 @@ export class AdminService {
     })
   }
 
-  async impersonateOrganization(id: number | string): Promise<FetchResponse<{ token: string; user: JsonObject }>> {
-    return apiClient.post<{ token: string; user: JsonObject }>(
-      `/api/admin/organizations/${id}/impersonate`,
-    )
-  }
-
   async getInvitationDetails(token: string, email: string): Promise<FetchResponse<JsonObject>> {
     return apiClient.get(ENDPOINTS.auth.invitationDetails, {
       params: { token, email },
@@ -1045,15 +967,6 @@ export class AdminService {
     return apiClient.delete(ENDPOINTS.admin.scim.tokens.destroy(id))
   }
 
-  /**
-   * Test SCIM connection
-   */
-  async testSCIMConnection(): Promise<
-    FetchResponse<{ status: string; message: string; diagnostics: unknown }>
-  > {
-    return apiClient.post('/api/admin/scim/test')
-  }
-
   // ==========================================================================
   // GDPR — Data Portability
   // ==========================================================================
@@ -1062,14 +975,14 @@ export class AdminService {
    * List all data export requests for a specific user
    */
   async listDataExports(userId: number): Promise<FetchResponse<JsonObject[]>> {
-    return apiClient.get(`/api/admin/users/${userId}/data-exports`)
+    return apiClient.get(ENDPOINTS.admin.users.dataExports(userId))
   }
 
   /**
    * Request a new GDPR data export for a user
    */
   async requestDataExport(userId: number): Promise<FetchResponse<MessageResponse>> {
-    return apiClient.post<MessageResponse>(`/api/admin/users/${userId}/data-exports`)
+    return apiClient.post<MessageResponse>(ENDPOINTS.admin.users.dataExports(userId))
   }
 
   async getSecurityHealth(): Promise<FetchResponse<SecurityHealthResponse>> {
@@ -1108,7 +1021,7 @@ export class AdminService {
   }
 
   async getSSFHistory(): Promise<FetchResponse<JsonObject[]>> {
-    return apiClient.get<JsonObject[]>('/api/admin/ssf/history')
+    return apiClient.get<JsonObject[]>(ENDPOINTS.admin.ssf.history)
   }
 
   // ==========================================================================

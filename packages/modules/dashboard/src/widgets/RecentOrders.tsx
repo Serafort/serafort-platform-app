@@ -19,29 +19,34 @@ interface OrderRow {
 
 const recentOrders: OrderRow[] = [
   {
-    id: "#ORD-1042",
-    customer: "Acme Corp",
-    amount: "$1,240.00",
+    id: "#INV-2042",
+    customer: "Meridian Financial Group",
+    amount: "$12,400.00",
     status: "paid",
   },
   {
-    id: "#ORD-1041",
-    customer: "Globex Inc",
-    amount: "$890.50",
+    id: "#INV-2041",
+    customer: "Helvetia BioLabs AG",
+    amount: "$4,890.00",
     status: "pending",
   },
-  { id: "#ORD-1040", customer: "Initech", amount: "$2,310.00", status: "paid" },
   {
-    id: "#ORD-1039",
-    customer: "Umbrella LLC",
-    amount: "$420.75",
-    status: "refunded",
+    id: "#INV-2040",
+    customer: "Northstar Global Logistics",
+    amount: "$11,310.00",
+    status: "paid",
   },
   {
-    id: "#ORD-1038",
-    customer: "Stark Industries",
-    amount: "$1,980.00",
+    id: "#INV-2039",
+    customer: "Solstice Health Systems",
+    amount: "$4,200.00",
     status: "paid",
+  },
+  {
+    id: "#INV-2038",
+    customer: "Kestrel Cloud Robotics",
+    amount: "$980.00",
+    status: "pending",
   },
 ];
 

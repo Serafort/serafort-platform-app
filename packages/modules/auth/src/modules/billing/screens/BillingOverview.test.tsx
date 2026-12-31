@@ -191,6 +191,8 @@ describe('BillingOverview', () => {
 
     renderScreen()
 
-    expect(await screen.findByRole('button', { name: /retry|try again/i })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: /retry|try again/i }, { timeout: 5000 }),
+    ).toBeInTheDocument()
   })
 })

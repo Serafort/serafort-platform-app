@@ -1,5 +1,4 @@
 // Screens & path
-export * from './screens'
 export { default as MFAPath } from './screens/path'
 
 // Step-Up Authentication — new V2 exports

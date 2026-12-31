@@ -192,7 +192,8 @@ export const SecurityHealthCheck: React.FC = () => {
                       borderRadius: '50%',
                       border: 8,
                       borderColor: 'transparent',
-                      borderTopColor: getScoreColor(securityScore),
+                      borderTopColor:
+                        securityScore > 0 ? getScoreColor(securityScore) : 'transparent',
                       borderRightColor:
                         securityScore > 25 ? getScoreColor(securityScore) : 'transparent',
                       borderBottomColor:

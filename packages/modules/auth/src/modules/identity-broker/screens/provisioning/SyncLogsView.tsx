@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import {
+  Alert,
   Box,
   Typography,
   Button,
@@ -59,7 +60,13 @@ const SyncLogsView: React.FC = () => {
 
   const [page, setPage] = useState(1)
 
-  const { data: connectorsData, isLoading: isConnectorsLoading } = useProvisioningConnectors()
+  const {
+    data: connectorsData,
+    isLoading: isConnectorsLoading,
+    isError: isConnectorsError,
+    error: connectorsError,
+    refetch: refetchConnectors,
+  } = useProvisioningConnectors()
   const connectors = useMemo(() => unwrapList<DirectoryConnector>(connectorsData?.data), [connectorsData])
 
   const [selectedConnectorId, setSelectedConnectorId] = useState<string | number | null>(null)
@@ -253,35 +260,23 @@ const SyncLogsView: React.FC = () => {
             bgcolor: alpha(theme.palette.background.paper, 0.8),
           }}
         >
-          <FormControl variant='standard' sx={{ minWidth: 240 }}>
-            <InputLabel
-              id='connector-label'
-              sx={{
-                ml: 1,
-                fontWeight: 800,
-                fontSize: 11,
-                letterSpacing: '0.05em',
-                transform: 'translate(0, -14px) scale(0.85)',
-                color: 'text.secondary',
-              }}
-            >
-              {t('auth.admin.provisioning.logs.connector_label')}
+          <FormControl variant='outlined' size='small' sx={{ minWidth: 260 }}>
+            <InputLabel id='connector-label' shrink>
+              {t('auth.admin.provisioning.logs.connector_label', 'Connector')}
             </InputLabel>
             <Select
               labelId='connector-label'
+              label={t('auth.admin.provisioning.logs.connector_label', 'Connector')}
+              displayEmpty
               value={selectedConnectorId || ''}
               onChange={(e) => {
                 setSelectedConnectorId(Number(e.target.value))
                 setPage(1)
               }}
-              disableUnderline
               sx={{
-                height: 40,
-                px: 1,
-                fontWeight: 800,
+                fontWeight: 700,
                 fontSize: 14,
                 borderRadius: 'var(--sf-radius-md, 8px)',
-                '& .MuiSelect-select': { py: 0, display: 'flex', alignItems: 'center' },
               }}
             >
               {connectors.map((c) => (
@@ -327,6 +322,32 @@ const SyncLogsView: React.FC = () => {
         </Tooltip>
       </Box>
 
+      {isConnectorsError && (
+        <Alert
+          severity='warning'
+          sx={{ mb: 3, borderRadius: 'var(--sf-radius-md, 10px)' }}
+          action={
+            <Button color='inherit' size='small' onClick={() => void refetchConnectors()}>
+              {t('auth.common.retry', 'Retry')}
+            </Button>
+          }
+        >
+          {(() => {
+            const errObj = connectorsError as { data?: { error?: string }; response?: { data?: { error?: string } } } | null
+            const code = errObj?.data?.error ?? errObj?.response?.data?.error
+            return code === 'tenant_required'
+              ? t(
+                  'auth.admin.provisioning.tenant_required',
+                  'An active organization is required to view provisioning sync logs.',
+                )
+              : t(
+                  'auth.admin.provisioning.logs.load_error',
+                  'Could not load directory connectors for sync logs.',
+                )
+          })()}
+        </Alert>
+      )}
+
       {/* ── Stat Cards ────────────────────────────────────────────── */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
         {[
@@ -340,13 +361,16 @@ const SyncLogsView: React.FC = () => {
           },
           {
             label: t('auth.admin.provisioning.logs.stats.success_rate'),
-            value: '100%',
+            value:
+              logs.length === 0
+                ? '—'
+                : `${Math.round((logs.filter((l) => l.status !== 'error').length / logs.length) * 100)}%`,
             icon: <CheckCircle />,
             color: 'success',
           },
           {
             label: t('auth.admin.provisioning.logs.stats.errors'),
-            value: 0,
+            value: logs.filter((l) => l.status === 'error').length,
             icon: <ErrorIcon />,
             color: 'error',
           },

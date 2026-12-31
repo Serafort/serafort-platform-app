@@ -161,10 +161,10 @@ export default function AuthEventsMonitor() {
               <Chip
                 label={
                   isLive
-                    ? t('monitoring.events.live', 'Live')
+                    ? t('monitoring.events.autoRefresh', 'Auto-refresh (5s)')
                     : t('monitoring.events.paused', 'Paused')
                 }
-                color={isLive ? 'success' : 'default'}
+                color={isLive ? 'info' : 'default'}
                 onClick={() => setIsLive(!isLive)}
                 deleteIcon={
                   isLive ? (

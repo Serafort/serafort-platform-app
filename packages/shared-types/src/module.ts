@@ -38,6 +38,12 @@ export interface ModuleRouteConfig {
   section?: string; // if set, wraps the item in a <MenuSection>
   roles?: string[]; // RoleGuard roles
   permissions?: string[]; // PermissionGuard permissions
+  requiredFeature?:
+    | "allow_scim"
+    | "allow_saml_sso"
+    | "allow_jit"
+    | "allow_audit_anchoring"; // Plan entitlement gate
+  platformOnly?: boolean; // Restrict to Platform Owner (super admin)
   policy?: PolicyRef; // ABAC/RBAC policy engine reference
   guestOnly?: boolean; // if true, hides the item when user is authenticated
   variant?: NavVariant[]; // which menus this item appears in (default: all)
@@ -52,6 +58,12 @@ export interface NavItemConfig {
   section?: string; // if set, wraps the item in a <MenuSection>
   roles?: string[]; // RoleGuard roles
   permissions?: string[]; // PermissionGuard permissions
+  requiredFeature?:
+    | "allow_scim"
+    | "allow_saml_sso"
+    | "allow_jit"
+    | "allow_audit_anchoring"; // Plan entitlement gate
+  platformOnly?: boolean; // Restrict to Platform Owner (super admin)
   policy?: PolicyRef; // ABAC/RBAC policy engine reference
   guestOnly?: boolean; // if true, hides the item when user is authenticated
   children?: NavItemConfig[]; // nested SubMenu

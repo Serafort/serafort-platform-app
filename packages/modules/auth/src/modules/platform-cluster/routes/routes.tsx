@@ -47,10 +47,15 @@ const Page429TooManyRequests = React.lazy(() => import('../screens/system/Page42
 export const platformClusterRouteConfig: AuthRouteConfig[] = [
   createAdminRoute(Path.developer.application, <ApplicationDashboard />),
   createAdminRoute(Path.developer.application_detail_view, <ApplicationDetailView />),
-  createAdminRoute(Path.developer.module_management, <ModuleManagementDashboard />),
+  createAdminRoute(
+    Path.developer.module_management,
+    <ModuleManagementDashboard />,
+    'Module Management',
+    { platformOnly: true },
+  ),
   createAdminRoute(Path.developer.webhooks, <WebhookManagement />),
-  createAdminRoute(Path.monitor.events, <UnifiedAuthEventsConsole />),
-  createAdminRoute(Path.monitor.real_time, <UnifiedAuthEventsConsole />),
+  createAdminRoute(Path.monitor.events, <UnifiedAuthEventsConsole initialTab={0} />),
+  createAdminRoute(Path.monitor.real_time, <UnifiedAuthEventsConsole initialTab={1} />),
   createAdminRoute(Path.monitor.health, <SystemHealthDashboard />),
   createAdminRoute(Path.monitor.security_health, <SecurityHealthCheck />),
   createAdminRoute(Path.monitor.alerts, <AlertTriageQueue />),
